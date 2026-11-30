@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7eed9">
+<title>What is a digital asset? | ATOMZ</title>
+<style>
+  :root { --paper:#f7eed9; --ink:#1f1b16; --dim:#6a6254; --line:rgba(60,40,10,.16); --ease:cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font:17px/1.55 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased;
+    background:radial-gradient(60vmax 40vmax at 6% -4%,#ffd5a8,transparent 60%),radial-gradient(52vmax 40vmax at 100% 20%,#d6c6ff,transparent 60%),radial-gradient(52vmax 40vmax at 30% 108%,#bdf0de,transparent 60%),var(--paper); background-attachment:fixed; }
+  .wrap { max-width:980px; margin:0 auto; padding:34px 18px 70px; }
+  .tag { display:inline-block; padding:6px 13px; border-radius:999px; background:rgba(255,255,255,.65); border:1px solid var(--line); font-size:13px; color:var(--dim); }
+  h1 { font-size:clamp(34px,7vw,64px); line-height:1.02; letter-spacing:-.03em; margin:18px 0 14px; font-weight:800; }
+  h1 em { font-style:normal; background:linear-gradient(100deg,#ff6a3d,#ff3d8b 55%,#8b5cf6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { font-size:clamp(18px,2.6vw,23px); max-width:700px; margin:0 0 8px; }
+  .lead b { background:linear-gradient(transparent 62%,#ffd76a 62%); }
+  h2 { font-size:clamp(24px,4vw,34px); letter-spacing:-.02em; margin:54px 0 6px; }
+  .sub { color:var(--dim); margin:0 0 20px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); }
+  .card { --h:24; border-radius:14px; padding:18px; border:1px solid hsl(var(--h) 60% 55% / .4); background:linear-gradient(180deg,hsl(var(--h) 90% 97%),hsl(var(--h) 80% 90%)); box-shadow:0 14px 26px -20px hsl(var(--h) 70% 25% / .7);
+    opacity:0; transform:translateY(18px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
+  .card.in { opacity:1; transform:none; }
+  .num { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-weight:800; color:#fff; background:linear-gradient(135deg,hsl(var(--h) 90% 55%),hsl(calc(var(--h) + 40) 90% 52%)); margin-bottom:10px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0 0 8px; font-size:15.5px; color:#463f33; }
+  .eg { font-size:14px; color:var(--dim); border-top:1px dashed var(--line); padding-top:8px; margin-top:8px; }
+  .eg b { color:var(--ink); }
+  .kinds .card { padding:16px; }
+  .step { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-bottom:1px solid var(--line); }
+  .step i { flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:#1f1b16; color:#fff; display:grid; place-items:center; font-style:normal; font-weight:700; font-size:14px; }
+  .pick { display:flex; flex-wrap:wrap; gap:9px; margin:14px 0; }
+  .pick button { font:inherit; font-size:15px; font-weight:600; padding:10px 16px; border-radius:999px; border:1.5px solid var(--line); background:#fffaf0; color:var(--ink); cursor:pointer; transition:transform .2s var(--ease), background .2s; }
+  .pick button:hover { transform:translateY(-2px); }
+  .pick button[aria-pressed=true] { background:linear-gradient(135deg,#ff7a45,#ff3d8b); color:#fff; border-color:transparent; }
+  #out { min-height:150px; border-radius:16px; padding:20px; background:#fffaf0; border:1.5px solid var(--line); box-shadow:0 18px 30px -22px rgba(60,35,10,.6); }
+  #out h3 { margin:0 0 4px; font-size:22px; } #out .k { color:#c2410c; font-weight:700; font-size:14px; letter-spacing:.04em; text-transform:uppercase; }
+  #out dl { margin:12px 0 0; display:grid; grid-template-columns:130px 1fr; gap:8px 12px; font-size:15.5px; } #out dt { color:var(--dim); } #out dd { margin:0; }
+  .note { margin-top:30px; padding:16px 18px; border-radius:14px; background:#e9f7ef; border:1px solid #9bd6b3; font-size:15.5px; }
+  footer { margin-top:40px; color:var(--dim); font-size:14px; }
+  @media (max-width:560px) { #out dl { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:reduce) { .card { opacity:1; transform:none; transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">ATOMZ</span>
+  <h1>What is a <em>digital asset</em>?</h1>
+  <p class="lead">A finished digital thing that <b>saves your business time or brings it money</b>, and keeps doing that without us in the room.</p>
+  <p class="sub">We build it once. You use it every day. If it does not help, you tell us and we fix it or drop it.</p>
+
+  <h2>Four tests. If it fails one, it is not an asset yet.</h2>
+  <p class="sub">This is how we decide what to build for you.</p>
+  <div class="grid" id="tests">
+    <div class="card" style="--h:20"><div class="num">1</div><h3>A named pain</h3><p>One real problem, in your words.</p><div class="eg"><b>Example:</b> "The cafe is empty from 3 to 5 pm."</div></div>
+    <div class="card" style="--h:150"><div class="num">2</div><h3>A result we can count</h3><p>A number that moves, or does not.</p><div class="eg"><b>Example:</b> repeat visits per customer each month.</div></div>
+    <div class="card" style="--h:215"><div class="num">3</div><h3>Delivered</h3><p>A link, page, file or tool you can open today.</p><div class="eg"><b>Example:</b> a page on your phone, not a plan on paper.</div></div>
+    <div class="card" style="--h:290"><div class="num">4</div><h3>Reusable</h3><p>Works again tomorrow, with small changes for the next shop.</p><div class="eg"><b>Example:</b> the same loyalty tool, new name and colours.</div></div>
+  </div>
+
+  <h2>Six kinds, so you can point at one</h2>
+  <p class="sub">Every digital asset we build is one of these.</p>
+  <div class="grid kinds" id="kinds">
+    <div class="card" style="--h:24"><h3>Tool</h3><p>A small app or calculator.</p><div class="eg"><b>Cafe:</b> Wi-Fi coins that reward repeat visits.<br><b>Gym:</b> member check-in and workout log.</div></div>
+    <div class="card" style="--h:48"><h3>Page</h3><p>A website, menu or booking page.</p><div class="eg"><b>Cafe:</b> one page with the menu and "open now".<br><b>Gym:</b> plans and a join button.</div></div>
+    <div class="card" style="--h:150"><h3>Automation</h3><p>A job that runs by itself.</p><div class="eg"><b>Cafe:</b> instant reply to enquiries.<br><b>Gym:</b> reminder when a member goes quiet.</div></div>
+    <div class="card" style="--h:215"><h3>Content kit</h3><p>Ready posts, reels and templates.</p><div class="eg"><b>Cafe:</b> 30 days of posts in your style.<br><b>Gym:</b> a month of workout reels.</div></div>
+    <div class="card" style="--h:270"><h3>Data asset</h3><p>A clean list or dashboard.</p><div class="eg"><b>Cafe:</b> nearby prices compared in one sheet.<br><b>Gym:</b> who comes when, in one view.</div></div>
+    <div class="card" style="--h:330"><h3>Guide</h3><p>A short how-to with checklists.</p><div class="eg"><b>Cafe:</b> opening-day checklist.<br><b>Gym:</b> staff training sheet.</div></div>
+  </div>
+
+  <h2>Which problem hurts most?</h2>
+  <p class="sub">Tap one. This shows the kind of asset we would start with.</p>
+  <div class="pick" id="pick" role="group" aria-label="Pick a problem"></div>
+  <div id="out" aria-live="polite"><span class="k">Tap a problem above</span></div>
+
+  <h2>How we work with you</h2>
+  <div class="step"><i>1</i><div><b>We listen for ten minutes.</b> You tell us what costs you time or customers.</div></div>
+  <div class="step"><i>2</i><div><b>We build one asset for you, free.</b> We say this up front: it is free because we are building proof.</div></div>
+  <div class="step"><i>3</i><div><b>You use it for 30 days.</b> We count one number together, before and after.</div></div>
+  <div class="step"><i>4</i><div><b>You tell us honestly if it helped.</b> We quote you only if you say yes. A mixed answer is fine: we fix it.</div></div>
+  <div class="note"><b>No hidden price later.</b> If we ever sell something to you, we say so now, not after.</div>
+  <footer>Built by ATOMZ. Draft v1 for Raj to review: examples only, no real client results shown.</footer>
+</div>
+<script>
+var P = [
+  { id:"quiet",  label:"Empty quiet hours", kind:"Tool", asset:"Wi-Fi coins: a small reward for visiting at slow times", number:"visits between 3 and 5 pm per week", time:"about 2 days to set up (estimate)" },
+  { id:"repeat", label:"Customers do not come back", kind:"Tool", asset:"Stamp or coin loyalty on the customer's phone", number:"repeat visits per customer per month", time:"about 2 days to set up (estimate)" },
+  { id:"asks",   label:"Same questions all day", kind:"Automation", asset:"Instant replies for hours, menu, prices and booking", number:"minutes per day spent answering", time:"about 1 day (estimate)" },
+  { id:"web",    label:"No website or a weak one", kind:"Page", asset:"One clear page: what you offer, hours, map, a button to act", number:"calls or messages from the page per week", time:"about 2 days (estimate)" },
+  { id:"posts",  label:"No time to post", kind:"Content kit", asset:"A month of ready posts and reels in your style", number:"posts published per week", time:"about 3 days (estimate)" },
+  { id:"staff",  label:"Hard to track staff or members", kind:"Data asset", asset:"A simple dashboard: who, when, how often", number:"hours spent on admin per week", time:"about 3 days (estimate)" }
+];
+var pick = document.getElementById("pick"), out = document.getElementById("out");
+pick.innerHTML = P.map(function (p) { return '<button type="button" data-id="' + p.id + '" aria-pressed="false">' + p.label + '</button>'; }).join("");
+pick.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  Array.prototype.forEach.call(pick.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  var p = P.filter(function (q) { return q.id === b.getAttribute("data-id"); })[0];
+  out.innerHTML = '<span class="k">' + p.kind + '</span><h3>' + p.asset + '</h3><dl><dt>We would count</dt><dd>' + p.number + '</dd><dt>Time to build</dt><dd>' + p.time + '</dd><dt>You pay</dt><dd>Nothing for the first one. We say so up front.</dd></dl>';
+});
+var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: .15 }) : null;
+Array.prototype.forEach.call(document.querySelectorAll(".card"), function (c, i) { if (io) { c.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(c); } else c.classList.add("in"); });
+</script>
+</body>
+</html>
