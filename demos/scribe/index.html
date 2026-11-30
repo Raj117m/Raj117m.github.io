@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATOMZ Call Scribe</title>
+<style>
+  :root { --ink:#1f1b16; --dim:#6a6254; --paper:#f7eed9; --line:rgba(60,40,10,.18); --acc:#e8590c; --ease:cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font:16px/1.5 "Inter",-apple-system,"Segoe UI",Roboto,sans-serif; background:radial-gradient(50vmax 40vmax at 0 -10%,#ffd5a8,transparent 60%),radial-gradient(50vmax 40vmax at 100% 10%,#d6c6ff,transparent 60%),var(--paper); background-attachment:fixed; }
+  .wrap { max-width:860px; margin:0 auto; padding:22px 16px 60px; }
+  h1 { margin:6px 0 2px; font-size:clamp(26px,5vw,38px); letter-spacing:-.02em; }
+  .sub { color:var(--dim); margin:0 0 16px; }
+  .card { background:#fffaf0; border:1px solid var(--line); border-radius:16px; padding:16px; margin:14px 0; box-shadow:0 16px 28px -22px rgba(60,35,10,.6); }
+  .consent { background:#fff3d6; border-color:#f0b866; }
+  label.c { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button, .btn { font:inherit; font-weight:700; border:0; border-radius:12px; padding:13px 20px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#ff7a45,#e8590c); box-shadow:0 10px 20px -10px #e8590c; transition:transform .2s var(--ease); }
+  button:hover:not(:disabled) { transform:translateY(-2px); } button:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; }
+  button.stop { background:linear-gradient(135deg,#ef4444,#b91c1c); } button.alt, .btn.alt { background:#fff; color:var(--ink); border:1.5px solid var(--line); box-shadow:none; }
+  .timer { font:700 28px/1 ui-monospace,Consolas,monospace; min-width:96px; } .meter { flex:1; min-width:120px; height:10px; border-radius:6px; background:rgba(60,40,10,.12); overflow:hidden; } .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,#22c55e,#eab308,#ef4444); transition:width .1s; }
+  .status { color:var(--dim); font-size:14px; min-height:20px; margin-top:8px; } .bar { height:8px; border-radius:6px; background:rgba(60,40,10,.12); overflow:hidden; margin-top:8px; } .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ff7a45,#8b5cf6); transition:width .3s; }
+  h2 { font-size:18px; margin:0 0 8px; } ul { margin:6px 0 0; padding-left:20px; } li { margin:4px 0; } .none { color:var(--dim); font-style:italic; }
+  textarea, input[type=text] { width:100%; font:inherit; padding:10px 12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; } textarea { min-height:150px; }
+  .grid2 { display:grid; gap:10px; grid-template-columns:1fr 1fr; } @media (max-width:600px) { .grid2 { grid-template-columns:1fr; } }
+  code { background:#f1e6cc; padding:2px 6px; border-radius:6px; font-size:13px; word-break:break-all; } .hint { font-size:13px; color:var(--dim); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Call Scribe</h1>
+  <p class="sub">Record a client conversation, get the notes in one tap, and a follow-up message ready to send. Everything runs on this laptop: the audio is never uploaded.</p>
+
+  <div class="card consent">
+    <label class="c"><input type="checkbox" id="consent"> <span><b>I told the other person I am recording, and they agreed.</b> Ask before you press Start. Recording someone without telling them is not okay, and the notes may contain their personal details.</span></label>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="start" disabled>● Start recording</button>
+      <button id="stop" class="stop" disabled>■ Stop and make notes</button>
+      <span class="timer" id="timer">00:00</span>
+      <div class="meter"><i id="lvl"></i></div>
+    </div>
+    <div class="row" style="margin-top:12px"><span class="hint">Or use a recording you already have (phone voice memo):</span> <input type="file" id="file" accept="audio/*,video/*"></div>
+    <div class="status" id="status">Tick the box to enable recording. The first transcription downloads a small speech model (about 40 MB, once).</div>
+    <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="card"><h2>Who and what</h2>
+      <div class="grid2"><input type="text" id="who" placeholder="Client or shop name"><input type="text" id="kind" placeholder="Type (cafe, gym, salon...)"></div></div>
+    <div class="card"><h2>Their problem</h2><ul id="pains"></ul></div>
+    <div class="card"><h2>Prices and numbers they said</h2><ul id="nums"></ul></div>
+    <div class="card"><h2>Next steps and dates</h2><ul id="acts"></ul></div>
+    <div class="card"><h2>Interest signals</h2><ul id="ints"></ul><p class="hint" id="guess"></p></div>
+    <div class="card"><h2>Follow-up message (edit, then send yourself)</h2>
+      <textarea id="msg"></textarea>
+      <div class="row" style="margin-top:10px"><button id="copy">Copy</button><a class="btn alt" id="wa" target="_blank" rel="noopener">Open in WhatsApp</a><button class="alt" id="dlNotes">Download notes</button><button class="alt" id="dlText">Download transcript</button></div>
+      <p class="hint">Nothing is sent for you. WhatsApp opens with the text filled in and you press send.</p></div>
+    <div class="card"><h2>Log this visit (so the yes-rate becomes real data)</h2><p class="hint">Run this on the laptop after you check it. Choose the result yourself.</p><code id="cmd"></code></div>
+    <div class="card"><h2>Full transcript</h2><textarea id="tx" readonly></textarea></div>
+  </div>
+</div>
+
+<script type="module">
+import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+const $ = id => document.getElementById(id);
+let asr = null, rec = null, chunks = [], t0 = 0, tick = null, ac = null, an = null, raf = null, notes = "", transcript = "";
+const status = s => $("status").textContent = s;
+$("consent").onchange = e => { $("start").disabled = !e.target.checked; if (e.target.checked) status("Ready. Press Start when the person has agreed."); };
+
+async function getAsr() {
+  if (asr) return asr;
+  $("barWrap").classList.remove("hidden");
+  asr = await pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+    dtype: "q8", device: "wasm",
+    progress_callback: p => { if (p.status === "progress") { $("bar").style.width = Math.round(p.progress) + "%"; status("Loading the speech model (once): " + Math.round(p.progress) + "%"); } }
+  });
+  return asr;
+}
+
+$("start").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; rec = new MediaRecorder(stream); rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); cancelAnimationFrame(raf); await process(new Blob(chunks, { type: rec.mimeType })); };
+    rec.start(1000); t0 = Date.now();
+    tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $("timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 500);
+    ac = new AudioContext(); const src = ac.createMediaStreamSource(stream); an = ac.createAnalyser(); an.fftSize = 512; src.connect(an);
+    const buf = new Uint8Array(an.fftSize); const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); $("lvl").style.width = Math.min(100, m * 1.6) + "%"; raf = requestAnimationFrame(loop); }; loop();
+    $("start").disabled = true; $("stop").disabled = false; $("consent").disabled = true; status("Recording...");
+    getAsr().catch(e => status("Could not load the speech model: " + e.message));
+  } catch (e) { status("Microphone not available: " + e.message + " (allow the microphone for this page)"); }
+};
+$("stop").onclick = () => { clearInterval(tick); $("stop").disabled = true; rec.stop(); };
+$("file").onchange = async e => { const f = e.target.files[0]; if (f) await process(f); };
+
+async function decode(blob) {
+  const ctx = new AudioContext({ sampleRate: 16000 });
+  const ab = await ctx.decodeAudioData(await blob.arrayBuffer());
+  return ab.getChannelData(0);
+}
+async function process(blob) {
+  try {
+    status("Preparing the audio..."); const audio = await decode(blob);
+    const model = await getAsr(); status("Transcribing on this laptop (a few minutes for a long call)...");
+    const out = await model(audio, { chunk_length_s: 30, stride_length_s: 5 });
+    transcript = (out.text || "").trim(); show(transcript); status("Done. Check the notes, then edit the message.");
+  } catch (e) { status("Something failed: " + e.message); }
+}
+
+const SENT = t => t.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 8);
+const RX = {
+  pain: /\b(problem|issue|slow|empty|quiet|lose|lost|losing|hard|struggle|difficult|waste|no customers|complain|expensive|late|miss(ing)?)\b/i,
+  money: /(₹|rs\.?\s?\d|rupees?|\$\s?\d|\b\d[\d,]{2,}\b|\b\d+\s?(k|thousand|lakh)\b|\bper (month|year|week)\b|\ba month\b)/i,
+  date: /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|next week|next month|this week|by \w+day|\d{1,2}(st|nd|rd|th)? (of )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|\d{1,2}[\/-]\d{1,2})\b/i,
+  act: /\b(send|call|share|show|visit|meet|book|schedule|follow up|remind|prepare|bring|email|message|text)\b/i,
+  interest: /\b(interested|sounds good|like it|love it|would pay|how much|price|cost|budget|trial|demo|want|need|try)\b/i
+};
+const pick = (ss, rx) => ss.filter(s => rx.test(s));
+function li(ul, arr, empty) { ul.innerHTML = arr.length ? arr.map(s => "<li>" + s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + "</li>").join("") : '<li class="none">' + empty + "</li>"; }
+function show(text) {
+  const ss = SENT(text), pains = pick(ss, RX.pain), nums = pick(ss, RX.money), acts = pick(ss, RX.act).concat(pick(ss, RX.date).filter(s => !RX.act.test(s))), ints = pick(ss, RX.interest);
+  li($("pains"), pains, "No problem was clearly stated. Ask again next time."); li($("nums"), nums, "No price or number was mentioned.");
+  li($("acts"), [...new Set(acts)], "No next step was agreed. Agree one before leaving."); li($("ints"), ints, "No clear interest signal.");
+  const score = (ints.length ? 1 : 0) + (nums.length ? 1 : 0) + (acts.length ? 1 : 0);
+  $("guess").textContent = "Rough guide (keywords only, not a verdict): " + (score >= 3 ? "looks warm" : score === 2 ? "maybe" : "cold or unclear") + ". You decide the result.";
+  $("tx").value = text; $("result").classList.remove("hidden"); build();
+  $("who").oninput = $("kind").oninput = build; $("msg").oninput = link;
+}
+function build() {
+  const who = $("who").value.trim() || "[name]", kind = $("kind").value.trim() || "other";
+  const ss = SENT(transcript), pains = pick(ss, RX.pain), acts = [...new Set(pick(ss, RX.act).concat(pick(ss, RX.date)))], nums = pick(ss, RX.money);
+  const lines = ["Hi " + who + ",", "", "Thanks for your time today."];
+  if (pains.length) lines.push("What I heard: " + pains[0].replace(/^(and|so|but)\s+/i, ""));
+  const mine = s => s.replace(/^(and |so |ok(ay)?,? )/i, "").replace(/^(can|could|would) you (please )?(send|share|show|bring) me /i, "I will $3 you ").replace(/^(can|could|would) you (please )?(call|message|text|email) me/i, "I will $3 you").replace(/^please (call|message|text|email) me/i, "I will $1 you").replace(/\?$/, ".");
+  if (acts.length) lines.push("Next: " + acts.slice(0, 2).map(mine).join(" "));
+  lines.push("", "I will keep this simple and send you something you can try. - Raj, ATOMZ");
+  $("msg").value = lines.join("\n");
+  notes = "# Call notes " + new Date().toISOString().slice(0, 10) + "\n\nWho: " + who + " (" + kind + ")\n\n## Problem\n" + (pains.map(s => "- " + s).join("\n") || "- none stated") + "\n\n## Numbers\n" + (nums.map(s => "- " + s).join("\n") || "- none") + "\n\n## Next steps\n" + (acts.map(s => "- " + s).join("\n") || "- none agreed") + "\n\n## Follow-up draft\n" + $("msg").value + "\n";
+  const reaction = (pains[0] || "").replace(/"/g, "'").slice(0, 120), price = (nums.join(" ").match(/\d[\d,]{2,}/) || [""])[0].replace(/,/g, "");
+  $("cmd").textContent = 'python C:\\Users\\rajde\\Downloads\\ATOMZ\\AMARA\\brain\\learn\\visits.py add --shop "' + who.replace(/"/g, "") + '" --type ' + kind.replace(/\s+/g, "") + ' --reaction "' + reaction + '"' + (price ? " --price " + price : "") + " --result maybe";
+  link();
+}
+function link() { $("wa").href = "https://wa.me/?text=" + encodeURIComponent($("msg").value); }
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("msg").value); status("Message copied."); };
+const dl = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = name; a.click(); };
+$("dlNotes").onclick = () => dl("call-notes-" + new Date().toISOString().slice(0, 10) + ".md", notes);
+$("dlText").onclick = () => dl("call-transcript-" + new Date().toISOString().slice(0, 10) + ".txt", transcript);
+
+// self-test hook: ?test=test.wav runs the pipeline on a file served next to this page
+const q = new URLSearchParams(location.search).get("test");
+if (q) { $("consent").checked = true; $("start").disabled = false; fetch(q).then(r => r.blob()).then(process).catch(e => status("test file failed: " + e.message)); }
+</script>
+</body>
+</html>
