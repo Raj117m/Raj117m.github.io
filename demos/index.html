@@ -3,226 +3,450 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0c0b">
+<meta name="theme-color" content="#08080a">
 <title>ATOMZ demo shelf</title>
 <style>
-:root{--bg:#0d0c0b;--row:#151412;--row2:#1b1a17;--line:#2a2824;--text:#f3efe8;--dim:#9a948a;--faint:#5f5a52;--acc:#FD6D03;
-  --prem:cubic-bezier(.16,1,.3,1);--snap:cubic-bezier(.7,0,.2,1);--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-::selection{background:var(--acc);color:#111}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
-/* header: editorial lines, no blur */
-header{padding:max(40px,env(safe-area-inset-top)) 0 26px;border-bottom:1px solid var(--line)}
-.meta{display:flex;justify-content:space-between;font:11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.meta b{color:var(--acc);font-weight:500}
-h1{margin:34px 0 10px;font-size:clamp(40px,8vw,84px);line-height:.95;letter-spacing:-.04em;font-weight:800}
-h1 .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
-h1 .m>span{display:inline-block;transform:translateY(105%);animation:up .9s var(--prem) forwards;animation-delay:calc(var(--d)*80ms + 80ms)}
-h1 em{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;font-style:italic;color:var(--acc);letter-spacing:-.02em}
-@keyframes up{to{transform:none}}
-.sub{margin:0;max-width:520px;color:var(--dim);font-size:15px}
-.stats{display:flex;gap:28px;margin-top:22px;font:12px var(--mono);color:var(--dim);letter-spacing:.06em}
-.stats b{display:block;font:700 26px/1.1 Inter,"Segoe UI",sans-serif;color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-/* sticky bar: solid colour (no backdrop blur = no scroll lag) */
-.bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0 0}
-.sbox{position:relative}
-.sbox svg{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);stroke:var(--dim);fill:none;stroke-width:2;pointer-events:none}
-input[type=search]{width:100%;padding:12px 14px 12px 42px;border-radius:12px;border:1px solid var(--line);background:var(--row);color:var(--text);font:inherit;transition:border-color .2s}
-input[type=search]:focus{outline:none;border-color:var(--acc)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 12px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:500 13px Inter,"Segoe UI",sans-serif;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
-.chip:hover{color:var(--text);border-color:#4a463f}
-.chip[aria-pressed=true]{background:var(--text);color:#111;border-color:var(--text)}
-main{padding:16px 0 80px}
-.count{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:8px}
-.row{min-width:0}
-/* rows */
-.row{background:var(--row);border:1px solid var(--line);border-radius:16px;content-visibility:auto;contain-intrinsic-size:auto 74px;transition:border-color .25s,background .25s;animation:rin .55s var(--prem) backwards;animation-delay:calc(var(--i)*35ms)}
-@keyframes rin{from{opacity:0;transform:translateY(12px)}}
-.row:hover{border-color:#3a3731;background:var(--row2)}
-.hd{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px}
-.logo{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;position:relative;background:hsl(var(--h) 45% 16%);color:hsl(var(--h) 90% 66%);border:1px solid hsl(var(--h) 40% 26%);transition:transform .45s var(--prem)}
-.logo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.logo i{position:absolute;right:-5px;bottom:-5px;font:700 9px/1 var(--mono);font-style:normal;padding:3px 4px;border-radius:5px;background:hsl(var(--h) 90% 66%);color:#111}
-.row:hover .logo{transform:rotate(-6deg) scale(1.06)}
-.ti{flex:1;min-width:0}
-.ti h2{margin:0;font-size:15.5px;font-weight:650;letter-spacing:-.01em;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ti span{display:block;font:11px var(--mono);letter-spacing:.06em;color:var(--faint);text-transform:uppercase;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.star{flex:none;background:none;border:0;color:var(--faint);width:32px;height:32px;border-radius:9px;cursor:pointer;display:grid;place-items:center;transition:color .2s,transform .35s var(--prem)}
-.star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
-.star[aria-pressed=true]{color:var(--acc)}.star[aria-pressed=true] svg{fill:currentColor;animation:pop .45s var(--prem)}
-@keyframes pop{40%{transform:scale(1.4) rotate(-14deg)}}
-.open{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;background:var(--acc);color:#140a02;text-decoration:none;font-weight:700;font-size:13.5px;transition:transform .3s var(--prem)}
-.open svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;transition:transform .35s var(--prem)}
-.open:hover svg{transform:translateX(3px)}
-.open:active{transform:scale(.95)}
-.open.off{background:transparent;color:var(--faint);border:1px solid var(--line);font-weight:500}
-/* details dropdown */
-details{border-top:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);transition:color .2s}
-summary::-webkit-details-marker{display:none}
-summary:hover{color:var(--dim)}
-summary svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .35s var(--prem)}
-details[open] summary svg{transform:rotate(180deg)}
-.dt{padding:0 14px 14px;animation:drop .35s var(--prem)}
-@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
-.dt p{margin:0 0 10px;color:#c9c3b9;font-size:14px}
-.chipsm{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.note,.login{font-size:12px;padding:3px 9px;border-radius:7px}
-.note{background:rgba(253,109,3,.1);color:#ffb27a}
-.login{background:rgba(61,220,132,.1);color:#7ee2a8;word-break:break-all}
-.links{display:flex;flex-wrap:wrap;gap:6px}
-.alt{color:var(--text);text-decoration:none;border:1px solid var(--line);background:transparent;padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s}
-.alt:hover{border-color:#5a554c}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.empty{color:var(--dim);padding:50px 0;text-align:center}
-footer{border-top:1px solid var(--line);padding:18px 0 40px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);display:flex;justify-content:space-between}
-@media (max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}.open{padding:9px 11px}.ti h2{font-size:15px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}h1 .m>span{transform:none}}
+  :root {
+    --bg:#08080a; --card:#111114; --card2:#17171b; --line:rgba(255,255,255,.08); --text:#f6f6f7; --dim:#a0a0aa;
+    --accent:#FD6D03; --accent2:#ffb347; --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); overflow-x:hidden;
+    font:16px/1.5 "Inter", -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  ::selection { background:var(--accent); color:#111; }
+
+  /* scroll progress */
+  #prog { position:fixed; top:0; left:0; height:3px; width:100%; z-index:50; transform-origin:0 50%; transform:scaleX(0);
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 14px var(--accent); }
+
+  /* aurora background */
+  .aurora { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .blob { position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; will-change:transform; }
+  .b1 { width:55vmax; height:55vmax; left:-15vmax; top:-18vmax; background:radial-gradient(circle,#FD6D03,transparent 65%); animation:drift1 22s ease-in-out infinite alternate; }
+  .b2 { width:48vmax; height:48vmax; right:-16vmax; top:10vh; background:radial-gradient(circle,#7a2cff,transparent 65%); opacity:.38; animation:drift2 27s ease-in-out infinite alternate; }
+  .b3 { width:42vmax; height:42vmax; left:20vw; bottom:-24vmax; background:radial-gradient(circle,#ff2e63,transparent 65%); opacity:.3; animation:drift3 31s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform:translate(9vmax,7vmax) scale(1.15); } }
+  @keyframes drift2 { to { transform:translate(-8vmax,10vmax) scale(.9); } }
+  @keyframes drift3 { to { transform:translate(10vmax,-8vmax) scale(1.2); } }
+  .grain { position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.07; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* hero */
+  header { max-width:1120px; margin:0 auto; padding:max(56px, env(safe-area-inset-top)) 20px 36px; min-height:68vh; display:flex; flex-direction:column; justify-content:center; }
+  .pill { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,.04); backdrop-filter:blur(10px); font-size:13px; color:var(--dim); letter-spacing:.3px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#3ddc84; box-shadow:0 0 0 0 rgba(61,220,132,.7); animation:ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow:0 0 0 10px rgba(61,220,132,0); } 100% { box-shadow:0 0 0 0 rgba(61,220,132,0); } }
+  h1 { margin:22px 0 14px; font-size:clamp(44px, 9.5vw, 104px); line-height:.98; letter-spacing:-.035em; font-weight:800; }
+  h1 .w { display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.08em; }
+  h1 .w > span { display:inline-block; transform:translateY(105%); animation:rise 1s var(--ease) forwards; animation-delay:calc(var(--d) * 90ms + 150ms); }
+  @keyframes rise { to { transform:none; } }
+  h1 .g { background:linear-gradient(100deg,var(--accent),var(--accent2) 50%,#ff4d6d); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rise 1s var(--ease) forwards, sheen 6s linear infinite; }
+  @keyframes sheen { to { background-position:-200% 0; } }
+  .sub { margin:0; max-width:560px; color:var(--dim); font-size:clamp(16px,2.2vw,19px); opacity:0; animation:fade 1s var(--ease) .7s forwards; }
+  @keyframes fade { to { opacity:1; } }
+  .stats { display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; opacity:0; animation:fade 1s var(--ease) .95s forwards; }
+  .stat { min-width:112px; padding:14px 18px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.035); backdrop-filter:blur(10px); }
+  .stat b { display:block; font-size:30px; line-height:1.1; font-weight:800; letter-spacing:-.02em; }
+  .stat span { color:var(--dim); font-size:13px; }
+  .cue { margin-top:40px; color:var(--dim); font-size:13px; display:flex; align-items:center; gap:10px; opacity:0; animation:fade 1s ease 1.3s forwards; }
+  .cue i { width:22px; height:36px; border:2px solid var(--dim); border-radius:12px; position:relative; }
+  .cue i::after { content:""; position:absolute; left:50%; top:6px; width:4px; height:8px; margin-left:-2px; border-radius:2px; background:var(--accent); animation:wheel 1.8s infinite; }
+  @keyframes wheel { 0% { transform:translateY(0); opacity:1; } 80% { transform:translateY(14px); opacity:0; } 100% { opacity:0; } }
+
+  /* sticky bar */
+  .bar { position:sticky; top:0; z-index:20; padding:12px 16px; backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
+    background:rgba(8,8,10,.62); border-bottom:1px solid var(--line); transition:background .3s; }
+  .bar-in { max-width:1120px; margin:0 auto; }
+  .sbox { position:relative; }
+  .sbox svg { position:absolute; left:15px; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:var(--dim); fill:none; stroke-width:2; pointer-events:none; }
+  input[type=search] { width:100%; padding:14px 16px 14px 44px; border-radius:16px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--text); font-size:16px; transition:border-color .25s, box-shadow .25s, background .25s; }
+  input[type=search]::placeholder { color:#7a7a84; }
+  input[type=search]:focus { outline:none; border-color:var(--accent); background:rgba(255,255,255,.07); box-shadow:0 0 0 4px rgba(253,109,3,.18); }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:12px 0 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:0 0 auto; padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); font:inherit; font-size:14px; cursor:pointer; white-space:nowrap;
+    transition:transform .25s var(--ease), background .25s, border-color .25s, color .25s, box-shadow .25s; }
+  .chip:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.22); }
+  .chip:active { transform:scale(.95); }
+  .chip[aria-pressed=true] { background:linear-gradient(135deg,var(--accent),#ff8a3d); border-color:transparent; color:#140a02; font-weight:700; box-shadow:0 6px 22px -6px rgba(253,109,3,.7); }
+
+  main { max-width:1120px; margin:0 auto; padding:22px 16px 90px; }
+  .count { color:var(--dim); font-size:13px; margin:0 0 16px; letter-spacing:.3px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:16px; }
+
+  /* cards */
+  .rv { opacity:0; transform:translateY(46px) scale(.97); transition:opacity .8s var(--ease), transform .8s var(--ease); transition-delay:calc(var(--i, 0) * 70ms); }
+  .rv.in { opacity:1; transform:none; }
+  .card { --h:24; --mx:50%; --my:0%; position:relative; border-radius:24px; padding:1px; overflow:hidden; isolation:isolate;
+    background:linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); }
+  .card::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; opacity:0; transition:opacity .35s;
+    background:radial-gradient(420px circle at var(--mx) var(--my), hsl(var(--h) 100% 60% / .55), transparent 60%); }
+  .card:hover::before { opacity:1; }
+  .face { position:relative; height:100%; border-radius:23px; padding:18px; display:flex; flex-direction:column; gap:12px;
+    background:radial-gradient(260px circle at var(--mx) var(--my), hsl(var(--h) 90% 55% / .14), transparent 65%), var(--card); }
+  .card.lift { transition:transform .35s var(--ease), box-shadow .35s; }
+  .card.lift:hover { transform:translateY(-6px); box-shadow:0 26px 50px -22px hsl(var(--h) 100% 50% / .55); }
+  .top { display:flex; gap:12px; align-items:center; }
+  .mono { flex:0 0 auto; width:48px; height:48px; border-radius:15px; display:grid; place-items:center; font-weight:800; font-size:21px; color:#150a02;
+    background:linear-gradient(135deg, hsl(var(--h) 100% 62%), hsl(calc(var(--h) + 38) 100% 58%)); box-shadow:0 8px 20px -8px hsl(var(--h) 100% 55% / .8);
+    transition:transform .5s var(--ease); }
+  .card:hover .mono { transform:rotate(-8deg) scale(1.1); }
+  .name { flex:1; font-size:18px; line-height:1.2; font-weight:700; margin:0; letter-spacing:-.01em; }
+  .star { background:none; border:0; color:var(--dim); font-size:24px; line-height:1; cursor:pointer; padding:6px; border-radius:10px; transition:color .2s, transform .3s var(--ease); }
+  .star:hover { transform:scale(1.2) rotate(12deg); }
+  .star[aria-pressed=true] { color:var(--accent2); text-shadow:0 0 14px rgba(255,179,71,.7); animation:pop .5s var(--ease); }
+  @keyframes pop { 40% { transform:scale(1.5) rotate(-18deg); } }
+  .line { margin:0; color:#b9b9c2; font-size:14.5px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tag { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); background:rgba(255,255,255,.03); }
+  .note { font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(253,109,3,.12); color:#ffb27a; border:1px solid rgba(253,109,3,.3); }
+  .login { font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(61,220,132,.1); color:#7ee2a8; border:1px solid rgba(61,220,132,.28); word-break:break-all; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:6px; }
+  a.open { position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,var(--accent),#ff8a3d); color:#140a02; text-decoration:none; font-weight:700;
+    padding:11px 18px; border-radius:14px; font-size:15px; box-shadow:0 10px 24px -10px rgba(253,109,3,.9); transition:transform .3s var(--ease), box-shadow .3s; }
+  a.open::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent); transform:skewX(-20deg); transition:left .6s var(--ease); }
+  a.open:hover { transform:translateY(-2px); box-shadow:0 16px 30px -10px rgba(253,109,3,1); }
+  a.open:hover::after { left:130%; }
+  a.open:active { transform:scale(.95); }
+  a.open .ar { transition:transform .3s var(--ease); }
+  a.open:hover .ar { transform:translateX(4px); }
+  a.alt, button.alt { color:var(--text); text-decoration:none; border:1px solid var(--line); background:rgba(255,255,255,.04); padding:11px 15px; border-radius:14px; font:inherit; font-size:14px; cursor:pointer;
+    transition:transform .25s var(--ease), border-color .25s, background .25s; }
+  a.alt:hover, button.alt:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.08); }
+  a.alt:active, button.alt:active { transform:scale(.95); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .empty { color:var(--dim); padding:60px 0; text-align:center; font-size:17px; }
+  footer { text-align:center; color:#6b6b75; font-size:13px; padding:0 16px 50px; }
+  footer b { color:var(--accent); }
+
+  @media (hover:none) { .card:hover::before { opacity:0; } .card.lift:hover { transform:none; box-shadow:none; } }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.001ms !important; animation-delay:0s !important; transition-duration:.001ms !important; transition-delay:0s !important; }
+    html { scroll-behavior:auto; }
+    h1 .w > span, .sub, .stats, .cue { opacity:1; transform:none; }
+    .rv { opacity:1; transform:none; }
+  }
+
+  /* ===== colour + motion upgrade layer ===== */
+  .blob { filter:none; }
+  .b4 { width:40vmax; height:40vmax; right:4vw; bottom:-12vmax; background:radial-gradient(circle,#22d3ee,transparent 62%); opacity:.26; animation:drift1 26s ease-in-out infinite alternate reverse; }
+  body { animation:pagein .7s var(--ease); }
+  @keyframes pagein { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  h1 .g { background-image:linear-gradient(100deg,#ff6a3d,#ffb347,#ff3d8b,#8b5cf6,#22d3ee,#34d399,#ff6a3d); background-size:300% 100%; }
+  .pill, .stat { backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .stat { position:relative; overflow:hidden; }
+  .stat::before { content:""; position:absolute; inset:0; opacity:.16; background:var(--sg); }
+  .stat b, .stat span { position:relative; }
+  .stat b { background:var(--sg); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat:nth-child(1) { --sg:linear-gradient(135deg,#ff6a3d,#ffb347); border-color:rgba(255,106,61,.45); }
+  .stat:nth-child(2) { --sg:linear-gradient(135deg,#ff3d8b,#8b5cf6); border-color:rgba(255,61,139,.45); }
+  .stat:nth-child(3) { --sg:linear-gradient(135deg,#22d3ee,#34d399); border-color:rgba(34,211,238,.45); }
+
+  .ticker { overflow:hidden; padding:6px 0 18px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent); }
+  .ticker-in { display:flex; gap:10px; width:max-content; animation:tick 70s linear infinite; }
+  .ticker:hover .ticker-in { animation-play-state:paused; }
+  @keyframes tick { to { transform:translateX(-50%); } }
+  .tk { flex:0 0 auto; padding:8px 16px; border-radius:999px; font-size:14px; font-weight:600; white-space:nowrap;
+    color:hsl(var(--h) 95% 80%); border:1px solid hsl(var(--h) 85% 60% / .4); background:hsl(var(--h) 85% 50% / .12); }
+
+  .chip { --h:24; border-color:hsl(var(--h) 85% 60% / .35); background:hsl(var(--h) 85% 55% / .08); }
+  .chip[data-t=all] { --h:20; }
+  .chip:hover { background:hsl(var(--h) 85% 55% / .18); border-color:hsl(var(--h) 90% 65% / .7); }
+  .chip[aria-pressed=true] { background:linear-gradient(135deg,hsl(var(--h) 100% 60%),hsl(calc(var(--h) + 40) 100% 62%)); color:#12080a; border-color:transparent; box-shadow:0 8px 24px -8px hsl(var(--h) 100% 55% / .8); }
+
+  .card { background:linear-gradient(160deg,hsl(var(--h) 100% 62% / .6),hsl(calc(var(--h) + 60) 100% 60% / .16) 45%,rgba(255,255,255,.04)); content-visibility:auto; contain-intrinsic-size:auto 290px; }
+  .face { background:radial-gradient(260px circle at var(--mx) var(--my),hsl(var(--h) 90% 55% / .2),transparent 65%),linear-gradient(165deg,hsl(var(--h) 55% 16%),#101013 62%);
+    transition:transform .3s var(--ease); transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+  .face::after { content:""; position:absolute; left:18px; right:18px; top:0; height:3px; border-radius:0 0 4px 4px; background:linear-gradient(90deg,hsl(var(--h) 100% 62%),hsl(calc(var(--h) + 60) 100% 62%)); }
+  .tag { color:hsl(var(--h) 95% 78%); border-color:hsl(var(--h) 80% 60% / .4); background:hsl(var(--h) 80% 50% / .12); }
+  a.open { background:linear-gradient(135deg,hsl(var(--h) 100% 58%),hsl(calc(var(--h) + 42) 100% 60%)); box-shadow:0 10px 24px -10px hsl(var(--h) 100% 55% / .9); }
+  a.open:hover { box-shadow:0 16px 30px -10px hsl(var(--h) 100% 55%); }
+
+  .sp { position:fixed; width:8px; height:8px; border-radius:50%; pointer-events:none; z-index:60; animation:spark .75s var(--ease) forwards; }
+  @keyframes spark { from { transform:translate(0,0) scale(1); opacity:1; } to { transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0; } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.32s; }
+  @media (prefers-reduced-motion:reduce) { .face { transform:none !important; } .ticker-in { animation:none; } body { animation:none; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="meta"><span>ATOMZ · Demo shelf</span><span><b>●</b> Live</span></div>
-  <h1><span class="m" style="--d:0"><span>Things</span></span> <span class="m" style="--d:1"><span>we</span></span> <span class="m" style="--d:2"><span><em>built.</em></span></span></h1>
-  <p class="sub">Tap Open to try a demo. Star the ones you use and they move to the top. Tap Details for notes, code and logins.</p>
-  <div class="stats"><div><b id="s1">0</b>DEMOS</div><div><b id="s2">0</b>LIVE</div><div><b id="s3">0</b>TYPES</div></div>
-</div></header>
+<div id="prog"></div>
+<div class="aurora"><div class="blob b1" data-par="0.12"></div><div class="blob b2" data-par="-0.08"></div><div class="blob b3" data-par="0.05"></div><div class="blob b4" data-par="-0.04"></div></div>
+<div class="grain"></div>
 
-<div class="bar"><div class="wrap">
-  <div class="sbox"><svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-  <input type="search" id="q" placeholder="Search demos" aria-label="Search demos" autocomplete="off"></div>
+<header>
+  <div class="pill"><span class="dot"></span> Live demos you can tap right now</div>
+  <h1><span class="w" style="--d:0"><span>Things</span></span> <span class="w" style="--d:1"><span>we</span></span> <span class="w" style="--d:2"><span>have</span></span><br><span class="w" style="--d:3"><span class="g">built.</span></span> <span class="w" style="--d:4"><span>Tap&nbsp;one.</span></span></h1>
+  <p class="sub">The ATOMZ demo shelf. Pick a shop type, press Open, and try it yourself. Star your favourites and they jump to the top.</p>
+  <div class="stats">
+    <div class="stat"><b data-to="0" id="s1">0</b><span>demos</span></div>
+    <div class="stat"><b data-to="0" id="s2">0</b><span>open to try</span></div>
+    <div class="stat"><b data-to="0" id="s3">0</b><span>shop types</span></div>
+  </div>
+  <div class="cue"><i></i> Scroll</div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-in" id="tk"></div></div>
+
+<div class="bar"><div class="bar-in">
+  <div class="sbox">
+    <svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Search by name or what it does" aria-label="Search demos" autocomplete="off">
+  </div>
   <div class="chips" id="chips" role="group" aria-label="Shop type"></div>
 </div></div>
 
-<main class="wrap">
+<main>
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
-  <p class="empty" id="empty" hidden>Nothing matches. Clear the search or pick All.</p>
+  <p class="empty" id="empty" hidden>Nothing matches. Clear the search or pick "All".</p>
 </main>
-<footer class="wrap"><span>Built by ATOMZ</span><span id="yr"></span></footer>
+<footer>Built by <b>ATOMZ</b>. Tap Open on any card to try it.</footer>
 
 <script>
-// ---- The list. To add a demo, add one block (name, line, types, url, icon). icon = key of ICONS; badge = small label on the logo.
-var TYPES = { food:"Restaurants & cafes", gym:"Gyms", staff:"Staff & attendance", social:"Social & promos", money:"Finance", data:"Data & analytics", creative:"3D & creative", tools:"Tools & explainers" };
-var HUE = { food:24, gym:350, staff:200, social:305, money:145, data:255, creative:48, tools:180 };
-var ICONS = {
-  wificup:'<path d="M6 11h10v4a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"/><path d="M16 12h1.5a2 2 0 0 1 0 4H16"/><path d="M7.5 7.5a5 5 0 0 1 7 0M9.5 9.3a2 2 0 0 1 3 0"/>',
-  stamp:'<path d="M9 4h6v4l-1.5 3h-3L9 8z"/><path d="M5 14h14v3H5z"/><path d="M7 20h10"/>',
-  qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
-  leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
-  film:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
-  till:'<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-  dumbbell:'<path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/>',
-  pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
-  calendar:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M9 15l2 2 4-4"/>',
-  store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v1.5a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
-  megaphone:'<path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/><path d="M7 14l1 5"/>',
-  clapper:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M4 9l2-5 14 0-2 5M9 4l-2 5M14 4l-2 5"/>',
-  flame:'<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z"/>',
-  hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
-  candles:'<path d="M7 4v16M17 4v16M12 7v10"/><rect x="5" y="8" width="4" height="7"/><rect x="10" y="10" width="4" height="4"/><rect x="15" y="6" width="4" height="8"/>',
-  terminal:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/>',
-  radar:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/>',
-  cpu:'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
-  bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',
-  nodes:'<circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17" r="2.5"/><path d="M7.7 8.2l3.2 6.8M16.6 7.5l-3.5 7.6M8 7h8"/>',
-  fuel:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3 20h13M5 10h9"/><path d="M14 8h2.5L19 10.5V17a1.5 1.5 0 0 1-3 0v-3h-2"/>',
-  chain:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-  gem:'<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16 3-16"/>',
-  silk:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>',
-  wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>'
+// ---- The list. To add a demo, add one block here (name, line, types, url). ----
+// types must be keys of TYPES. "url" can be "" for code-only projects. "note" is a small warning chip.
+var TYPES = {
+  food:   "Restaurants & cafes",
+  gym:    "Gyms",
+  staff:  "Staff & attendance",
+  social: "Social & promos",
+  money:  "Finance",
+  data:   "Data & analytics",
+  creative: "3D & creative",
+  tools:  "Tools & explainers"
 };
 var DEMOS = [
-  { name:"Third Place Brew · Wi-Fi coins (Karan Cafe)", icon:"wificup", badge:"v8", line:"Scan the QR, join the Wi-Fi with name, mobile, email and birthday: 20 coins = 20% off the first order. Earn more from Instagram, friend invites and two small games. Hard cap 25% off any bill. Nearby message within 300 m.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v8/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers and location, not real sales" },
-  { name:"Moko v7 · Club + games", icon:"stamp", badge:"v7", line:"Tap the stamp and a hand stamps your card. The Play tab turns playful: swipe-down slot machine and Stop the number. Biggest discount 20%.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v7/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
-  { name:"Moko v6 · Club (v2 look)", icon:"stamp", badge:"v6", line:"Tap the stamp, type any bill number and a hand stamps your card. Cash out prints a ticket. Three games. Biggest discount 25%.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v6/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
-  { name:"Moko v5 · Club", icon:"stamp", badge:"v5", line:"Tap the stamp and a hand stamps your card. A stamp keeps you in the club for 3 days. Coins work at lunch. Three game-theory games.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v5/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
-  { name:"Moko v4 · Club", icon:"stamp", badge:"v4", line:"A lunch stamp keeps you in the Moko Club for 3 days. Earn coins any time, spend them at lunch. Slot and a hard stop-the-number game.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v4/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
-  { name:"Moko v3 · Lunch Story", icon:"stamp", badge:"v3", line:"Each paid lunch opens one chapter of a 5-day mystery. Invite a colleague for a lunch discount.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v3/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
-  { name:"Moko v2 · Evening to afternoon", icon:"stamp", badge:"v2", line:"Evening diners vault a dessert, deal half a card and stock a treat pot, then redeem at lunch with a paid order.", types:["food","social"], url:"https://raj117m.github.io/moko-demo/v2/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
-  { name:"Moko v1 · Afternoon coins", icon:"stamp", badge:"v1", line:"Afternoon coins for a cafe: check-ins, a 3-hour work pass, streaks and a neighbourhood league.", types:["food"], url:"https://raj117m.github.io/moko-demo/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
-  { name:"SM Caffinity", icon:"qr", line:"Cafe ordering for customers, a staff order queue and a QR table generator.", types:["food"], url:"https://sm-cafinity-demo.onrender.com/", extra:[["Staff view","https://sm-cafinity-demo.onrender.com/staff"],["QR tables","https://sm-cafinity-demo.onrender.com/qr"]], note:"Staff view needs a login. First open can take about 20 seconds to wake up" },
-  { name:"Basil House", icon:"leaf", line:"Bistro website with menu and dining details.", types:["food"], url:"https://raj117m.github.io/basil-house-demo/" },
-  { name:"Coffee reel", icon:"film", line:"A short showcase video for an artisan coffee brand.", types:["food","social"], url:"https://raj117m.github.io/coffee-reel/" },
-  { name:"Kims Cafe (CafeFlow)", icon:"till", line:"Restaurant till and live ordering system.", types:["food"], url:"", repo:"https://github.com/Raj117m/kims-cafe", note:"Code only" },
-  { name:"KILO · Gym demo", icon:"dumbbell", line:"Four views on one live gym: member check-in and workout log, a beginner who gets a plan from five questions, the trainer dashboard and the owner dashboard. Moko v1 look and motion.", types:["gym","staff"], url:"https://raj117m.github.io/gym-demo/", repo:"https://github.com/Raj117m/gym-demo", note:"Made-up members and numbers. Data stays in this browser" },
-  { name:"Pulse Gym OS", icon:"pulse", line:"Gym management: members, plans and staff in one place.", types:["gym","staff"], url:"", repo:"https://github.com/Raj117m/gym-software", note:"Code only" },
-  { name:"Staff payroll and attendance", icon:"calendar", line:"Salary calculator, staff register and attendance view.", types:["staff"], url:"https://raj117m.github.io/meats-plants-payroll/", repo:"https://github.com/Raj117m/meats-plants-payroll", note:"Made-up sample data" },
-  { name:"Meats and Plants live app", icon:"store", line:"The real shop system: till, stock, staff shifts and attendance.", types:["staff","food"], url:"https://raj117m.github.io/meats-and-plants/", repo:"https://github.com/Raj117m/meats-and-plants", note:"Real client. Needs a PIN. Show only with their OK" },
-  { name:"ATOMZ promo", icon:"megaphone", line:"An interactive promo that plays like a short ad.", types:["social"], url:"https://raj117m.github.io/atomz-promo/", repo:"https://github.com/Raj117m/atomz-promo" },
-  { name:"ATOMZ reel", icon:"clapper", line:"A fast social reel player.", types:["social"], url:"https://raj117m.github.io/atomz-reel/", repo:"https://github.com/Raj117m/atomz-reel" },
-  { name:"ATOMZ trend reel", icon:"flame", line:"A trend-style reel showcase.", types:["social"], url:"https://raj117m.github.io/atomz-trend-reel/", repo:"https://github.com/Raj117m/atomz-trend-reel" },
-  { name:"Retirement planner", icon:"hourglass", line:"Enter your numbers and see how savings grow.", types:["money","tools"], url:"https://raj117m.github.io/retirement-planning-site/", repo:"https://github.com/Raj117m/retirement-planning-site" },
-  { name:"STC Algo dashboard", icon:"candles", line:"A trading and analytics dashboard.", types:["money","data"], url:"https://raj117m.github.io/STC-ALGO/", repo:"https://github.com/Raj117m/STC-ALGO" },
-  { name:"STC Algo terminal", icon:"terminal", line:"A trading terminal prototype.", types:["money"], url:"https://raj117m.github.io/stc-alfo-ui-cursor-at1/", repo:"https://github.com/Raj117m/stc-alfo-ui-cursor-at1" },
-  { name:"ELECOUS v2", icon:"radar", line:"A demand intelligence screen: what will sell and when.", types:["data"], url:"https://raj117m.github.io/elecous-v2/", repo:"https://github.com/Raj117m/elecous-v2" },
-  { name:"ELECOUS core", icon:"cpu", line:"The demand intelligence engine behind it.", types:["data"], url:"", repo:"https://github.com/Raj117m/elecous", note:"Code only" },
-  { name:"Spike intelligence", icon:"bolt", line:"Learns what drives demand spikes.", types:["data"], url:"", repo:"https://github.com/Raj117m/spike-intelligence", note:"Code only" },
-  { name:"Knowledge graph calibrator", icon:"nodes", line:"Tune how strongly things in a knowledge graph are linked.", types:["data","tools"], url:"https://raj117m.github.io/kg-calibrator/", repo:"https://github.com/Raj117m/kg-calibrator" },
-  { name:"Fuel tracker", icon:"fuel", line:"Log fuel and see mileage and cost each day.", types:["tools"], url:"https://raj117m.github.io/fuel-tracker/", repo:"https://github.com/Raj117m/fuel-tracker" },
-  { name:"Blockchain explainer", icon:"chain", line:"See how blocks and hashes work, step by step.", types:["tools"], url:"https://raj117m.github.io/blockchain-explainer/", repo:"https://github.com/Raj117m/blockchain-explainer" },
-  { name:"3D gem", icon:"gem", line:"A 3D gemstone you can turn, with lights and facets.", types:["creative"], url:"https://raj117m.github.io/3d-gem/", repo:"https://github.com/Raj117m/3d-gem" },
-  { name:"Silk flora", icon:"silk", line:"A 3D silk cloth you can push around.", types:["creative"], url:"https://raj117m.github.io/silk-flora-fixed/", repo:"https://github.com/Raj117m/silk-flora-fixed" },
-  { name:"Vesper", icon:"wave", line:"A sound-reactive visual experience.", types:["creative"], url:"https://raj117m.github.io/vesper/", repo:"https://github.com/Raj117m/vesper" }
+  { name:"Third Place Brew · Wi-Fi coins (Karan Cafe)", line:"Scan the QR, join the Wi-Fi with name, mobile, email and birthday: 20 coins = 20% off the first order. Earn more from Instagram, friend invites and two small games. Hard cap 25% off any bill. Nearby message within 300 m.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v8/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers and location, not real sales" },
+  { name:"Moko v7 · Club + games", line:"Tap the stamp and a hand stamps your card. The Play tab turns playful: swipe-down slot machine and Stop the number. Biggest discount 20%.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v7/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
+  { name:"Moko v6 · Club (v2 look)", line:"Tap the stamp, type any bill number and a hand stamps your card. Cash out prints a ticket. Three games. Biggest discount 25%.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v6/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
+  { name:"Moko v5 · Club", line:"Tap the stamp and a hand stamps your card. A stamp keeps you in the club for 3 days. Coins work at lunch. Three game-theory games.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v5/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
+  { name:"Moko v4 · Club", line:"A lunch stamp keeps you in the Moko Club for 3 days. Earn coins any time, spend them at lunch. Slot and a hard stop-the-number game.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v4/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales" },
+  { name:"Moko v3 · Lunch Story", line:"Each paid lunch opens one chapter of a 5-day mystery. Invite a colleague for a lunch discount.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v3/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
+  { name:"Moko v2 · Evening to afternoon", line:"Evening diners vault a dessert, deal half a card and stock a treat pot, then redeem at lunch with a paid order.", types:["food","social"],
+    url:"https://raj117m.github.io/moko-demo/v2/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
+  { name:"Moko v1 · Afternoon coins", line:"Afternoon coins for a cafe: check-ins, a 3-hour work pass, streaks and a neighbourhood league.", types:["food"],
+    url:"https://raj117m.github.io/moko-demo/", repo:"https://github.com/Raj117m/moko-demo", note:"Placeholder numbers, not real sales. Staff PIN 1234" },
+  { name:"SM Caffinity", line:"Cafe ordering for customers, a staff order queue and a QR table generator.", types:["food"],
+    url:"https://sm-cafinity-demo.onrender.com/", extra:[["Staff view","https://sm-cafinity-demo.onrender.com/staff"],["QR tables","https://sm-cafinity-demo.onrender.com/qr"]],
+    note:"Staff view needs a login. First open can take about 20 seconds to wake up" },
+  { name:"Basil House", line:"Bistro website with menu and dining details.", types:["food"],
+    url:"https://raj117m.github.io/basil-house-demo/" },
+  { name:"Coffee reel", line:"A short showcase video for an artisan coffee brand.", types:["food","social"],
+    url:"https://raj117m.github.io/coffee-reel/" },
+  { name:"Kims Cafe (CafeFlow)", line:"Restaurant till and live ordering system.", types:["food"],
+    url:"", repo:"https://github.com/Raj117m/kims-cafe", note:"Code only" },
+  { name:"KILO · Gym demo", line:"Four views on one live gym: member check-in and workout log, a beginner who gets a plan from five questions, the trainer dashboard and the owner dashboard. Moko v1 look and motion.", types:["gym","staff"],
+    url:"https://raj117m.github.io/gym-demo/", repo:"https://github.com/Raj117m/gym-demo", note:"Made-up members and numbers. Data stays in this browser" },
+  { name:"Pulse Gym OS", line:"Gym management: members, plans and staff in one place.", types:["gym","staff"],
+    url:"", repo:"https://github.com/Raj117m/gym-software", note:"Code only" },
+  { name:"Staff payroll and attendance", line:"Salary calculator, staff register and attendance view.", types:["staff"],
+    url:"https://raj117m.github.io/meats-plants-payroll/", repo:"https://github.com/Raj117m/meats-plants-payroll", note:"Made-up sample data" },
+  { name:"Meats and Plants live app", line:"The real shop system: till, stock, staff shifts and attendance.", types:["staff","food"],
+    url:"https://raj117m.github.io/meats-and-plants/", repo:"https://github.com/Raj117m/meats-and-plants", note:"Real client. Needs a PIN. Show only with their OK" },
+  { name:"ATOMZ promo", line:"An interactive promo that plays like a short ad.", types:["social"],
+    url:"https://raj117m.github.io/atomz-promo/", repo:"https://github.com/Raj117m/atomz-promo" },
+  { name:"ATOMZ reel", line:"A fast social reel player.", types:["social"],
+    url:"https://raj117m.github.io/atomz-reel/", repo:"https://github.com/Raj117m/atomz-reel" },
+  { name:"ATOMZ trend reel", line:"A trend-style reel showcase.", types:["social"],
+    url:"https://raj117m.github.io/atomz-trend-reel/", repo:"https://github.com/Raj117m/atomz-trend-reel" },
+  { name:"Retirement planner", line:"Enter your numbers and see how savings grow.", types:["money","tools"],
+    url:"https://raj117m.github.io/retirement-planning-site/", repo:"https://github.com/Raj117m/retirement-planning-site" },
+  { name:"STC Algo dashboard", line:"A trading and analytics dashboard.", types:["money","data"],
+    url:"https://raj117m.github.io/STC-ALGO/", repo:"https://github.com/Raj117m/STC-ALGO" },
+  { name:"STC Algo terminal", line:"A trading terminal prototype.", types:["money"],
+    url:"https://raj117m.github.io/stc-alfo-ui-cursor-at1/", repo:"https://github.com/Raj117m/stc-alfo-ui-cursor-at1" },
+  { name:"ELECOUS v2", line:"A demand intelligence screen: what will sell and when.", types:["data"],
+    url:"https://raj117m.github.io/elecous-v2/", repo:"https://github.com/Raj117m/elecous-v2" },
+  { name:"ELECOUS core", line:"The demand intelligence engine behind it.", types:["data"],
+    url:"", repo:"https://github.com/Raj117m/elecous", note:"Code only" },
+  { name:"Spike intelligence", line:"Learns what drives demand spikes.", types:["data"],
+    url:"", repo:"https://github.com/Raj117m/spike-intelligence", note:"Code only" },
+  { name:"Knowledge graph calibrator", line:"Tune how strongly things in a knowledge graph are linked.", types:["data","tools"],
+    url:"https://raj117m.github.io/kg-calibrator/", repo:"https://github.com/Raj117m/kg-calibrator" },
+  { name:"Fuel tracker", line:"Log fuel and see mileage and cost each day.", types:["tools"],
+    url:"https://raj117m.github.io/fuel-tracker/", repo:"https://github.com/Raj117m/fuel-tracker" },
+  { name:"Blockchain explainer", line:"See how blocks and hashes work, step by step.", types:["tools"],
+    url:"https://raj117m.github.io/blockchain-explainer/", repo:"https://github.com/Raj117m/blockchain-explainer" },
+  { name:"3D gem", line:"A 3D gemstone you can turn, with lights and facets.", types:["creative"],
+    url:"https://raj117m.github.io/3d-gem/", repo:"https://github.com/Raj117m/3d-gem" },
+  { name:"Silk flora", line:"A 3D silk cloth you can push around.", types:["creative"],
+    url:"https://raj117m.github.io/silk-flora-fixed/", repo:"https://github.com/Raj117m/silk-flora-fixed" },
+  { name:"Vesper", line:"A sound-reactive visual experience.", types:["creative"],
+    url:"https://raj117m.github.io/vesper/", repo:"https://github.com/Raj117m/vesper" }
 ];
+// card colour per shop type (hue, 0-360)
+var HUE = { food:24, gym:350, staff:200, social:305, money:145, data:255, creative:48, tools:180 };
 
-// ---- Page logic ----
-var PIN_KEY="atomz-shelf-pins", NOTE_KEY="atomz-shelf-logins", pins={}, logins={}, openSet={};
-try{pins=JSON.parse(localStorage.getItem(PIN_KEY)||"{}")||{}}catch(e){}
-// Login notes are typed on your own phone and kept only in this browser, never in this file or online.
-try{logins=JSON.parse(localStorage.getItem(NOTE_KEY)||"{}")||{}}catch(e){}
-var state={type:"all",q:""}, first=true;
-var ARR='<svg viewBox="0 0 16 16" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
-var CHEV='<svg viewBox="0 0 12 12" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg>';
-var STAR='<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function readHash(){var h=decodeURIComponent((location.hash||"").replace(/^#/,""));state.type=(h==="all"||TYPES[h])?h:"all"}
-function drawChips(){var h='<button class="chip" data-t="all" aria-pressed="'+(state.type==="all")+'">All</button>';
-  Object.keys(TYPES).forEach(function(k){h+='<button class="chip" data-t="'+k+'" aria-pressed="'+(state.type===k)+'">'+esc(TYPES[k])+'</button>'});
-  document.getElementById("chips").innerHTML=h}
-function matches(d){if(state.type!=="all"&&d.types.indexOf(state.type)<0)return false;var q=state.q.trim().toLowerCase();if(!q)return true;
-  return (d.name+" "+d.line+" "+d.types.map(function(t){return TYPES[t]}).join(" ")).toLowerCase().indexOf(q)>=0}
-function row(d,i){
-  var hue=HUE[d.types[0]]!=null?HUE[d.types[0]]:24, on=!!pins[d.name];
-  var notes=(d.note?'<span class="note">'+esc(d.note)+'</span>':"")+(logins[d.name]?'<span class="login">Login: '+esc(logins[d.name])+'</span>':"");
-  var links="";(d.extra||[]).forEach(function(x){links+='<a class="alt" href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0])+'</a>'});
-  if(d.repo)links+='<a class="alt" href="'+esc(d.repo)+'" target="_blank" rel="noopener">Code</a>';
-  if(/login|PIN/i.test(d.note||""))links+='<button type="button" class="alt" data-login="'+esc(d.name)+'">'+(logins[d.name]?"Edit login":"Add login")+'</button>';
-  var open=d.url?'<a class="open" href="'+esc(d.url)+'" target="_blank" rel="noopener">Open '+ARR+'</a>':'<span class="open off">Code</span>';
-  return '<article class="row" style="--h:'+hue+';--i:'+(first?Math.min(i,14):0)+'"><div class="hd">'+
-    '<div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24">'+(ICONS[d.icon]||ICONS.bolt)+'</svg>'+(d.badge?'<i>'+esc(d.badge)+'</i>':'')+'</div>'+
-    '<div class="ti"><h2 title="'+esc(d.name)+'">'+esc(d.name)+'</h2><span>'+esc(TYPES[d.types[0]])+'</span></div>'+
-    '<button class="star" data-pin="'+esc(d.name)+'" aria-pressed="'+on+'" aria-label="Star '+esc(d.name)+'">'+STAR+'</button>'+open+'</div>'+
-    '<details data-n="'+esc(d.name)+'"'+(openSet[d.name]?' open':'')+'><summary>Details '+CHEV+'</summary><div class="dt"><p>'+esc(d.line)+'</p>'+
-    (notes?'<div class="chipsm">'+notes+'</div>':'')+(links?'<div class="links">'+links+'</div>':'')+'</div></details></article>'}
-function draw(){
-  var list=DEMOS.filter(matches).sort(function(a,b){return(pins[b.name]?1:0)-(pins[a.name]?1:0)});
-  document.getElementById("grid").innerHTML=list.map(row).join("");first=false;
-  document.getElementById("count").textContent=list.length+" of "+DEMOS.length+" demos";
-  document.getElementById("empty").hidden=list.length>0}
-function countUp(el,to){var t0=performance.now(),id=setInterval(function(){var p=Math.min(1,(performance.now()-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p>=1)clearInterval(id)},30)}
-countUp(document.getElementById("s1"),DEMOS.length);
-countUp(document.getElementById("s2"),DEMOS.filter(function(d){return d.url}).length);
-countUp(document.getElementById("s3"),Object.keys(TYPES).length);
-document.getElementById("yr").textContent="Updated "+new Date(document.lastModified).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
-document.getElementById("chips").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(!b)return;state.type=b.getAttribute("data-t");history.replaceState(null,"","#"+state.type);drawChips();draw()});
-var grid=document.getElementById("grid");
-grid.addEventListener("toggle",function(e){var d=e.target;if(d.tagName==="DETAILS"){if(d.open)openSet[d.dataset.n]=1;else delete openSet[d.dataset.n]}},true);
-grid.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-pin]");
-  if(b){var n=b.getAttribute("data-pin");if(pins[n])delete pins[n];else pins[n]=1;save(PIN_KEY,pins);draw();return}
-  b=e.target.closest("button[data-login]");
-  if(b){var m=b.getAttribute("data-login"),t=window.prompt("Login for "+m+" (saved only on this phone, never published). Leave empty to remove.",logins[m]||"");
-    if(t===null)return;t=t.trim();if(t)logins[m]=t;else delete logins[m];save(NOTE_KEY,logins);draw()}});
-var qt;document.getElementById("q").addEventListener("input",function(e){clearTimeout(qt);qt=setTimeout(function(){state.q=e.target.value;draw()},120)});
-addEventListener("hashchange",function(){readHash();drawChips();draw()});
-readHash();drawChips();draw();
+// ---- Page logic. ----
+var PIN_KEY = "atomz-shelf-pins";
+var pins = {};
+try { pins = JSON.parse(localStorage.getItem(PIN_KEY) || "{}") || {}; } catch (e) { pins = {}; }
+// Login notes are typed by you on your own phone and kept only in this browser. They are never in this
+// file and never on the internet, so a password can be kept next to its demo without publishing it.
+var NOTE_KEY = "atomz-shelf-logins";
+var logins = {};
+try { logins = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}") || {}; } catch (e) { logins = {}; }
+function saveLogins() { try { localStorage.setItem(NOTE_KEY, JSON.stringify(logins)); } catch (e) {} }
+var state = { type: "all", q: "" };
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+function savePins() { try { localStorage.setItem(PIN_KEY, JSON.stringify(pins)); } catch (e) {} }
+
+function readHash() {
+  var h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  state.type = (h === "all" || TYPES[h]) ? h : "all";
+}
+function writeHash() { history.replaceState(null, "", "#" + state.type); }
+
+function drawChips() {
+  var chips = document.getElementById("chips");
+  var html = '<button class="chip" data-t="all" aria-pressed="' + (state.type === "all") + '">All</button>';
+  Object.keys(TYPES).forEach(function (k) {
+    html += '<button class="chip" data-t="' + k + '" style="--h:' + (HUE[k] != null ? HUE[k] : 24) + '" aria-pressed="' + (state.type === k) + '">' + esc(TYPES[k]) + '</button>';
+  });
+  chips.innerHTML = html;
+}
+
+function matches(d) {
+  if (state.type !== "all" && d.types.indexOf(state.type) < 0) return false;
+  var q = state.q.trim().toLowerCase();
+  if (!q) return true;
+  return (d.name + " " + d.line + " " + d.types.map(function (t) { return TYPES[t]; }).join(" ")).toLowerCase().indexOf(q) >= 0;
+}
+
+function card(d, i, animate) {
+  var tags = d.types.map(function (t) { return '<span class="tag">' + esc(TYPES[t]) + '</span>'; }).join("");
+  var note = d.note ? '<span class="note">' + esc(d.note) + '</span>' : "";
+  if (logins[d.name]) note += '<span class="login">Login: ' + esc(logins[d.name]) + '</span>';
+  var acts = "";
+  if (d.url) acts += '<a class="open" href="' + esc(d.url) + '" target="_blank" rel="noopener">Open <span class="ar">&rarr;</span></a>';
+  (d.extra || []).forEach(function (x) { acts += '<a class="alt" href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a>'; });
+  if (d.repo) acts += '<a class="alt" href="' + esc(d.repo) + '" target="_blank" rel="noopener">Code</a>';
+  if (/login|PIN/i.test(d.note || "")) acts += '<button type="button" class="alt" data-login="' + esc(d.name) + '">' + (logins[d.name] ? "Edit login" : "Add login") + '</button>';
+  var on = !!pins[d.name];
+  var hue = HUE[d.types[0]] != null ? HUE[d.types[0]] : 24;
+  return '<article class="card lift rv' + (animate ? '' : ' in') + '" style="--h:' + hue + ';--i:' + (i % 6) + '"><div class="face"><div class="top">' +
+    '<div class="mono" aria-hidden="true">' + esc(d.name.charAt(0).toUpperCase()) + '</div><h2 class="name">' + esc(d.name) + '</h2>' +
+    '<button class="star" data-pin="' + esc(d.name) + '" aria-pressed="' + on + '" aria-label="Pin ' + esc(d.name) + '">' + (on ? "★" : "☆") + '</button></div>' +
+    '<p class="line">' + esc(d.line) + '</p><div class="tags">' + tags + note + '</div><div class="actions">' + acts + '</div></div></article>';
+}
+
+var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+  es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+
+function draw(animate) {
+  animate = animate !== false && !reduce && !!io;
+  var list = DEMOS.filter(matches).sort(function (a, b) { return (pins[b.name] ? 1 : 0) - (pins[a.name] ? 1 : 0); });
+  var grid = document.getElementById("grid");
+  grid.innerHTML = list.map(function (d, i) { return card(d, i, animate); }).join("");
+  if (animate) Array.prototype.forEach.call(grid.querySelectorAll(".rv:not(.in)"), function (el) { io.observe(el); });
+  document.getElementById("count").textContent = list.length + " of " + DEMOS.length + " demos";
+  document.getElementById("empty").hidden = list.length > 0;
+}
+
+// count-up numbers in the hero
+function countUp(el, to) {
+  if (reduce) { el.textContent = to; return; }
+  var t0 = null, dur = 1400;
+  function step(t) {
+    if (t0 === null) t0 = t;
+    var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  setTimeout(function () { requestAnimationFrame(step); }, 1000);
+}
+countUp(document.getElementById("s1"), DEMOS.length);
+countUp(document.getElementById("s2"), DEMOS.filter(function (d) { return d.url; }).length);
+countUp(document.getElementById("s3"), Object.keys(TYPES).length);
+
+document.getElementById("chips").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-t]"); if (!b) return;
+  state.type = b.getAttribute("data-t"); writeHash(); drawChips();
+  if (document.startViewTransition && !reduce) document.startViewTransition(function () { draw(false); });
+  else draw(true);
+});
+document.getElementById("grid").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-pin]"); if (!b) return;
+  var n = b.getAttribute("data-pin"); var adding = !pins[n];
+  if (pins[n]) delete pins[n]; else pins[n] = 1; savePins();
+  if (adding) burst(b);
+  draw(false);
+});
+// small colour burst when a demo is starred
+function burst(el) {
+  if (reduce) return;
+  var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ["#ff6a3d", "#ffb347", "#ff3d8b", "#8b5cf6", "#22d3ee", "#34d399"];
+  for (var i = 0; i < 10; i++) {
+    var s = document.createElement("i"), a = (Math.PI * 2 * i) / 10, d = 30 + Math.random() * 26;
+    s.className = "sp"; s.style.left = cx - 4 + "px"; s.style.top = cy - 4 + "px"; s.style.background = cols[i % cols.length];
+    s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(s); setTimeout(function (n) { return function () { n.remove(); }; }(s), 800);
+  }
+}
+document.getElementById("grid").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-login]"); if (!b) return;
+  var n = b.getAttribute("data-login");
+  var t = window.prompt("Login for " + n + " (saved only on this phone, never published). Leave empty to remove.", logins[n] || "");
+  if (t === null) return;
+  t = t.trim(); if (t) logins[n] = t; else delete logins[n];
+  saveLogins(); draw(false);
+});
+var qTimer = null;
+document.getElementById("q").addEventListener("input", function (e) {
+  state.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(function () { draw(false); }, 90);
+});
+// scrolling ticker of demo names, tinted by shop type
+(function () {
+  var tk = document.getElementById("tk"), html = "";
+  for (var round = 0; round < 2; round++) DEMOS.forEach(function (d) {
+    var h = HUE[d.types[0]] != null ? HUE[d.types[0]] : 24;
+    html += '<span class="tk" style="--h:' + h + '">' + esc(d.name.split(" · ")[0]) + '</span>';
+  });
+  tk.innerHTML = html;
+})();
+window.addEventListener("hashchange", function () { readHash(); drawChips(); draw(true); });
+
+// cursor spotlight on cards (mouse only)
+document.getElementById("grid").addEventListener("pointermove", function (e) {
+  if (e.pointerType !== "mouse") return;
+  var c = e.target.closest(".card"); if (!c) return;
+  var r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", (e.clientX - r.left) + "px");
+  c.style.setProperty("--my", (e.clientY - r.top) + "px");
+  var f = c.querySelector(".face");
+  if (f && !reduce) {
+    f.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 6) + "deg");
+    f.style.setProperty("--rx", ((-((e.clientY - r.top) / r.height - .5)) * 6) + "deg");
+  }
+});
+document.getElementById("grid").addEventListener("pointerout", function (e) {
+  var c = e.target.closest(".card"); if (!c || c.contains(e.relatedTarget)) return;
+  var f = c.querySelector(".face"); if (f) { f.style.setProperty("--rx", "0deg"); f.style.setProperty("--ry", "0deg"); }
+});
+
+// scroll progress bar + aurora parallax
+var prog = document.getElementById("prog"), blobs = document.querySelectorAll(".blob"), ticking = false;
+function onScroll() {
+  var h = document.documentElement.scrollHeight - innerHeight, y = scrollY;
+  prog.style.transform = "scaleX(" + (h > 0 ? y / h : 0) + ")";
+  if (!reduce) Array.prototype.forEach.call(blobs, function (b) { b.style.translate = "0 " + (y * parseFloat(b.getAttribute("data-par"))) + "px"; });
+  ticking = false;
+}
+addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+readHash(); drawChips(); draw(true);
 </script>
 </body>
 </html>
