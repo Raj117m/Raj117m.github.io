@@ -1,0 +1,298 @@
+[
+{
+"id": "lamiwood-golden-teak-11",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#11",
+"name": "Golden Teak",
+"ar": 1.733
+},
+{
+"id": "lamiwood-antique-smoked-oak-16",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#16",
+"name": "Antique Smoked Oak",
+"ar": 1.733
+},
+{
+"id": "lamiwood-grey-bleached-oak-31",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#31",
+"name": "Grey Bleached Oak",
+"ar": 1.73
+},
+{
+"id": "lamiwood-studioline-walnut-36",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#36",
+"name": "Studioline Walnut",
+"ar": 1.73
+},
+{
+"id": "lamiwood-santos-palisander-44",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#44",
+"name": "Santos Palisander",
+"ar": 1.73
+},
+{
+"id": "lamiwood-natural-halifax-oak-53",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#53",
+"name": "Natural Halifax Oak",
+"ar": 1.73
+},
+{
+"id": "lamiwood-oak-wheat-61",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#61",
+"name": "Oak Wheat",
+"ar": 1.73
+},
+{
+"id": "lamiwood-walnut-montana-limed-62",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#62",
+"name": "Walnut Montana Limed",
+"ar": 1.73
+},
+{
+"id": "lamiwood-borneo-merbau-69",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#69",
+"name": "Borneo Merbau",
+"ar": 1.73
+},
+{
+"id": "lamiwood-select-walnut-97",
+"brand": "Lamiwood",
+"collection": "Basic Collection (8 mm laminate)",
+"code": "#97",
+"name": "Select Walnut",
+"ar": 1.73
+},
+{
+"id": "lamiwood-wild-walnut-781",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#781",
+"name": "Wild Walnut",
+"ar": 1.333
+},
+{
+"id": "lamiwood-bran-oak-782",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#782",
+"name": "Bran Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-blanche-oak-783",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#783",
+"name": "Blanche Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-gunmetal-hue-784",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#784",
+"name": "Gunmetal Hue",
+"ar": 1.333
+},
+{
+"id": "lamiwood-quattro-walnut-785",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#785",
+"name": "Quattro Walnut",
+"ar": 1.333
+},
+{
+"id": "lamiwood-stretto-walnut-786",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#786",
+"name": "Stretto Walnut",
+"ar": 1.333
+},
+{
+"id": "lamiwood-stripped-rosewood-787",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#787",
+"name": "Stripped Rosewood",
+"ar": 1.333
+},
+{
+"id": "lamiwood-ivory-oak-788",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#788",
+"name": "Ivory Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-loft-oak-789",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#789",
+"name": "Loft Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-stripped-walnut-7811",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#7811",
+"name": "Stripped Walnut",
+"ar": 1.333
+},
+{
+"id": "lamiwood-burlington-oak-7812",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#7812",
+"name": "Burlington Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-vita-barrel-oak-7814",
+"brand": "Lamiwood",
+"collection": "Majestic (8 mm laminate, AC4)",
+"code": "#7814",
+"name": "Vita Barrel Oak",
+"ar": 1.333
+},
+{
+"id": "lamiwood-magestic-grey-07206",
+"brand": "Lamiwood",
+"collection": "Foundation (8 mm laminate, AC4)",
+"code": "#07206",
+"name": "Magestic Grey",
+"ar": 1.751
+},
+{
+"id": "lamiwood-spanish-oak-2506-5",
+"brand": "Lamiwood",
+"collection": "Foundation (8 mm laminate, AC4)",
+"code": "#2506-5",
+"name": "Spanish Oak",
+"ar": 1.751
+},
+{
+"id": "lamiwood-astoria-walnut-10157",
+"brand": "Lamiwood",
+"collection": "Foundation (8 mm laminate, AC4)",
+"code": "#10157",
+"name": "Astoria Walnut",
+"ar": 1.751
+},
+{
+"id": "lamiwood-brazilian-cherry-26279",
+"brand": "Lamiwood",
+"collection": "Foundation (8 mm laminate, AC4)",
+"code": "#26279",
+"name": "Brazilian Cherry",
+"ar": 1.751
+},
+{
+"id": "hks-beach",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Beach",
+"ar": 2.078
+},
+{
+"id": "hks-mustang",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Mustang",
+"ar": 2.081
+},
+{
+"id": "hks-alaska",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Alaska",
+"ar": 2.081
+},
+{
+"id": "hks-tobacco",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Tobacco",
+"ar": 2.081
+},
+{
+"id": "hks-sand",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Sand",
+"ar": 2.081
+},
+{
+"id": "hks-sahara",
+"brand": "HKS",
+"collection": "Rigid SPC click vinyl",
+"code": "",
+"name": "Sahara",
+"ar": 2.081
+},
+{
+"id": "hks-mojito",
+"brand": "HKS",
+"collection": "lounge (engineered oak)",
+"code": "",
+"name": "Mojito",
+"ar": 2.493
+},
+{
+"id": "hks-gin-tonic",
+"brand": "HKS",
+"collection": "lounge (engineered oak)",
+"code": "",
+"name": "Gin Tonic",
+"ar": 2.493
+},
+{
+"id": "hks-white-lady",
+"brand": "HKS",
+"collection": "lounge (engineered oak)",
+"code": "",
+"name": "White Lady",
+"ar": 2.493
+},
+{
+"id": "hks-daiquiri",
+"brand": "HKS",
+"collection": "lounge (engineered oak)",
+"code": "",
+"name": "Daiquiri",
+"ar": 2.493
+},
+{
+"id": "hks-cuba-libre",
+"brand": "HKS",
+"collection": "lounge (engineered oak)",
+"code": "",
+"name": "Cuba Libre",
+"ar": 2.488
+}
+]
