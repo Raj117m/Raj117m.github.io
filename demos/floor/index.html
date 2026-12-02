@@ -4,84 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Flooring Visualiser – preview for client review</title>
+<title>Floor Studio – preview for client review</title>
 <style>
-:root{--bg:#14161a;--panel:#1c1f25;--line:#2c313a;--tx:#e9e6df;--mut:#9aa0aa;--acc:#e0a85a;--r:10px}
+:root{--bg:#f3f0ea;--ink:#1f1d1a;--mut:#7b766d;--line:#ddd7cc;--card:#fffdf9;--r:14px}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
-#app{display:flex;height:100dvh}
-#stage{position:relative;flex:1;min-width:0;min-height:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100dvh}
+#stage{position:relative;flex:1;min-height:0}
 canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
-#panel{width:360px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tag{position:absolute;left:10px;top:10px;background:rgba(20,22,26,.82);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--acc);max-width:calc(100% - 20px)}
-#now{position:absolute;left:10px;bottom:10px;background:rgba(20,22,26,.82);border:1px solid var(--line);border-radius:var(--r);padding:7px 12px;max-width:calc(100% - 20px)}
-#now b{display:block;font-size:15px}#now span{color:var(--mut);font-size:12px}
-#views{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
-button{font:inherit;color:var(--tx);background:#262b33;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;min-height:36px}
-button:hover{border-color:#566}button[aria-pressed=true],button.on{background:var(--acc);color:#1a1409;border-color:var(--acc)}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{font:inherit;color:var(--ink);background:transparent;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.glass{background:rgba(255,253,249,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.07);box-shadow:0 6px 24px rgba(40,30,10,.08)}
+/* top */
+#brand{position:absolute;left:16px;top:14px}
+#brand b{font:600 20px/1 Georgia,"Times New Roman",serif;letter-spacing:.01em;display:block}
+#brand span{display:inline-block;margin-top:6px;font-size:11px;color:var(--mut);letter-spacing:.04em}
+#views{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;padding:3px;border-radius:999px;gap:2px}
+#views button{padding:7px 14px;border-radius:999px;font-size:13px;color:var(--mut)}
+#views button:hover{color:var(--ink)}#views button.on{background:var(--ink);color:#fff}
+#cust{position:absolute;right:14px;top:14px;padding:9px 16px;border-radius:999px;font-weight:500}
+#now{position:absolute;left:16px;bottom:14px;padding:10px 14px;border-radius:var(--r);max-width:min(340px,calc(100% - 32px))}
+#now b{display:block;font:600 17px/1.2 Georgia,serif}#now span{color:var(--mut);font-size:12px}
+#load{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--mut);display:none}
+/* customise popover */
+#pop{position:absolute;right:14px;top:60px;width:min(320px,calc(100% - 28px));padding:14px;border-radius:var(--r);display:none;gap:14px;z-index:5}
+#pop.open{display:grid}
+.f>label{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:8px 6px;font-size:13px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.btn{padding:9px 14px;border:1px solid var(--ink);border-radius:10px;font-size:13px}
+.btn[aria-pressed=true]{background:var(--ink);color:#fff}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+/* compare */
 #cmp{position:absolute;inset:0;pointer-events:none;display:none}
-#cmp .bar{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px #0008}
-#cmp .knob{position:absolute;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;font-weight:700;pointer-events:auto;cursor:ew-resize;touch-action:none;box-shadow:0 2px 8px #0009}
-#cmp .lb{position:absolute;top:48px;padding:3px 9px;border-radius:6px;background:#000a;font-size:12px}
-#ctl{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:9px}
-.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>label{color:var(--mut);font-size:12px;min-width:62px}
-.seg{display:flex;gap:4px;flex-wrap:wrap}
-input[type=range]{flex:1;min-width:90px;accent-color:var(--acc)}
-#q{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:#12151a;color:var(--tx);font:inherit}
-#list{overflow:auto;flex:1;padding:6px 12px 12px;min-height:0;-webkit-overflow-scrolling:touch}
-h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);margin:12px 0 2px}
-h4{font-size:12px;color:var(--mut);font-weight:500;margin:8px 0 5px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.sw{padding:0;border-radius:8px;overflow:hidden;text-align:left;background:#12151a;min-height:0}
-.sw img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#2a2e36}
-.sw span{display:block;padding:4px 6px 5px;font-size:11px;line-height:1.2}.sw small{display:block;color:var(--mut)}
-.sw[aria-pressed=true]{outline:2px solid var(--acc);background:#2a2418;color:var(--tx)}
-#credit{padding:8px 12px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
-#load{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--mut);display:none}
+#cmp .bar{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 8px #0006}
+#cmp .knob{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:auto;cursor:ew-resize;touch-action:none;box-shadow:0 2px 10px #0006;font-size:15px}
+#cmp .lb{position:absolute;top:64px;padding:3px 10px;border-radius:999px;background:rgba(31,29,26,.75);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+/* dock */
+#dock{background:var(--card);border-top:1px solid var(--line);padding:10px 0 8px;flex:none}
+.bar1{display:flex;gap:10px;align-items:center;padding:0 14px 8px}
+#tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{white-space:nowrap;padding:6px 13px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
+#tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#qw{position:relative;flex:0 0 190px}
+#qw input,#q2{width:100%;padding:8px 12px 8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;color:var(--ink)}
+#all{padding:7px 14px;border:1px solid var(--ink);border-radius:999px;font-size:13px;white-space:nowrap}
+.stripw{position:relative}
+#strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 14px 6px;scrollbar-width:thin;scrollbar-color:#bbb transparent}
+.sw{flex:0 0 auto;width:132px;text-align:left;scroll-snap-align:start;border-radius:12px;padding:0}
+.sw .im{display:block;width:100%;aspect-ratio:3/2;border-radius:10px;object-fit:cover;background:#e7e2d8;border:2px solid transparent;outline:1px solid var(--line);outline-offset:-1px}
+.sw[aria-pressed=true] .im{border-color:var(--ink);outline-color:var(--ink)}
+.sw span{display:block;margin-top:5px;font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arr{position:absolute;top:30%;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0003;font-size:18px;display:grid;place-items:center;z-index:2}
+#pv{left:8px}#nx{right:8px}
+.empty{padding:14px;color:var(--mut)}
+#credit{padding:2px 16px 0;font-size:11px;color:var(--mut);line-height:1.35}
+/* drawer */
+#drawer{position:fixed;inset:0;background:rgba(31,29,26,.45);display:none;z-index:20}
+#drawer.open{display:block}
+#sheet{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--card);display:flex;flex-direction:column}
+#sheet header{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+#sheet header b{font:600 18px Georgia,serif;white-space:nowrap}
+#sheet header button{font-size:22px;padding:2px 8px}
+#gl{overflow:auto;padding:4px 16px 24px;flex:1;-webkit-overflow-scrolling:touch}
+#gl h3{font:600 15px Georgia,serif;margin:20px 0 2px}#gl h4{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:500;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.grid .sw{width:auto}
 @media (max-width:760px){
- #app{flex-direction:column}
- #panel{width:100%;height:46dvh;border-left:0;border-top:1px solid var(--line)}
- #views{max-width:none;right:10px;top:44px;left:10px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}
- #views button{padding:5px 9px;min-height:32px;white-space:nowrap}
- #cmp .lb{top:84px}
- #ctl{max-height:60%;overflow:auto}
- .tag{font-size:11px}
- #now{bottom:8px}
- .grid{grid-template-columns:repeat(3,1fr)}
- #ctl{gap:6px;padding:8px 10px}
- #more{display:none}#more.open{display:grid;gap:6px}
- #tog{display:inline-block}
+ #brand span{display:none}
+ #views{top:56px;max-width:calc(100% - 20px);overflow-x:auto}
+ #views button{padding:6px 11px;font-size:12px}
+ #cust{padding:7px 13px;font-size:13px}
+ #pop{top:100px}
+ #cmp .lb{top:100px}
+ #qw{flex:0 0 120px}
+ .sw{width:108px}
+ #credit{font-size:10px}
+ #now{bottom:8px;left:8px;padding:7px 11px}#now b{font-size:15px}
+ .arr{display:none}
 }
-@media (min-width:761px){#tog{display:none}#more{display:grid!important;gap:9px}}
 </style>
 </head>
 <body>
 <div id="app">
  <div id="stage">
   <canvas id="c" aria-label="3D room preview. Drag to look around, scroll or pinch to zoom."></canvas>
-  <div class="tag">Preview for client review – not public marketing</div>
-  <div id="views" role="group" aria-label="Camera views"></div>
-  <div id="cmp"><div class="bar"><div class="knob" id="knob" role="slider" aria-label="Before and after" tabindex="0">&#8596;</div></div><div class="lb" id="lbB" style="left:10px">Before</div><div class="lb" id="lbA" style="right:10px">After</div></div>
-  <div id="now"><b id="nowN">Loading…</b><span id="nowS"></span></div>
+  <div id="brand"><b>Floor Studio</b><span>Preview for client review · not for public use</span></div>
+  <div id="views" class="glass" role="group" aria-label="Camera views"></div>
+  <button id="cust" class="glass" aria-expanded="false">Customise</button>
+  <div id="pop" class="glass">
+   <div class="f"><label>Room</label><div class="seg" id="rooms"></div></div>
+   <div class="f"><label>Light</label><div class="seg" id="light"></div></div>
+   <div class="f"><label>Plank direction</label><div class="seg" id="dir"></div></div>
+   <div class="f"><label>Plank size</label><input id="scale" type="range" min="0.6" max="1.8" step="0.05" value="1" aria-label="Plank size"></div>
+   <div class="f"><label>Compare</label><div class="two"><button id="cmpBtn" class="btn" aria-pressed="false">Before / after</button><button id="pin" class="btn" title="Use the current floor as the Before side">Pin as Before</button></div></div>
+  </div>
+  <div id="cmp"><div class="bar"><div class="knob" id="knob" role="slider" aria-label="Before and after" tabindex="0">&#8596;</div></div><div class="lb" id="lbB" style="left:12px">Before</div><div class="lb" id="lbA" style="right:12px">After</div></div>
+  <div id="now" class="glass"><b id="nowN">Loading…</b><span id="nowS"></span></div>
   <div id="load">loading texture…</div>
  </div>
- <aside id="panel">
-  <div id="ctl">
-   <input id="q" type="search" placeholder="Search name, code or brand…" aria-label="Search floorings" autocomplete="off">
-   <button id="tog" aria-expanded="false">Room, light &amp; plank options</button>
-   <div id="more">
-    <div class="row"><label>Room</label><div class="seg" id="rooms"></div><label style="min-width:0;margin-left:6px">Light</label><div class="seg" id="light"></div></div>
-    <div class="row"><label>Direction</label><div class="seg" id="dir"></div></div>
-    <div class="row"><label>Plank size</label><input id="scale" type="range" min="0.6" max="1.8" step="0.05" value="1" aria-label="Plank size"></div>
-    <div class="row"><label>Compare</label><button id="cmpBtn" aria-pressed="false">Before / after</button><button id="pin" title="Use the current floor as the Before side">Set current as Before</button></div>
-   </div>
+ <section id="dock" aria-label="Choose a floor">
+  <div class="bar1">
+   <div id="tabs" role="tablist"></div>
+   <div id="qw"><input id="q" type="search" placeholder="Search floors…" aria-label="Search floorings" autocomplete="off"></div>
+   <button id="all">All floors</button>
   </div>
-  <div id="list"></div>
-  <div id="credit">Flooring names and images are from the catalogues of <b>Lamiwood</b> (Basic, Majestic and Foundation collections) and <b>HKS</b> (Heinr. Krüger + Sohn: HKS vinyl and HKS lounge) and belong to their owners. Plank scale and floor look in 3D are approximate. Not an official product tool.</div>
- </aside>
+  <div class="stripw"><button class="arr" id="pv" aria-label="Scroll left">&#8249;</button><div id="strip"></div><button class="arr" id="nx" aria-label="Scroll right">&#8250;</button></div>
+  <div id="credit">Flooring names and images are from the catalogues of <b>Lamiwood</b> (Basic, Majestic, Foundation) and <b>HKS</b> (Heinr. Krüger + Sohn: vinyl and lounge) and belong to their owners. Plank scale in 3D is approximate.</div>
+ </section>
 </div>
+<div id="drawer"><div id="sheet" role="dialog" aria-label="All floors"><header><b>All floors</b><input id="q2" type="search" placeholder="Search name, code or brand…" aria-label="Search all floors" autocomplete="off"><button id="x" aria-label="Close">&times;</button></header><div id="gl"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

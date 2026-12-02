@@ -8,7 +8,7 @@ const W=6, D=4.5, H=2.7;               // room metres
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;   // no tone mapping: keeps catalogue colours true
-const scene=new THREE.Scene(); scene.background=new THREE.Color('#cfd6dc');
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#e8e4dc');
 const pm=new THREE.PMREMGenerator(renderer);
 scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.35;
 const camera=new THREE.PerspectiveCamera(48,1,0.1,60);
@@ -105,7 +105,7 @@ bedroom.visible=false;
 /* lights */
 const hemi=new THREE.HemisphereLight('#ffffff','#bbb5aa',1.25), sun=new THREE.DirectionalLight('#fff4e0',1.9), lamp=new THREE.PointLight('#ffb35c',0,7,1.6);
 sun.position.set(-2,4,5); lamp.position.set(1.4,1.5,-1.5); scene.add(hemi,sun,lamp);
-const LIGHT={day:{bg:'#cfd6dc',sky:'#bfe0ff',hemi:1.25,sun:1.9,sunC:'#fff4e0',lamp:0,env:.35},
+const LIGHT={day:{bg:'#e8e4dc',sky:'#bfe0ff',hemi:1.25,sun:1.9,sunC:'#fff4e0',lamp:0,env:.35},
   eve:{bg:'#2a2630',sky:'#e9895a',hemi:.45,sun:.35,sunC:'#ff9a5c',lamp:3.4,env:.15}};
 function setLight(k){const L=LIGHT[k]; scene.background.set(L.bg); window.__sky.material.color.set(L.sky); hemi.intensity=L.hemi; sun.intensity=L.sun; sun.color.set(L.sunC); lamp.intensity=L.lamp; scene.environmentIntensity=L.env; kick();}
 
@@ -113,7 +113,7 @@ function setLight(k){const L=LIGHT[k]; scene.background.set(L.bg); window.__sky.
 const V={Overview:[[-1.2,3.7,5.6],[0,.1,-.3]],Inside:[[.4,2.0,3.5],[-.1,.1,-.9]],Floor:[[0,3.6,1.6],[0,0,.15]],Corner:[[-2.6,1.4,1.9],[1,.35,-1.1]],Window:[[2.3,1.35,1.6],[-1.2,.8,-2.2]]};
 function goto(n,instant){const [p,q]=V[n]; if(instant){camera.position.set(...p);controls.target.set(...q);camera.lookAt(controls.target);controls.update();kick();return;}
   tween={t0:performance.now(),ms:1100,p0:camera.position.clone(),p1:new THREE.Vector3(...p),q0:controls.target.clone(),q1:new THREE.Vector3(...q)}; kick();}
-Object.keys(V).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>goto(n);$('#views').append(b);});
+Object.keys(V).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{goto(n);document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));};$('#views').append(b);});
 ['pointerdown','wheel','touchstart'].forEach(e=>canvas.addEventListener(e,()=>{tween=null;},{passive:true}));
 
 /* ---------- textures / floors ---------- */
@@ -132,19 +132,35 @@ async function pick(id,{fromHash=false}={}){
   cur=it; setMat(matAfter,tex,it); if(prev&&prev!==it) getTex(prev).then(pt=>{setMat(matBefore,pt,prev);applyXform();kick();}); applyXform();
   $('#nowN').textContent=it.name+(it.code?' '+it.code:''); $('#nowS').textContent=it.brand+' · '+it.collection;
   document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
-  if(!fromHash) history.replaceState(null,'','#'+id); kick(); }
+  if(!fromHash) history.replaceState(null,'','#'+id); if(!$('#drawer').classList.contains('open')) centerSel(); kick(); }
 
-/* ---------- swatch list ---------- */
-function buildList(q=''){ q=q.trim().toLowerCase(); const L=$('#list'); L.textContent=''; const keep=it=>!q||(it.name+' '+it.code+' '+it.brand+' '+it.collection).toLowerCase().includes(q);
-  const groups={}; cat.filter(keep).forEach(it=>{((groups[it.brand]??={})[it.collection]??=[]).push(it);});
-  if(!Object.keys(groups).length){L.textContent='No flooring matches.';return;}
-  for(const [b,cols] of Object.entries(groups)){ const h=document.createElement('h3');h.textContent=b;L.append(h);
-    for(const [c,items] of Object.entries(cols)){ const h4=document.createElement('h4');h4.textContent=c;L.append(h4); const g=document.createElement('div');g.className='grid';
-      items.forEach(it=>{const bt=document.createElement('button');bt.className='sw';bt.dataset.id=it.id;bt.setAttribute('aria-pressed',cur&&cur.id===it.id);
-        const im=document.createElement('img');im.loading='lazy';im.alt='';im.src='th/'+it.id+'.jpg';im.width=96;im.height=64;
-        const sp=document.createElement('span');sp.textContent=it.name;const sm=document.createElement('small');sm.textContent=it.code||'';sp.append(sm);
-        bt.append(im,sp);bt.onclick=()=>pick(it.id);g.append(bt);});L.append(g);} } }
-$('#q').addEventListener('input',e=>buildList(e.target.value));
+/* ---------- swatch strip, tabs, drawer ---------- */
+let tab='All', query='';
+const keep=it=>{const q=query.trim().toLowerCase(); return (tab==='All'||it.brand+' · '+it.collection===tab)&&(!q||(it.name+' '+it.code+' '+it.brand+' '+it.collection).toLowerCase().includes(q));};
+function swatch(it){const bt=document.createElement('button');bt.className='sw';bt.dataset.id=it.id;bt.setAttribute('aria-pressed',!!cur&&cur.id===it.id);
+  const im=document.createElement('img');im.className='im';im.loading='lazy';im.alt='';im.src='th/'+it.id+'.jpg';
+  const sp=document.createElement('span');sp.textContent=it.name;const sm=document.createElement('small');sm.textContent=(it.code?it.code+' · ':'')+it.collection.replace(/ \(.*/,'');
+  bt.append(im,sp,sm);bt.onclick=()=>{pick(it.id);};return bt;}
+function buildTabs(){const T=$('#tabs');T.textContent='';const names=['All',...new Set(cat.map(i=>i.brand+' · '+i.collection))];
+  names.forEach(n=>{const b=document.createElement('button');b.textContent=n.replace(/ \(.*/,'');b.className=n===tab?'on':'';b.onclick=()=>{tab=n;buildTabs();buildStrip();$('#strip').scrollLeft=0;};T.append(b);});}
+function buildStrip(){const S=$('#strip');S.textContent='';const items=cat.filter(keep);
+  if(!items.length){S.innerHTML='<div class="empty">No flooring matches.</div>';return;} items.forEach(it=>S.append(swatch(it)));}
+function buildGrid(){const L=$('#gl');L.textContent='';const items=cat.filter(it=>{const q=query.trim().toLowerCase();return !q||(it.name+' '+it.code+' '+it.brand+' '+it.collection).toLowerCase().includes(q);});
+  if(!items.length){L.innerHTML='<div class="empty">No flooring matches.</div>';return;}
+  const groups={};items.forEach(it=>{((groups[it.brand]??={})[it.collection]??=[]).push(it);});
+  for(const [b,cols] of Object.entries(groups)){const h=document.createElement('h3');h.textContent=b;L.append(h);
+    for(const [c,its] of Object.entries(cols)){const h4=document.createElement('h4');h4.textContent=c;L.append(h4);const g=document.createElement('div');g.className='grid';
+      its.forEach(it=>{const bt=swatch(it);bt.onclick=()=>{pick(it.id);closeDrawer();};g.append(bt);});L.append(g);}}}
+function onQ(v){query=v;$('#q').value=v;$('#q2').value=v;buildStrip();if($('#drawer').classList.contains('open'))buildGrid();}
+$('#q').addEventListener('input',ev=>onQ(ev.target.value)); $('#q2').addEventListener('input',ev=>onQ(ev.target.value));
+function openDrawer(){buildGrid();$('#drawer').classList.add('open');setTimeout(()=>{const s=$('#gl .sw[aria-pressed=true]');s&&s.scrollIntoView({block:'center'});},30);}
+function closeDrawer(){$('#drawer').classList.remove('open');}
+$('#all').onclick=openDrawer; $('#x').onclick=closeDrawer; $('#drawer').addEventListener('click',ev=>{if(ev.target.id==='drawer')closeDrawer();});
+addEventListener('keydown',ev=>{if(ev['key']==='Escape'){closeDrawer();$('#pop').classList.remove('open');}});
+const strip=$('#strip'); const step=()=>Math.max(200,strip.clientWidth*.8);
+$('#pv').onclick=()=>strip.scrollBy({left:-step(),behavior:'smooth'}); $('#nx').onclick=()=>strip.scrollBy({left:step(),behavior:'smooth'});
+strip.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){strip.scrollLeft+=ev.deltaY;ev.preventDefault();}},{passive:false});
+function centerSel(){const s=strip.querySelector('.sw[aria-pressed=true]'); if(s) strip.scrollTo({left:s.offsetLeft-(strip.clientWidth-s.offsetWidth)/2,behavior:'smooth'});}
 
 /* ---------- controls ---------- */
 function seg(el,opts,def,fn){opts.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',k===def);
@@ -153,10 +169,10 @@ seg($('#rooms'),[['l','Living'],['b','Bedroom']],'l',k=>{living.visible=k==='l';
 seg($('#light'),[['day','Day'],['eve','Evening']],'day',setLight);
 seg($('#dir'),[[0,'Along'],[Math.PI/4,'Diagonal'],[Math.PI/2,'Across']],0,a=>{angle=a;applyXform();kick();});
 $('#scale').addEventListener('input',e=>{scale=+e.target.value;applyXform();kick();});
-$('#tog').onclick=()=>{const o=$('#more').classList.toggle('open');$('#tog').setAttribute('aria-expanded',o);};
+$('#cust').onclick=()=>{const o=$('#pop').classList.toggle('open');$('#cust').setAttribute('aria-expanded',o);};
 // before / after
 const cmp=$('#cmp'), knob=$('#knob');
-function setSplit(v){split=v; cmp.style.display=v===null?'none':'block'; if(v!==null){cmp.querySelector('.bar').style.left=(v*100)+'%'; $('#lbB').style.left='10px'; $('#lbA').style.right='10px';} kick();}
+function setSplit(v){split=v; cmp.style.display=v===null?'none':'block'; if(v!==null){cmp.querySelector('.bar').style.left=(v*100)+'%'; } kick();}
 $('#cmpBtn').onclick=e=>{const on=split===null; e.currentTarget.setAttribute('aria-pressed',on); if(on){ if(!prev){prev=null;matBefore.map=null;matBefore.bumpMap=null;matBefore.color.set('#b9b5ad');matBefore.needsUpdate=true;} setSplit(.5);} else setSplit(null);};
 $('#pin').onclick=()=>{ if(!cur) return; prev=cur; getTex(cur).then(t=>{setMat(matBefore,t,cur);applyXform();kick();}); };
 let drag=false; const mv=x=>{const r=stage.getBoundingClientRect(); setSplit(Math.min(.97,Math.max(.03,(x-r.left)/r.width)));};
@@ -166,7 +182,7 @@ knob.addEventListener('keydown',e=>{if(split!==null&&(e.key==='ArrowLeft'||e.key
 
 /* ---------- boot ---------- */
 goto('Inside',true);
-fetch('catalog.json').then(r=>r.json()).then(async c=>{cat=c; c.forEach(i=>byId.set(i.id,i)); buildList();
-  const h=location.hash.slice(1); const start=byId.has(h)?h:(c.find(i=>i.name==='Natural Halifax Oak')||c[0]).id; await pick(start,{fromHash:true});
+fetch('catalog.json').then(r=>r.json()).then(async c=>{cat=c; c.forEach(i=>byId.set(i.id,i)); buildTabs();buildStrip();
+  const h=location.hash.slice(1); const start=byId.has(h)?h:(c.find(i=>i.name==='Natural Halifax Oak')||c[0]).id; await pick(start,{fromHash:true}); centerSel();
   setTimeout(()=>goto('Overview'),400);});
 window.__dbg={goto,pick,setLight,setSplit,get floor(){return floor}};
