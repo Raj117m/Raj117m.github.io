@@ -55,16 +55,19 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 #q::placeholder,#q2::placeholder{color:var(--mut)}
 #all{color:var(--gold);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--gold);padding:4px 0;white-space:nowrap}
 .stripw{position:relative}
-#strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 28px 10px;scrollbar-width:thin;scrollbar-color:#554 transparent}
-.sw{flex:0 0 auto;width:150px;text-align:left;scroll-snap-align:start;color:var(--ink)}
-.sw .im{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#222;outline:1px solid transparent;outline-offset:4px;transition:outline-color .25s,transform .35s}
-.sw:hover .im{transform:scale(1.015)}
+#strip{display:flex;gap:22px;align-items:flex-end;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px calc(50% - 95px) 26px;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:none}
+#strip::-webkit-scrollbar{display:none}#strip.drag{scroll-snap-type:none;cursor:grabbing}
+.stripw::before{content:"";position:absolute;left:50%;top:6px;width:1px;height:14px;background:var(--gold);z-index:2}
+.stripw::after{content:"Scroll to explore";position:absolute;right:28px;top:4px;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#6f695f}
+.sw{flex:0 0 auto;width:190px;text-align:center;scroll-snap-align:center;color:var(--ink);will-change:transform,opacity;transition:transform .25s ease-out,opacity .25s}
+.sw .im{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#222;outline:1px solid transparent;outline-offset:5px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
 .sw[aria-pressed=true] .im{outline-color:var(--gold)}
-.sw span{display:block;margin-top:11px;font:400 16px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sw small{display:block;margin-top:2px;color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.arr{position:absolute;top:34px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(14,13,12,.7);color:#fff;font-size:18px;display:grid;place-items:center;z-index:2}
-#pv{left:10px}#nx{right:10px}
+.sw span{display:block;margin-top:14px;font:400 17px/1.15 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw small{display:block;margin-top:3px;color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arr{position:absolute;top:70px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(14,13,12,.7);color:#fff;font-size:20px;display:grid;place-items:center;z-index:3}
+#pv{left:18px}#nx{right:18px}
 .empty{padding:18px 0;color:var(--mut)}
+#drawer .sw{transform:none!important;opacity:1!important;text-align:left;width:auto}
 #credit{padding:0 28px;font-size:10px;color:#6f695f;letter-spacing:.06em}
 /* drawer */
 #drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}
@@ -89,8 +92,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
  #now{left:16px;bottom:14px}#nowN{font-size:24px}
  .bar1{gap:16px;padding:0 16px 10px}
  #q{width:96px}
- #strip{padding-left:16px;padding-right:16px;gap:12px}
- .sw{width:118px}.sw span{font-size:14px}
+ #strip{padding:20px calc(50% - 70px) 8px;gap:16px}
+ .sw{width:140px}.sw span{font-size:15px}
+ .stripw::after{display:none}
  #credit{padding:0 16px;font-size:9px}
  .arr{display:none}
  #brand b{letter-spacing:.26em}
@@ -126,6 +130,6 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </div>
 <div id="drawer"><div id="sheet" role="dialog" aria-label="All floors"><header><b>The collection</b><input id="q2" type="search" placeholder="Search name, code or brand" aria-label="Search all floors" autocomplete="off"><button id="x" aria-label="Close">&times;</button></header><div id="gl"></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

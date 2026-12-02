@@ -178,7 +178,7 @@ function swatch(it){const bt=document.createElement('button');bt.className='sw';
 function buildTabs(){const T=$('#tabs');T.textContent='';const names=['All',...new Set(cat.map(i=>i.brand+' · '+i.collection))];
   names.forEach(n=>{const b=document.createElement('button');b.textContent=n.replace(/ \(.*/,'');b.className=n===tab?'on':'';b.onclick=()=>{tab=n;buildTabs();buildStrip();$('#strip').scrollLeft=0;};T.append(b);});}
 function buildStrip(){const S=$('#strip');S.textContent='';const items=cat.filter(keep);
-  if(!items.length){S.innerHTML='<div class="empty">No flooring matches.</div>';return;} items.forEach(it=>S.append(swatch(it)));}
+  if(!items.length){S.innerHTML='<div class="empty">No flooring matches.</div>';return;} items.forEach(it=>{const b=swatch(it);b.onclick=()=>{if(dragMoved)return;pick(it.id);centerOn(b);};S.append(b);}); S.scrollLeft=0; requestAnimationFrame(fx);}
 function buildGrid(){const L=$('#gl');L.textContent='';const items=cat.filter(it=>{const q=query.trim().toLowerCase();return !q||(it.name+' '+it.code+' '+it.brand+' '+it.collection).toLowerCase().includes(q);});
   if(!items.length){L.innerHTML='<div class="empty">No flooring matches.</div>';return;}
   const groups={};items.forEach(it=>{((groups[it.brand]??={})[it.collection]??=[]).push(it);});
@@ -192,9 +192,24 @@ function closeDrawer(){$('#drawer').classList.remove('open');}
 $('#all').onclick=openDrawer; $('#x').onclick=closeDrawer; $('#drawer').addEventListener('click',ev=>{if(ev.target.id==='drawer')closeDrawer();});
 addEventListener('keydown',ev=>{if(ev['key']==='Escape'){closeDrawer();$('#pop').classList.remove('open');}});
 const strip=$('#strip'); const step=()=>Math.max(200,strip.clientWidth*.8);
-$('#pv').onclick=()=>strip.scrollBy({left:-step(),behavior:'smooth'}); $('#nx').onclick=()=>strip.scrollBy({left:step(),behavior:'smooth'});
-strip.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){strip.scrollLeft+=ev.deltaY;ev.preventDefault();}},{passive:false});
-function centerSel(){const s=strip.querySelector('.sw[aria-pressed=true]'); if(s) strip.scrollTo({left:s.offsetLeft-(strip.clientWidth-s.offsetWidth)/2,behavior:'smooth'});}
+$('#pv').onclick=()=>{userScroll=true;strip.scrollBy({left:-230,behavior:'smooth'});}; $('#nx').onclick=()=>{userScroll=true;strip.scrollBy({left:230,behavior:'smooth'});};
+strip.addEventListener('wheel',ev=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX)){strip.scrollLeft+=ev.deltaY;userScroll=true;ev.preventDefault();}},{passive:false});
+function centerOn(el){strip.scrollTo({left:el.offsetLeft+el.offsetWidth/2-strip.clientWidth/2,behavior:'smooth'});}
+function centerSel(){const el=strip.querySelector('.sw[aria-pressed=true]'); if(el) centerOn(el);}
+let fxRaf=0, idleT=0, userScroll=false, dragMoved=false;
+function fx(){fxRaf=0; const c=strip.scrollLeft+strip.clientWidth/2; let best=null,bd=1e9;
+  strip.querySelectorAll('.sw').forEach(el=>{const m=el.offsetLeft+el.offsetWidth/2, d=Math.abs(m-c), t=Math.min(1,d/(strip.clientWidth*.5));
+    el.style.transform='scale('+(1.14-.3*t).toFixed(3)+')'; el.style.opacity=(1-.55*t).toFixed(2); if(d<bd){bd=d;best=el;}});
+  strip._near=best;}
+strip.addEventListener('scroll',()=>{if(!fxRaf)fxRaf=requestAnimationFrame(fx); clearTimeout(idleT); idleT=setTimeout(()=>{const n=strip._near; if(userScroll&&n&&(!cur||n.dataset.id!==cur.id)) pick(n.dataset.id); userScroll=false;},170);},{passive:true});
+['wheel','touchstart','pointerdown'].forEach(ev=>strip.addEventListener(ev,()=>{userScroll=true;},{passive:true}));
+strip.addEventListener('keydown',ev=>{const k=ev['key']; if(k==='ArrowRight'||k==='ArrowLeft'){userScroll=true;strip.scrollBy({left:(k==='ArrowRight'?1:-1)*170,behavior:'smooth'});ev.preventDefault();}});
+strip.tabIndex=0;
+// mouse drag-to-scroll
+let dn=false,sx=0,sl=0;
+strip.addEventListener('pointerdown',ev=>{if(ev.pointerType!=='mouse')return;dn=true;dragMoved=false;sx=ev.clientX;sl=strip.scrollLeft;});
+addEventListener('pointermove',ev=>{if(!dn)return;const dx=ev.clientX-sx;if(Math.abs(dx)>4){dragMoved=true;strip.classList.add('drag');}if(dragMoved)strip.scrollLeft=sl-dx;});
+addEventListener('pointerup',()=>{if(!dn)return;dn=false;strip.classList.remove('drag');setTimeout(()=>dragMoved=false,30);});
 
 /* ---------- controls ---------- */
 function seg(el,opts,def,fn){opts.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',k===def);
