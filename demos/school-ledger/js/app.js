@@ -1,223 +1,154 @@
+/* Two tabs: #owner (fees, parents to contact, progress by teacher) and #teacher (a checklist per child). */
 (function () {
   'use strict';
   var db = window.storageAdapter;
-  var SL = window.SL = { views: {}, db: db };
-  var params = new URLSearchParams(location.search);
-  if (params.get('lang') === 'hi' || params.get('lang') === 'en') db.prefs({ lang: params.get('lang') });
+  var main = document.getElementById('main');
+  var teacherId = 't1';
+  var open = {};   // which child checklists are unfolded, kept across redraws
 
-  SL.lang = db.prefs().lang === 'hi' ? 'hi' : 'en';
-  SL.prefs = function (patch) { return db.prefs(patch); };
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function money(p) { return '₹' + (p / 100).toLocaleString('en-IN'); }
+  function day(iso) { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
+  function monthName() { return new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); }
+  function sum(list) { return list.reduce(function (a, s) { return a + s.fee_paise; }, 0); }
+  function count(c) { return c.filter(function (p) { return p.done_at; }).length; }
+  function kids(n) { return n + (n === 1 ? ' child' : ' children'); }
 
-  /* ---------- text, money, dates ---------- */
-  SL.t = function (name, vars) {
-    var s = window.I18N[SL.lang][name];
-    if (s === undefined) s = window.I18N.en[name] !== undefined ? window.I18N.en[name] : name;
-    return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] === undefined ? '' : vars[k]; }) : s;
-  };
-  SL.esc = function (v) {
-    return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  };
-  SL.sum = function (rows, field) { return rows.reduce(function (n, r) { return n + (Number(r[field]) || 0); }, 0); };
-  SL.money = function (paise) {
-    var v = (Number(paise) || 0) / 100;
-    var digits = v % 1 ? 2 : 0;
-    return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  };
-  function locale() { return SL.lang === 'hi' ? 'hi-IN' : 'en-IN'; }
-  SL.month = function (m, short) {
-    if (!m) return '';
-    return new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleDateString(locale(), { month: short ? 'short' : 'long', year: short ? '2-digit' : 'numeric' });
-  };
-  SL.date = function (iso) {
-    return iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  };
-
-  /* ---------- icons ---------- */
-  var ICONS = {
-    l1: '<circle cx="12" cy="12" r="5" fill="currentColor"/>',
-    l2: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".35"/><path d="M12 4a8 8 0 0 0 0 16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
-    l3: '<path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
-    l0: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',
-    chat: '<path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-    print: '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-    next: '<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    back: '<path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    check: '<path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-  };
-  SL.icon = function (name, cls) {
-    return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONS[name] + '</svg>';
-  };
-  SL.levelPill = function (level) {
-    var n = level >= 1 && level <= 3 ? level : 0;
-    return '<span class="pill lv' + n + '">' + SL.icon('l' + n) + '<span>' + SL.t('level.' + n) + '</span></span>';
-  };
-
-  var toastTimer;
-  SL.toast = function (text) {
-    var el = document.getElementById('toast');
-    el.innerHTML = SL.icon('check') + '<span>' + SL.esc(text || SL.t('act.saved')) + '</span>';
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); el.textContent = ''; }, 1500);
-  };
-
-  /* latest level per skill for one child */
-  SL.latest = function (assessments) {
-    var out = {};
-    assessments.forEach(function (a) { if (!out[a.skill_id] || a.date > out[a.skill_id].date) out[a.skill_id] = a; });
-    return out;
-  };
-
-  /* ---------- routing and role separation ---------- */
-  var ROLES = ['owner', 'teacher', 'parent'];
-  function route() {
-    var parts = location.hash.replace(/^#\/?/, '').split('/');
-    return { name: parts[0] || 'home', arg: parts[1] || '' };
-  }
-  SL.go = function (hash) { if (location.hash === hash) SL.render(); else location.hash = hash; };
-  SL.focus = function (selector) { var el = document.querySelector(selector); if (el) el.focus(); };
-
-  function chrome(r) {
-    var role = ROLES.indexOf(r.name) > -1 ? r.name : '';
-    var seg = function (group, value, label, on) {
-      return '<button type="button" data-' + group + '="' + value + '" aria-pressed="' + on + '">' + label + '</button>';
-    };
-    var size = SL.prefs().size === 'large' ? 'large' : 'normal';
-    var tabs = '';
-    if (role === 'owner') {
-      tabs = ['fees', 'pay'].map(function (p) {
-        var on = (r.arg || 'fees') === p;
-        return '<a class="tab" href="#/owner/' + p + '"' + (on ? ' aria-current="page"' : '') + '>' + SL.t('nav.' + p) + '</a>';
-      }).join('');
-    }
-    document.getElementById('topbar').innerHTML =
-      '<div class="bar"><a class="brand" href="#/"><span class="mark" aria-hidden="true"></span>' + SL.t('app.name') + '</a>' +
-      '<div class="tools">' +
-      '<div class="bx-seg" role="group" aria-label="' + SL.t('app.language') + '">' + seg('lang', 'en', 'EN', SL.lang === 'en') + seg('lang', 'hi', 'हिं', SL.lang === 'hi') + '</div>' +
-      '<div class="bx-seg" role="group" aria-label="' + SL.t('app.textSize') + '">' + seg('size', 'normal', 'A', size === 'normal') + seg('size', 'large', 'A+', size === 'large') + '</div>' +
-      '</div></div>' +
-      (role ? '<div class="subbar"><span class="role">' + SL.t('nav.' + role) + '</span><nav class="tabs">' + tabs + '</nav><a class="switch" href="#/">' + SL.t('app.switchRole') + '</a></div>' : '');
-    document.getElementById('banner').textContent = SL.t('app.banner');
-    document.querySelector('.skip').textContent = SL.t('app.skip');
-    document.getElementById('foot').innerHTML =
-      '<a href="#/inside">' + SL.t('nav.inside') + '</a><a href="#/behind">' + SL.t('nav.behind') + '</a>' +
-      '<button type="button" class="bx bx-refresh" id="reset"><span class="lbl">' + SL.t('act.reset') + '</span></button>';
+  function bar(done, total) {
+    return '<span class="progress"><span class="bar"><i style="width:' + (total ? Math.round(done / total * 100) : 0) +
+      '%"></i></span><span class="num">' + done + ' of ' + total + '</span></span>';
   }
 
-  /* ---------- shared screens ---------- */
-  SL.views.home = function (el) {
-    var card = function (role) {
-      return '<li><button type="button" class="rolecard" data-role="' + role + '"><span class="rc-name">' + SL.t('nav.' + role) + '</span>' +
-        '<span class="rc-text">' + SL.t('home.' + role) + '</span>' + SL.icon('next', 'arr') + '</button></li>';
-    };
-    el.innerHTML = '<div class="home"><div class="hello"><h1>' + SL.t('home.title') + '</h1><p>' + SL.t('home.lead') + '</p></div>' +
-      '<ul class="roles">' + card('owner') + card('teacher') + card('parent') +
-      '<li><a class="rolecard quiet" href="#/behind"><span class="rc-name">' + SL.t('nav.behind') + '</span><span class="rc-text">' + SL.t('home.behind') + '</span>' + SL.icon('next', 'arr') + '</a></li></ul>' +
-      '<p class="hint">' + SL.t('home.note') + '</p>' +
-      '<p><a class="bx bx-fill" href="#/inside"><span>' + SL.t('nav.inside') + '</span></a></p></div>';
-  };
+  function draft(s) {
+    var text = 'Namaste ' + s.parent + ', a gentle reminder that the school fee of ' + money(s.fee_paise) +
+      ' for ' + s.name + ' for ' + monthName() + ' is pending. Thank you.';
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
 
-  var INSIDE = {
-    en: {
-      'Owner': ['See every fee at once', 'Collected and due totals update', 'Record cash, UPI or bank', 'Gentle WhatsApp draft, you send', 'Track fixed and per-session pay'],
-      'Teacher': ['Only your assigned children appear', 'One tap records each skill', 'Add a one-line weekly note', 'Fees stay hidden from teachers'],
-      'Parent': ['See only your own child', 'Rings show skills at a glance', 'Read the teacher\'s weekly note', 'Keep every fee receipt handy', 'Print a clean A4 report'],
-      'For everyone': ['English and Hindi, one tap', 'Larger text when you want', 'Works on phone and laptop', 'Demo resets with one button']
-    },
-    hi: {
-      'संचालक': ['हर महीने की फ़ीस एक साथ', 'प्राप्त और बाकी तुरंत जुड़ें', 'नकद, यूपीआई या बैंक दर्ज करें', 'विनम्र संदेश, भेजते आप हैं', 'तय और प्रति सत्र भुगतान'],
-      'शिक्षक': ['केवल अपने सौंपे गए बच्चे', 'हर कौशल एक स्पर्श में', 'एक पंक्ति का साप्ताहिक नोट', 'शिक्षक को फ़ीस नहीं दिखती'],
-      'अभिभावक': ['केवल अपने बच्चे की जानकारी', 'गोल घेरे से प्रगति समझें', 'शिक्षक का साप्ताहिक नोट पढ़ें', 'हर फ़ीस रसीद पास रखें', 'साफ़ A4 रिपोर्ट आसानी से छापें'],
-      'सबके लिए': ['हिंदी और अंग्रेज़ी, एक स्पर्श', 'चाहें तो बड़े अक्षर करें', 'फ़ोन और लैपटॉप दोनों पर', 'एक बटन से डेमो रीसेट']
-    }
-  };
-  SL.views.inside = function (el) {
-    var groups = INSIDE[SL.lang];
-    el.innerHTML = '<div class="page"><h1>' + SL.t('nav.inside') + '</h1><div class="cols">' +
-      Object.keys(groups).map(function (g) {
-        return '<section class="card"><h2>' + g + '</h2><ul class="bullets">' + groups[g].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></section>';
-      }).join('') + '</div></div>';
-  };
+  function dueRow(s) {
+    return '<li class="due"><p class="who"><b>' + esc(s.name) + '</b><span>' + esc(s.parent) + ' · ' + money(s.fee_paise) + '</span></p>' +
+      '<p class="state ' + (s.contacted_at ? 'done' : 'todo') + '">' + (s.contacted_at ? 'Contacted ' + day(s.contacted_at) : 'Not contacted yet') + '</p>' +
+      '<div class="acts"><a class="btn" id="msg-' + s.id + '" href="' + draft(s) + '" target="_blank" rel="noopener">WhatsApp</a>' +
+      '<button type="button" class="btn" id="con-' + s.id + '" data-act="contact" data-id="' + s.id + '">' + (s.contacted_at ? 'Undo contacted' : 'Mark contacted') + '</button>' +
+      '<button type="button" class="btn solid" id="pay-' + s.id + '" data-act="paid" data-id="' + s.id + '">Mark paid</button></div></li>';
+  }
 
-  SL.views.behind = function (el) {
-    var rows = [
-      ['Where data lives', 'Fake data, stored in this browser only.', 'An encrypted database, with regular backups.'],
-      ['Who can get in', 'Anyone can pick any role.', 'Private logins for owner, teachers and parents.'],
-      ['Who sees what', 'Screens show how the roles are separated.', 'Role-based access, checked by the server on every request.'],
-      ['Guardian consent', 'A sample flag on each fictional child.', 'Verified guardian consent, recorded at admission.'],
-      ['History of changes', 'None.', 'An audit log of who changed what, and when.'],
-      ['Your data rights', 'Reset demo clears it.', 'Export and erase on request.']
-    ];
-    el.innerHTML = '<div class="page" lang="en"><h1>Behind the Scenes</h1>' +
-      '<p class="lead">This demo shows how the software would feel to use. It is not ready to hold real children\'s records.</p>' +
-      '<div class="card compare"><table><thead><tr><th scope="col">Topic</th><th scope="col">This demo</th><th scope="col">Live software</th></tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td data-label="This demo">' + r[1] + '</td><td data-label="Live software">' + r[2] + '</td></tr>'; }).join('') +
-      '</tbody></table></div>' +
-      '<p>Before going live, the school owner should confirm their legal duties for children\'s data with a privacy lawyer.</p>' +
-      '<section class="card"><h2>Try it with a bigger school</h2><p>Loads 150 fictional children to show that the screens stay quick. Reset demo brings back the usual 20.</p>' +
-      '<p><button type="button" class="bx bx-next" id="stress"><span>Load 150 test children</span></button></p></section></div>';
-  };
+  function ownerView() {
+    var all = db.students();
+    var paid = all.filter(function (s) { return s.paid_at; });
+    var due = all.filter(function (s) { return !s.paid_at; })
+      .sort(function (a, b) { return (a.contacted_at ? 1 : 0) - (b.contacted_at ? 1 : 0); });
+    var waiting = due.filter(function (s) { return !s.contacted_at; }).length;
 
-  /* ---------- render ---------- */
-  var renderNo = 0, lastHash = null;
-  SL.render = function () {
-    var r = route(), main = document.getElementById('main'), mine = ++renderNo;
-    var p = SL.prefs();
-    if (ROLES.indexOf(r.name) > -1 && p.role !== r.name) { location.replace('#/'); return Promise.resolve(); }
-    document.documentElement.lang = SL.lang;
-    document.documentElement.dataset.size = p.size === 'large' ? 'large' : 'normal';
-    chrome(r);
-    var view = SL.views[r.name] || SL.views.home;
-    var box = document.createElement('div');
-    return Promise.resolve(view(box, r.arg)).then(function () {
-      if (mine !== renderNo) return;          // a newer screen won
-      var samePage = lastHash === location.hash;
-      lastHash = location.hash;
-      var y = window.scrollY;
-      main.replaceChildren(box);
-      window.scrollTo(0, samePage ? y : 0);
+    var fees = '<section aria-labelledby="h-fees"><h2 id="h-fees">Fees, ' + monthName() + '</h2>' +
+      '<div class="figures"><p class="figure"><span>Collected</span><b id="collected">' + money(sum(paid)) + '</b><span>' + kids(paid.length) + '</span></p>' +
+      '<p class="figure pending"><span>Pending</span><b id="pending">' + money(sum(due)) + '</b><span>' + kids(due.length) + '</span></p></div>' +
+      '<h3>Parents to contact <span class="tag">' + waiting + ' not contacted yet</span></h3>' +
+      (due.length ? '<ul class="list">' + due.map(dueRow).join('') + '</ul>' : '<p class="empty">Every fee for this month is paid.</p>') +
+      '<details class="paid" data-key="paid"' + (open.paid ? ' open' : '') + '><summary id="sum-paid">Paid this month (' + paid.length + ')</summary><ul class="list">' +
+      paid.map(function (s) {
+        return '<li class="row"><p class="who"><b>' + esc(s.name) + '</b><span>' + money(s.fee_paise) + ' · ' + day(s.paid_at) + '</span></p>' +
+          '<button type="button" class="btn" id="un-' + s.id + '" data-act="unpaid" data-id="' + s.id + '">Undo</button></li>';
+      }).join('') + '</ul></details></section>';
+
+    var progress = '<section aria-labelledby="h-prog"><h2 id="h-prog">Teachers and children</h2>' +
+      db.teachers().map(function (t) {
+        var mine = all.filter(function (s) { return s.teacher_id === t.id; });
+        var done = 0, total = 0;
+        mine.forEach(function (s) { done += count(s.checklist); total += s.checklist.length; });
+        return '<article class="teacher"><header><h3>' + esc(t.name) + '</h3>' + bar(done, total) + '</header>' +
+          mine.map(function (s) {
+            var key = 'o-' + s.id;
+            return '<details data-key="' + key + '"' + (open[key] ? ' open' : '') + '><summary id="' + key + '"><span class="name">' + esc(s.name) + '</span>' +
+              bar(count(s.checklist), s.checklist.length) + '</summary><ul class="points read">' +
+              s.checklist.map(function (p) {
+                return '<li class="' + (p.done_at ? 'yes' : 'no') + '"><span>' + esc(p.text) + '</span><small>' + (p.done_at ? 'Done ' + day(p.done_at) : 'Not yet') + '</small></li>';
+              }).join('') + '</ul></details>';
+          }).join('') + '</article>';
+      }).join('') + '</section>';
+
+    return '<h1 class="sr">Owner</h1><div class="owner">' + fees + progress + '</div>';
+  }
+
+  function teacherView() {
+    var mine = db.students().filter(function (s) { return s.teacher_id === teacherId; });
+    return '<div class="teach"><h1 class="sr">Teacher</h1><label class="pick">I am <select id="pick">' +
+      db.teachers().map(function (t) { return '<option value="' + t.id + '"' + (t.id === teacherId ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') +
+      '</select></label><p class="hint">Tap a child to open their checklist. A tick saves at once.</p>' +
+      mine.map(function (s) {
+        var key = 't-' + s.id;
+        return '<details class="child" data-key="' + key + '"' + (open[key] ? ' open' : '') + '><summary id="' + key + '"><span class="name">' + esc(s.name) + '</span>' +
+          bar(count(s.checklist), s.checklist.length) + '</summary><ul class="points">' +
+          s.checklist.map(function (p) {
+            var id = 'c-' + s.id + '-' + p.id;
+            return '<li><label><input type="checkbox" id="' + id + '" data-id="' + s.id + '" data-point="' + p.id + '"' + (p.done_at ? ' checked' : '') + '>' +
+              '<span>' + esc(p.text) + '</span><small>' + (p.done_at ? day(p.done_at) : '') + '</small></label></li>';
+          }).join('') +
+          '</ul><form class="add" data-id="' + s.id + '"><input id="add-' + s.id + '" maxlength="80" placeholder="Add a point for this child" aria-label="Add a point for ' + esc(s.name) + '">' +
+          '<button class="btn" type="submit">Add</button></form></details>';
+      }).join('') + '</div>';
+  }
+
+  function render() {
+    var tab = location.hash === '#teacher' ? 'teacher' : 'owner';
+    var focused = document.activeElement && document.activeElement.id;
+    main.innerHTML = tab === 'teacher' ? teacherView() : ownerView();
+    ['owner', 'teacher'].forEach(function (name) {
+      var a = document.getElementById('tab-' + name);
+      if (name === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-  };
+    var again = focused && document.getElementById(focused);
+    if (again && main.contains(again)) again.focus({ preventScroll: true });
+  }
 
-  var resetArmed = 0;
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('button, a');
+  main.addEventListener('toggle', function (e) {
+    if (e.target.dataset.key) open[e.target.dataset.key] = e.target.open;
+  }, true);
+
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
     if (!b) return;
-    if (b.classList.contains('skip')) { e.preventDefault(); document.getElementById('main').focus(); return; }
-    if (b.dataset.lang) {
-      SL.lang = b.dataset.lang;
-      SL.prefs({ lang: SL.lang });
-      SL.render().then(function () { SL.focus('[data-lang="' + SL.lang + '"]'); });
-    } else if (b.dataset.size) {
-      SL.prefs({ size: b.dataset.size });
-      SL.render().then(function () { SL.focus('[data-size="' + b.dataset.size + '"]'); });
-    } else if (b.dataset.role) {
-      SL.prefs({ role: b.dataset.role });
-      SL.go('#/' + b.dataset.role);
-    } else if (b.id === 'reset') {
-      if (Date.now() - resetArmed > 4000) {
-        resetArmed = Date.now();
-        b.querySelector('.lbl').textContent = SL.t('act.resetConfirm');
-        setTimeout(function () { var l = b.querySelector('.lbl'); if (l) l.textContent = SL.t('act.reset'); }, 4000);
-        return;
-      }
-      resetArmed = 0;
-      SL.prefs({ month: '', filter: 'all' });
-      window.demoSeed.load().then(SL.render).then(function () { SL.toast(); });
-    } else if (b.id === 'stress') {
-      window.demoSeed.load(150).then(function () { SL.toast('150 children loaded'); });
+    var s = db.get(b.dataset.id), now = new Date().toISOString();
+    if (b.dataset.act === 'contact') s.contacted_at = s.contacted_at ? null : now;
+    if (b.dataset.act === 'paid') s.paid_at = now;
+    if (b.dataset.act === 'unpaid') s.paid_at = null;
+    db.save();
+    render();
+  });
+
+  main.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.id === 'pick') { teacherId = el.value; render(); return; }
+    if (!el.dataset.point) return;
+    db.get(el.dataset.id).checklist.forEach(function (p) {
+      if (p.id === el.dataset.point) p.done_at = el.checked ? new Date().toISOString() : null;
+    });
+    db.save();
+    render();
+  });
+
+  main.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var s = db.get(e.target.dataset.id), text = e.target.querySelector('input').value.trim();
+    if (!text) return;
+    s.checklist.push({ id: 'p' + s.checklist.length, text: text, done_at: null });
+    db.save();
+    e.target.reset();
+    render();
+  });
+
+  var reset = document.getElementById('reset'), armed;
+  reset.addEventListener('click', function () {
+    if (!armed) {
+      reset.textContent = 'Tap again to reset';
+      armed = setTimeout(function () { armed = null; reset.textContent = 'Reset demo'; }, 4000);
+      return;
     }
+    clearTimeout(armed); armed = null; reset.textContent = 'Reset demo';
+    db.reset(); open = {}; teacherId = 't1';
+    render();
   });
 
-  window.addEventListener('hashchange', function () {
-    SL.render().then(function () { document.getElementById('main').focus({ preventScroll: true }); });
-  });
-  window.addEventListener('storage', function () { db.forget(); SL.render(); });
-
-  SL.start = function () {
-    var ready = db.isEmpty() ? window.demoSeed.load() : Promise.resolve();
-    ready.then(SL.render);
-  };
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  render();
 })();
