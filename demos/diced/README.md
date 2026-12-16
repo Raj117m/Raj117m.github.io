@@ -5,8 +5,8 @@ Scan the QR code, see the games, tap one, learn it in under a minute.
 ## Files
 - `index.html`: the whole app (look, animations, XP, badges, quiz). No install, no build.
 - `games.js`: the only file the cafe edits. One block per game.
-- `scene3d.js`: the 3D table (three.js, MIT, in `vendor/`): lit pieces, camera moves, particles, synth sound. One scene per step.
-- `scenes.js`: 2D fallback for phones without WebGL, and the tile pictures on the home page.
+- `scene3d.js`: the 3D table (three.js, MIT, in `vendor/`): lit pieces, orthographic camera, contact sounds. One scene per step.
+- `scenes.js`: shared lesson timing, 2D fallback, and home tile pictures.
 - Needs a web server (GitHub Pages is fine); opening the file directly will not load the 3D.
 
 ## Add or change a game (in `games.js`)

@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .sub{color:var(--muted);margin-top:4px;animation:word .7s .5s var(--out) both}
 .table{display:inline-block;background:var(--pop);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px;margin-top:20px}
 .pick{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 14px;background:var(--pop);color:#fff;border-radius:var(--r);padding:15px 18px;font-weight:800;font-size:18px;box-shadow:0 5px 0 #9d241b;transition:transform .1s,box-shadow .1s;text-align:left;overflow:hidden}
-.pick::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.5s 1.2s infinite}
+.pick::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%);animation:none}
 @keyframes shine{30%,100%{transform:translateX(100%)}}
 .pick:active{transform:translateY(4px);box-shadow:0 1px 0 #9d241b}
 .pick .d{font-size:30px}
@@ -153,6 +153,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 ::view-transition-old(hero),::view-transition-new(hero){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* Table and controls */
+.desk{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.stage{height:auto;aspect-ratio:3/2;background:#173f34}
+.tile .desk{object-fit:cover}
+.gc .tile{height:auto;aspect-ratio:3/2;width:100%;background:#224437!important}
+.gc:hover .tile:after,.gc .tile:after,.pick:after{display:none}
+.pick,.gc,.sheet,.hero,.stepbody .w,.hero h1 span,.vid .play,.sub,.ghead{animation:none}
+.pp,.mute{top:0;height:32px;background:#122b23bb;border-radius:0 0 10px 10px}
+.segs{top:13px}
+.stage .segs i{background:#122820}
+.gc{padding:0}
+.gc .meta{padding:12px}
+.gc h3{font-size:17px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -177,7 +191,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 (function(){
 "use strict";
 var D=window.DICED, G=D.games;
-var KEY="diced_v1", STEP_MS=6500;
+var KEY="diced_v1";
 var LEVELS=[["ROOKIE",0],["ROLLER",40],["TACTICIAN",100],["MASTERMIND",180],["LEGEND",300]];
 var BADGES=[
   {id:"first",em:"🎲",name:"First roll",test:function(s){return s.learned.length>=1}},
@@ -203,9 +217,7 @@ function paintXP(){var l=level(),cur=LEVELS[l][1],next=LEVELS[l+1]?LEVELS[l+1][1
   $("lvl").textContent=LEVELS[l][0];$("xpn").textContent=state.xp+" XP";
   $("barFill").style.width=(next?Math.min(100,(state.xp-cur)/(next-cur)*100):100)+"%"}
 function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
-function confetti(){var c=document.createElement("div");c.className="cf";var cols=["#D8372A","#F2B63D","#0F3A27","#2D6A8F","#D94F8C"];
-  for(var i=0;i<46;i++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDelay=Math.random()*.5+"s";p.style.animationDuration=1.2+Math.random()+"s";c.appendChild(p)}
-  document.body.appendChild(c);setTimeout(function(){c.remove()},3000)}
+function confetti(){}
 function award(xp,why){var before=level();state.xp+=xp;
   BADGES.forEach(function(b){if(state.badges.indexOf(b.id)<0&&b.test(state)){state.badges.push(b.id);setTimeout(function(){toast(b.em+" Badge: "+b.name);confetti()},900)}});
   save();paintXP();toast("+"+xp+" XP · "+why);
@@ -225,11 +237,11 @@ function home(){
   var head="New here? Tap a game, learn it in a minute.".split(" ").map(function(w,i){return'<span style="animation-delay:'+(i*60)+'ms">'+esc(w)+'</span>'}).join(" ");
   app.innerHTML=(tbl?'<span class="table">TABLE '+esc(tbl)+'</span>':'')+
     '<section class="hero"><div style="flex:1"><h1>'+head+'</h1><p class="sub">'+esc(D.cafe.tagline)+'. Earn XP and badges as you go.</p></div><button class="bigdie" id="heroDie" aria-label="Roll the dice"></button></section>'+
-    '<button class="pick" id="pickBtn"><span class="d">🎲</span><span>Pick a game for us<small>Tell us how many are playing</small></span></button>'+
+    '<button class="pick" id="pickBtn"><span class="d">⚄</span><span>Pick a game for us<small>Tell us how many are playing</small></span></button>'+
     '<input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" value="'+esc(q)+'">'+
     '<div class="chips" role="group" aria-label="Filter">'+chips+'</div><div class="grid" id="grid"></div>'+
     '<section class="badges"><h2>Your badges</h2><div class="bg">'+BADGES.map(function(b){return'<span class="b'+(state.badges.indexOf(b.id)>-1?' on':'')+'"><span class="em">'+b.em+'</span>'+b.name+'</span>'}).join("")+'</div></section>';
-  var hd=Dice3D.make($("heroDie"),74,6);setTimeout(function(){hd.roll()},300);heroTimer=setInterval(function(){if(!document.hidden)hd.roll()},4500);
+  var hd=Dice3D.make($("heroDie"),74,6);
   $("heroDie").onclick=function(){hd.roll()};
   list();
   $("search").oninput=function(){q=this.value;list()};
@@ -246,14 +258,14 @@ function list(){
   grid.querySelectorAll(".gc").forEach(function(b){var g=byId(b.dataset.id),tile=b.querySelector(".tile");
     if(!Scenes.cover(tile,g))tile.insertAdjacentHTML("beforeend","<span>"+g.emoji+"</span>");
     b.onclick=function(){tile.style.viewTransitionName="hero";vt(function(){location.hash="#/game/"+g.id;route()})};
-    b.onpointermove=function(e){if(e.pointerType!=="mouse")return;var r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform="perspective(700px) rotateY("+x*10+"deg) rotateX("+(-y*10)+"deg) translateY(-4px)"};
+    b.onpointermove=function(e){if(e.pointerType!=="mouse"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform="perspective(700px) rotateY("+x*10+"deg) rotateX("+(-y*10)+"deg) translateY(-4px)"};
     b.onpointerleave=function(){b.style.transform=""}});
 }
 
 /* ---------- pick for us ---------- */
 function openPick(){
   var n=4,bg=$("sheetBg"),sh=$("sheet");
-  sh.innerHTML='<h2>How many players?</h2><div class="row"><button id="mn" aria-label="Fewer">−</button><output id="pn">4</output><button id="pl" aria-label="More">+</button><span style="color:var(--muted)">people</span></div><div class="result" id="res"><div><div class="pd" id="pd"></div><span style="color:var(--muted)">Roll and we pick for you.</span></div></div><div class="stack"><button class="btn" id="roll">🎲 Roll</button><button class="btn ghost" id="cls">Close</button></div>';
+  sh.innerHTML='<h2>How many players?</h2><div class="row"><button id="mn" aria-label="Fewer">−</button><output id="pn">4</output><button id="pl" aria-label="More">+</button><span style="color:var(--muted)">people</span></div><div class="result" id="res"><div><div class="pd" id="pd"></div><span style="color:var(--muted)">Roll and we pick for you.</span></div></div><div class="stack"><button class="btn" id="roll">⚄ Roll</button><button class="btn ghost" id="cls">Close</button></div>';
   bg.classList.add("open");var pd=Dice3D.make($("pd"),64,3);
   var set=function(v){n=Math.max(1,Math.min(10,v));$("pn").textContent=n};
   $("mn").onclick=function(){set(n-1)};$("pl").onclick=function(){set(n+1)};
@@ -277,40 +289,38 @@ function game(id){
   var vid=g.video?'<div class="vid" id="vid" data-v="'+esc(g.video)+'"><button class="play" aria-label="Play video">▶</button></div>':'<a class="btn alt" href="'+yt+'" target="_blank" rel="noopener">▶ Watch a how-to video on YouTube</a>';
   var L="ABCD";
   app.innerHTML=
-    '<section class="ghead"><h1>'+esc(g.name)+'</h1><p>'+esc(g.pitch)+'</p><div class="facts"><span class="fact">👥 '+np(g)+' players</span><span class="fact">⏱ '+g.mins+' min</span><span class="fact">'+DIFF[g.level-1]+'</span></div></section>'+
-    '<section class="panel"><div class="stage" id="stage" style="--gc:'+g.color+';view-transition-name:hero"><div class="segs" id="segs">'+steps.map(function(){return"<i><b></b></i>"}).join("")+'</div><button class="mute" id="mute" aria-label="Sound">🔊</button><button class="pp" id="pp" aria-label="Pause">❚❚</button></div>'+
+    '<section class="ghead"><h1>'+esc(g.name)+'</h1><p>'+esc(g.pitch)+'</p><div class="facts"><span class="fact">'+np(g)+' players</span><span class="fact">'+g.mins+' min</span><span class="fact">'+DIFF[g.level-1]+'</span></div></section>'+
+    '<section class="panel"><div class="stage" id="stage" style="--gc:'+g.color+';view-transition-name:hero"><div class="segs" id="segs">'+steps.map(function(){return"<i><b></b></i>"}).join("")+'</div><button class="mute" id="mute" aria-label="Sound">♫</button><button class="pp" id="pp" aria-label="Pause">❚❚</button></div>'+
     '<div class="stepbody" id="sb" aria-live="polite"></div><div class="nav"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next</button></div></section>'+
     '<section class="sec"><h2>Watch it</h2>'+vid+(g.ig?'<a class="btn ghost" style="margin-top:10px" href="'+esc(g.ig)+'" target="_blank" rel="noopener">Instagram reel</a>':'')+'</section>'+
     (g.tips&&g.tips.length?'<section class="sec"><h2>Pro tips</h2><ul class="tips">'+g.tips.map(function(t){return'<li>'+esc(t)+'</li>'}).join("")+'</ul></section>':'')+
     '<section class="sec quiz" id="quiz"><h2>Check yourself · +20 XP</h2><div class="q">'+esc(g.quiz.q)+'</div>'+g.quiz.options.map(function(o,k){return'<button class="opt" data-k="'+k+'" data-l="'+L[k]+'">'+esc(o)+'</button>'}).join("")+'<div class="msg" id="msg"></div></section>';
 
   var stage=$("stage"),segs=$("segs").children;
-  function fillSeg(){for(var k=0;k<segs.length;k++){var bar=segs[k].firstChild;bar.getAnimations().forEach(function(a){a.cancel()});segs[k].className=k<i?"full":""}
-    if(i<steps.length-1&&!paused){segs[i].firstChild.animate([{width:"0%"},{width:"100%"}],{duration:use3d()?8000:STEP_MS,easing:"linear",fill:"forwards"})}
-    else if(i===steps.length-1)segs[i].className="full"}
-  var use3d=function(){return!!(window.Scenes3D&&Scenes3D.ok)};
-  function schedule(){clearTimeout(stepTimer);if(!paused&&i<steps.length-1&&!use3d())stepTimer=setTimeout(function(){i++;show()},STEP_MS)}
+  function use3d(){return !!window.Scenes3D?.ok}
   function show(){
     var s=steps[i],me=i;
-    if(use3d()){stage.querySelectorAll(".bd").forEach(function(e){e.remove()});Scenes.stop();Scenes3D.play(stage,g,i,function(){if(!paused&&i===me&&i<steps.length-1&&stage.isConnected){i++;show()}})}
-    else Scenes.play(stage,g,i);
+    for(var k=0;k<segs.length;k++)segs[k].firstChild.style.width=k<i?'100%':'0%';
+    var engine=use3d()?Scenes3D:Scenes;
+    engine.play(stage,g,i,function(){if(!paused&&i===me&&i<steps.length-1&&stage.isConnected){i++;show()}});
+    if(paused)Scenes.pause(true);
     $("sb").innerHTML='<div class="stepno">Step '+(i+1)+' of '+steps.length+'</div><h2>'+words(s.title)+'</h2><p>'+words(s.text,120)+'</p>';
     $("prev").style.visibility=i?"visible":"hidden";
     $("next").textContent=i===steps.length-1?"Got it ✓":"Next";
-    fillSeg();schedule();
+
   }
   function go(d){var n=i+d;if(n<0||n>=steps.length)return;i=n;show()}
   $("prev").onclick=function(){go(-1)};
   $("next").onclick=function(){
-    if(i<steps.length-1)return go(1);
+    if(i<steps.length-1)return go(1); Scenes.pause(true);
     if(use3d())Scenes3D.stamp(stage,"LEARNED","#7CFC9A");else Scenes.stamp(stage,"LEARNED","#1b6b35");
     if(state.learned.indexOf(g.id)<0){state.learned.push(g.id);award(10,"learned "+g.name)}else if(!finished)toast("You already know this one 👍");
-    finished=true;setTimeout(function(){$("quiz").scrollIntoView({behavior:"smooth",block:"center"})},900);
+    finished=true;setTimeout(function(){$("quiz").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"center"})},900);
   };
-  $("pp").onclick=function(e){e.stopPropagation();paused=!paused;this.textContent=paused?"▶":"❚❚";this.setAttribute("aria-label",paused?"Play":"Pause");fillSeg();schedule()};
-  var mb=$("mute");function paintMute(){var m=window.Scenes3D&&Scenes3D.muted;mb.textContent=m?"🔇":"🔊";mb.hidden=!use3d()}paintMute();
+  $("pp").onclick=function(e){e.stopPropagation();paused=!paused;this.textContent=paused?"▶":"❚❚";this.setAttribute("aria-label",paused?"Play":"Pause");Scenes.pause(paused)};
+  var mb=$("mute");function paintMute(){var m=window.Scenes3D&&Scenes3D.muted;mb.textContent=m?"×":"♫";mb.hidden=!use3d();mb.setAttribute("aria-label",m?"Unmute":"Mute")}paintMute();
   mb.onclick=function(e){e.stopPropagation();if(window.Scenes3D){Scenes3D.setMute(!Scenes3D.muted);try{localStorage.setItem("diced_mute",Scenes3D.muted?"1":"")}catch(x){}}paintMute()};
-  window.__replay=function(){paintMute();show()};
+  window.__replay=function(){paintMute();if(!paused)show()};
   stage.addEventListener("click",function(e){var r=stage.getBoundingClientRect();if(e.clientX-r.left<r.width*.3)go(-1);else go(1)});
   var sx=null;
   stage.addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
