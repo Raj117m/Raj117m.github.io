@@ -1,0 +1,476 @@
+const catalog = [
+ {
+  "name": "Diced · board-game cafe game guide (DEMO)",
+  "line": "Guests scan the table QR, pick a game and watch it explained on a 3D game table, step by step, with a video link and a quick quiz. XP, levels and badges make learning a game feel like a game.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/demos/diced/",
+  "extra": [
+   [
+    "What's inside",
+    "https://raj117m.github.io/demos/diced/inside.html"
+   ]
+  ],
+  "note": "Sample games and rules, not Diced's real shelf. No login. Progress stays on the phone",
+  "id": 1
+ },
+ {
+  "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
+  "line": "Members see a tier card, coin history, a morning and evening routine check-in and early access to new drops. The owner searches members, awards and redeems coins on a receipt and compares messaging costs.",
+  "types": [
+   "social",
+   "data"
+  ],
+  "url": "https://raj117m.github.io/demos/members-circle/",
+  "extra": [
+   [
+    "Owner view",
+    "https://raj117m.github.io/demos/members-circle/#owner"
+   ],
+   [
+    "What's inside",
+    "https://raj117m.github.io/demos/members-circle/#inside"
+   ]
+  ],
+  "note": "Concept demo with fictional data. Sign-in code required.",
+  "id": 2
+ },
+ {
+  "name": "School Ledger · fees and progress checklists (DEMO)",
+  "line": "For a school for children with special needs: monthly fee ledger, gentle WhatsApp reminder drafts, teacher pay, one-tap skill notes and a printable parent report. English and Hindi.",
+  "types": [
+   "money",
+   "staff"
+  ],
+  "url": "https://raj117m.github.io/demos/school-ledger/",
+  "extra": [
+   [
+    "What's inside",
+    "https://raj117m.github.io/demos/school-ledger/inside.html"
+   ]
+  ],
+  "note": "Demo with fictional names and fees. No real child data",
+  "id": 3
+ },
+ {
+  "name": "Meats and Plants · attendance and payroll (DEMO)",
+  "line": "Staff clock in and out on their phone; the owner sees who is on the floor, the month's attendance and the payroll.",
+  "types": [
+   "staff",
+   "food"
+  ],
+  "url": "https://raj117m.github.io/meats-and-plants-demo/",
+  "repo": "https://github.com/Raj117m/meats-and-plants-demo",
+  "note": "Demo with sample staff and pay. Owner login required.",
+  "id": 4
+ },
+ {
+  "name": "WOKO · smart inventory (Giving Creations)",
+  "line": "Working Capital Optimizer for a handcrafted gifting shop with 80 products from 8 artisan suppliers. Groups one order per supplier per week, fortnight or month, stops money-losing and dead stock, learns real delivery times, and steers stock to the EQI state: a score out of 100, pinned on every screen, with tasks that show their points.",
+  "types": [
+   "data",
+   "money"
+  ],
+  "url": "https://raj117m.github.io/woko-giving-creations/",
+  "extra": [
+   [
+    "EQI screen",
+    "https://raj117m.github.io/woko-giving-creations/#eqi"
+   ],
+   [
+    "What's inside",
+    "https://raj117m.github.io/woko-giving-creations/about.html"
+   ]
+  ],
+  "repo": "https://github.com/Raj117m/woko-giving-creations",
+  "note": "Invented sample data. Data stays in this browser. No login in the demo",
+  "id": 5
+ },
+ {
+  "name": "Kitchen Crayons · cloud kitchen + outlet control",
+  "line": "One admin dashboard (revenue, costs, profit, best sellers, where money may leak) plus one simple phone screen each for a partner outlet (Swami) and the cloud kitchen: punch-in, daily sales, raw materials with bill-photo reading, back-dated entries, and a shared menu.",
+  "types": [
+   "food",
+   "staff",
+   "data"
+  ],
+  "url": "https://raj117m.github.io/kitchen-crayons/",
+  "extra": [
+   [
+    "Founder admin",
+    "https://raj117m.github.io/kitchen-crayons/#/admin"
+   ],
+   [
+    "Swami outlet",
+    "https://raj117m.github.io/kitchen-crayons/#/outlet"
+   ],
+   [
+    "Cloud kitchen",
+    "https://raj117m.github.io/kitchen-crayons/#/kitchen"
+   ]
+  ],
+  "repo": "https://github.com/Raj117m/kitchen-crayons",
+  "note": "Invented sample data. Data stays in this browser. No login in the demo",
+  "id": 6
+ },
+ {
+  "name": "Floor Visualiser · 3D room (client preview)",
+  "line": "Pick a flooring from catalogue swatches (Lamiwood, HKS) and the 3D room floor changes instantly. Orbit, zoom, before/after slider, living room or bedroom, day or evening.",
+  "types": [
+   "creative",
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/demos/floor/",
+  "note": "Preview for client review, not public marketing. Catalogue images belong to Lamiwood and HKS",
+  "id": 7
+ },
+ {
+  "name": "Third Place Brew · Wi-Fi coins (Karan Cafe)",
+  "line": "Scan the QR, join the Wi-Fi with name, mobile, email and birthday: 20 coins = 20% off the first order. Earn more from Instagram, friend invites and two small games. Hard cap 25% off any bill. Nearby message within 300 m.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v8/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Placeholder numbers and location, not real sales",
+  "id": 8
+ },
+ {
+  "name": "Moko v7 · Club + games",
+  "line": "Tap the stamp and a hand stamps your card. The Play tab turns playful: swipe-down slot machine and Stop the number. Biggest discount 20%.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v7/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Placeholder numbers, not real sales",
+  "id": 9
+ },
+ {
+  "name": "Moko v6 · Club (v2 look)",
+  "line": "Tap the stamp, type any bill number and a hand stamps your card. Cash out prints a ticket. Three games. Biggest discount 25%.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v6/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Placeholder numbers, not real sales",
+  "id": 10
+ },
+ {
+  "name": "Moko v5 · Club",
+  "line": "Tap the stamp and a hand stamps your card. A stamp keeps you in the club for 3 days. Coins work at lunch. Three game-theory games.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v5/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Placeholder numbers, not real sales",
+  "id": 11
+ },
+ {
+  "name": "Moko v4 · Club",
+  "line": "A lunch stamp keeps you in the Moko Club for 3 days. Earn coins any time, spend them at lunch. Slot and a hard stop-the-number game.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v4/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Placeholder numbers, not real sales",
+  "id": 12
+ },
+ {
+  "name": "Moko v3 · Lunch Story",
+  "line": "Each paid lunch opens one chapter of a 5-day mystery. Invite a colleague for a lunch discount.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v3/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Illustrative numbers. Staff PIN required.",
+  "id": 13
+ },
+ {
+  "name": "Moko v2 · Evening to afternoon",
+  "line": "Evening diners vault a dessert, deal half a card and stock a treat pot, then redeem at lunch with a paid order.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/v2/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Illustrative numbers. Staff PIN required.",
+  "id": 14
+ },
+ {
+  "name": "Moko v1 · Afternoon coins",
+  "line": "Afternoon coins for a cafe: check-ins, a 3-hour work pass, streaks and a neighbourhood league.",
+  "types": [
+   "food"
+  ],
+  "url": "https://raj117m.github.io/moko-demo/",
+  "repo": "https://github.com/Raj117m/moko-demo",
+  "note": "Illustrative numbers. Staff PIN required.",
+  "id": 15
+ },
+ {
+  "name": "SM Caffinity",
+  "line": "Cafe ordering for customers, a staff order queue and a QR table generator.",
+  "types": [
+   "food"
+  ],
+  "url": "https://sm-cafinity-demo.onrender.com/",
+  "extra": [
+   [
+    "Staff view",
+    "https://sm-cafinity-demo.onrender.com/staff"
+   ],
+   [
+    "QR tables",
+    "https://sm-cafinity-demo.onrender.com/qr"
+   ]
+  ],
+  "note": "Staff view needs a login. First open can take about 20 seconds to wake up",
+  "id": 16
+ },
+ {
+  "name": "Basil House",
+  "line": "Bistro website with menu and dining details.",
+  "types": [
+   "food"
+  ],
+  "url": "https://raj117m.github.io/basil-house-demo/",
+  "id": 17
+ },
+ {
+  "name": "Coffee reel",
+  "line": "A short showcase video for an artisan coffee brand.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/coffee-reel/",
+  "id": 18
+ },
+ {
+  "name": "Kims Cafe (CafeFlow)",
+  "line": "Restaurant till and live ordering system.",
+  "types": [
+   "food"
+  ],
+  "url": "",
+  "repo": "https://github.com/Raj117m/kims-cafe",
+  "note": "Code only",
+  "id": 19
+ },
+ {
+  "name": "KILO · Gym demo",
+  "line": "Four views on one live gym: member check-in and workout log, a beginner who gets a plan from five questions, the trainer dashboard and the owner dashboard. Moko v1 look and motion.",
+  "types": [
+   "gym",
+   "staff"
+  ],
+  "url": "https://raj117m.github.io/gym-demo/",
+  "repo": "https://github.com/Raj117m/gym-demo",
+  "note": "Made-up members and numbers. Data stays in this browser",
+  "id": 20
+ },
+ {
+  "name": "Pulse Gym OS",
+  "line": "Gym management: members, plans and staff in one place.",
+  "types": [
+   "gym",
+   "staff"
+  ],
+  "url": "",
+  "repo": "https://github.com/Raj117m/gym-software",
+  "note": "Code only",
+  "id": 21
+ },
+ {
+  "name": "Staff payroll and attendance",
+  "line": "Salary calculator, staff register and attendance view.",
+  "types": [
+   "staff"
+  ],
+  "url": "https://raj117m.github.io/meats-plants-payroll/",
+  "repo": "https://github.com/Raj117m/meats-plants-payroll",
+  "note": "Made-up sample data",
+  "id": 22
+ },
+ {
+  "name": "Meats and Plants live app",
+  "line": "The real shop system: till, stock, staff shifts and attendance.",
+  "types": [
+   "staff",
+   "food"
+  ],
+  "url": "https://raj117m.github.io/meats-and-plants/",
+  "repo": "https://github.com/Raj117m/meats-and-plants",
+  "note": "Real client. Needs a PIN. Show only with their OK",
+  "id": 23
+ },
+ {
+  "name": "ATOMZ promo",
+  "line": "An interactive promo that plays like a short ad.",
+  "types": [
+   "social"
+  ],
+  "url": "https://raj117m.github.io/atomz-promo/",
+  "repo": "https://github.com/Raj117m/atomz-promo",
+  "id": 24
+ },
+ {
+  "name": "ATOMZ reel",
+  "line": "A fast social reel player.",
+  "types": [
+   "social"
+  ],
+  "url": "https://raj117m.github.io/atomz-reel/",
+  "repo": "https://github.com/Raj117m/atomz-reel",
+  "id": 25
+ },
+ {
+  "name": "ATOMZ trend reel",
+  "line": "A trend-style reel showcase.",
+  "types": [
+   "social"
+  ],
+  "url": "https://raj117m.github.io/atomz-trend-reel/",
+  "repo": "https://github.com/Raj117m/atomz-trend-reel",
+  "id": 26
+ },
+ {
+  "name": "Retirement planner",
+  "line": "Enter your numbers and see how savings grow.",
+  "types": [
+   "money",
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/retirement-planning-site/",
+  "repo": "https://github.com/Raj117m/retirement-planning-site",
+  "id": 27
+ },
+ {
+  "name": "STC Algo dashboard",
+  "line": "A trading and analytics dashboard.",
+  "types": [
+   "money",
+   "data"
+  ],
+  "url": "https://raj117m.github.io/STC-ALGO/",
+  "repo": "https://github.com/Raj117m/STC-ALGO",
+  "id": 28
+ },
+ {
+  "name": "STC Algo terminal",
+  "line": "A trading terminal prototype.",
+  "types": [
+   "money"
+  ],
+  "url": "https://raj117m.github.io/stc-alfo-ui-cursor-at1/",
+  "repo": "https://github.com/Raj117m/stc-alfo-ui-cursor-at1",
+  "id": 29
+ },
+ {
+  "name": "ELECOUS v2",
+  "line": "A demand intelligence screen: what will sell and when.",
+  "types": [
+   "data"
+  ],
+  "url": "https://raj117m.github.io/elecous-v2/",
+  "repo": "https://github.com/Raj117m/elecous-v2",
+  "id": 30
+ },
+ {
+  "name": "ELECOUS core",
+  "line": "The demand intelligence engine behind it.",
+  "types": [
+   "data"
+  ],
+  "url": "",
+  "repo": "https://github.com/Raj117m/elecous",
+  "note": "Code only",
+  "id": 31
+ },
+ {
+  "name": "Spike intelligence",
+  "line": "Learns what drives demand spikes.",
+  "types": [
+   "data"
+  ],
+  "url": "",
+  "repo": "https://github.com/Raj117m/spike-intelligence",
+  "note": "Code only",
+  "id": 32
+ },
+ {
+  "name": "Knowledge graph calibrator",
+  "line": "Tune how strongly things in a knowledge graph are linked.",
+  "types": [
+   "data",
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/kg-calibrator/",
+  "repo": "https://github.com/Raj117m/kg-calibrator",
+  "id": 33
+ },
+ {
+  "name": "Fuel tracker",
+  "line": "Log fuel and see mileage and cost each day.",
+  "types": [
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/fuel-tracker/",
+  "repo": "https://github.com/Raj117m/fuel-tracker",
+  "id": 34
+ },
+ {
+  "name": "Blockchain explainer",
+  "line": "See how blocks and hashes work, step by step.",
+  "types": [
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/blockchain-explainer/",
+  "repo": "https://github.com/Raj117m/blockchain-explainer",
+  "id": 35
+ },
+ {
+  "name": "3D gem",
+  "line": "A 3D gemstone you can turn, with lights and facets.",
+  "types": [
+   "creative"
+  ],
+  "url": "https://raj117m.github.io/3d-gem/",
+  "repo": "https://github.com/Raj117m/3d-gem",
+  "id": 36
+ },
+ {
+  "name": "Silk flora",
+  "line": "A 3D silk cloth you can push around.",
+  "types": [
+   "creative"
+  ],
+  "url": "https://raj117m.github.io/silk-flora-fixed/",
+  "repo": "https://github.com/Raj117m/silk-flora-fixed",
+  "id": 37
+ },
+ {
+  "name": "Vesper",
+  "line": "A sound-reactive visual experience.",
+  "types": [
+   "creative"
+  ],
+  "url": "https://raj117m.github.io/vesper/",
+  "repo": "https://github.com/Raj117m/vesper",
+  "id": 38
+ }
+];
