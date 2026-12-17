@@ -1,7 +1,7 @@
 const catalog = [
  {
   "name": "Diced · board-game cafe game guide (DEMO)",
-  "line": "Guests scan the table QR, pick a game and watch it explained on a 3D game table, step by step, with a video link and a quick quiz. XP, levels and badges make learning a game feel like a game.",
+  "line": "Guests scan the table QR and browse the full shelf of 53 games. Filter by players, time and type, let Pick for me narrow it down, then read the rules and watch a short video guide without leaving the page.",
   "types": [
    "food",
    "social"
@@ -11,9 +11,13 @@ const catalog = [
    [
     "What's inside",
     "https://raj117m.github.io/demos/diced/inside.html"
+   ],
+   [
+    "3D explainers",
+    "https://raj117m.github.io/demos/diced/classic/"
    ]
   ],
-  "note": "Sample games and rules, not Diced's real shelf. No login. Progress stays on the phone",
+  "note": "Concept demo. No login. Saved games stay on the phone",
   "id": 1
  },
  {
