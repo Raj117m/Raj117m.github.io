@@ -11,7 +11,7 @@ window.DICED = {
       id: "uno", name: "Uno", emoji: "🃏", color: "#D8372A",
       tags: ["Cards", "Party", "Quick"], players: [2, 10], mins: 20, level: 1,
       pitch: "Match the colour or number. First to empty their hand wins.",
-      video: "", ig: "",
+      video: "rC-DYC3ZELM", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20uno",
       steps: [
         { scene: "deal", title: "Deal 7 cards each", text: "Everyone gets 7 cards. Flip one card from the pile to start." },
         { scene: "move", title: "Match it", text: "On your turn, play a card with the same colour or the same number. No match? Draw one." },
@@ -25,7 +25,7 @@ window.DICED = {
       id: "jenga", name: "Jenga", emoji: "🧱", color: "#E0A526",
       tags: ["Quick", "Party"], players: [1, 8], mins: 15, level: 1,
       pitch: "Pull a block, place it on top, do not let the tower fall.",
-      video: "", ig: "",
+      video: "u74iWNcNksc", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20jenga",
       steps: [
         { scene: "stack", title: "Build the tower", text: "Stack 18 layers, 3 blocks each, turning every layer sideways." },
         { scene: "move", title: "One hand only", text: "Take a block from any layer below the top finished layer. Use one hand." },
@@ -38,7 +38,7 @@ window.DICED = {
       id: "exploding-kittens", name: "Exploding Kittens", emoji: "💣", color: "#F26A2E",
       tags: ["Cards", "Party"], players: [2, 5], mins: 15, level: 1,
       pitch: "Do not draw the exploding kitten. Last player alive wins.",
-      video: "", ig: "",
+      video: "6porWnn8JCU", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20exploding%20kittens",
       steps: [
         { scene: "deal", title: "Set up", text: "Everyone gets 1 Defuse card and 7 other cards. Shuffle the kittens into the pile." },
         { scene: "draw", e: "🐱", title: "Play, then draw", text: "On your turn play any cards you like (or none), then draw one card to end your turn." },
@@ -52,7 +52,7 @@ window.DICED = {
       id: "codenames", name: "Codenames", emoji: "🕵️", color: "#2D6A8F",
       tags: ["Team", "Party", "Strategy"], players: [4, 8], mins: 25, level: 2,
       pitch: "Give one-word clues so your team finds its secret words.",
-      video: "", ig: "",
+      video: "9BSi6Gi3Bzo", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20codenames",
       steps: [
         { scene: "team", title: "Two teams", text: "Split into red and blue. Each team picks one spymaster." },
         { scene: "guess", words: ["TAJ", "BANK", "ROCKET", "KING", "ICE", "SPY", "CHAI", "MOON", "BAT"], title: "25 words on the table", text: "Only the spymasters see which words belong to which team." },
@@ -66,7 +66,7 @@ window.DICED = {
       id: "catan", name: "Catan", emoji: "🏝️", color: "#3F7D4E",
       tags: ["Strategy"], players: [3, 4], mins: 75, level: 3,
       pitch: "Collect resources, trade, build. First to 10 points wins.",
-      video: "", ig: "",
+      video: "wO3NUG-_3M0", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20catan",
       steps: [
         { scene: "move", title: "Place 2 settlements", text: "Each player puts two settlements and two roads on the board to start." },
         { scene: "roll", title: "Roll the dice", text: "Every turn starts with a roll. Hexes with that number give resources to touching settlements." },
@@ -81,7 +81,7 @@ window.DICED = {
       id: "connect-4", name: "Connect 4", emoji: "🔴", color: "#C4302B",
       tags: ["Quick", "Strategy"], players: [2, 2], mins: 10, level: 1,
       pitch: "Drop discs. Get four in a row before your friend does.",
-      video: "", ig: "",
+      video: "ylZBRUJi3UQ", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20connect%204",
       steps: [
         { scene: "drop", title: "Pick a colour", text: "One player is red, the other is yellow. Take turns." },
         { scene: "drop", title: "Drop a disc", text: "Slide a disc in any column. It falls to the lowest empty spot." },
@@ -93,7 +93,7 @@ window.DICED = {
       id: "ludo", name: "Ludo", emoji: "🎯", color: "#7A4FB5",
       tags: ["Party", "Quick"], players: [2, 4], mins: 30, level: 1,
       pitch: "Roll, race your four tokens round the board and get them home.",
-      video: "", ig: "",
+      video: "BztfwSBh9gM", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20ludo",
       steps: [
         { scene: "roll", title: "Roll a 6 to start", text: "All four of your tokens begin in your yard. A 6 lets one token out." },
         { scene: "move", title: "Race around", text: "Move your token the number rolled, clockwise round the board." },
@@ -106,7 +106,7 @@ window.DICED = {
       id: "taboo", name: "Taboo", emoji: "🤐", color: "#D94F8C",
       tags: ["Team", "Party"], players: [4, 10], mins: 30, level: 1,
       pitch: "Make your team say the word without using the forbidden words.",
-      video: "", ig: "",
+      video: "4QeA4nrcQV0", ig: "https://www.instagram.com/explore/search/keyword/?q=how%20to%20play%20taboo",
       steps: [
         { scene: "team", title: "Two teams", text: "Teams take turns. One player is the clue-giver each round." },
         { scene: "draw", e: "🚫", title: "Draw a card", text: "The card shows a word to get across, and forbidden words you must not say." },
