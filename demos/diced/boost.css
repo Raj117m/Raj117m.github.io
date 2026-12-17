@@ -1,0 +1,86 @@
+/* Game Boost styles. Uses the page's own colours (--ink, --accent). The page has global rules on
+   button, label, section, a and svg, so everything here is scoped with .bx- and sets its own sizes. */
+.bx-die{width:30px;height:30px;flex:none}
+.bx-die.bx-big{width:46px;height:46px}
+.bx-die.bx-huge{width:92px;height:92px}
+.bx-coin{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffe36c;border:1.6px solid var(--ink);color:var(--ink);font:700 11px/1 dm,sans-serif;flex:none}
+
+/* home strip */
+.bx-strip{display:flex;align-items:center;gap:14px;width:100%;margin:22px 0 0;padding:14px 16px;text-align:left;background:#fffefa;border:2px solid var(--ink);border-radius:20px;box-shadow:0 3px var(--ink);position:relative;overflow:hidden}
+.bx-strip:active{transform:translateY(3px);box-shadow:none}
+.bx-stripdice{display:grid;grid-template-columns:repeat(2,28px);gap:3px;flex:none}
+.bx-stripdice .bx-die{width:28px;height:28px}
+.bx-stripmain{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.bx-stripmain b{font-size:17px;letter-spacing:-.4px}
+.bx-stripmain small{font-size:12.5px}
+.bx-go{flex:none;background:var(--ink);color:#fff;border-radius:30px;padding:9px 15px;font-size:14px}
+.bx-bal{display:flex;align-items:center;gap:6px;flex:none;font-size:18px}
+.bx-bar{display:block;width:100%;height:9px;border-radius:9px;background:#e6dff3;border:1.4px solid var(--ink);overflow:hidden}
+.bx-bar>span{display:block;height:100%;background:linear-gradient(90deg,#8861eb,#ff9fc4);border-radius:9px}
+@media(prefers-reduced-motion:no-preference){.bx-bar>span{transition:width .6s cubic-bezier(.22,.8,.32,1)}}
+
+/* box inside a game */
+.bx-box{display:flex;flex-direction:column;gap:10px;padding:14px;margin:2px 0;background:#f1eaff;border:1.6px solid var(--ink);border-radius:18px;text-align:left}
+.bx-box p{font-size:14px;line-height:1.45}
+.bx-head{display:flex;align-items:center;gap:8px}
+.bx-head b{flex:1;font-size:17px}
+.bx-head .bx-die{width:26px;height:26px}
+.bx-full{width:100%}
+.bx-sm{padding:8px 13px;font-size:13.5px}
+.bx-row{display:flex;gap:8px;flex-wrap:wrap}
+.bx-steps{margin:0;padding-left:20px;font-size:14px;line-height:1.5;font-weight:400}
+.bx-in{display:flex;gap:8px}
+.bx-cc{font-weight:700;color:#675f70}
+.bx-in input{font-size:16px}
+.bx-chip{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px;background:#e6dff3;white-space:nowrap}
+.bx-chip.ok{background:#c4f3ce}.bx-chip.wait{background:#ffe69a}.bx-chip.bad{background:#ffc5bd}
+.bx-bad{color:#b3261e;font-size:14px;font-weight:700}
+.bx-note{font-size:13.5px;font-weight:700;color:#b3261e}
+.card[data-played]:after{content:'✓ Played';position:absolute;left:10px;top:10px;background:#c4f3ce;border:1.4px solid var(--ink);border-radius:8px;font-size:12px;font-weight:700;padding:3px 8px;pointer-events:none}
+
+/* dialogs */
+.bx-dlg{width:min(440px,95vw)}
+.bx-wrap{padding:22px 20px 24px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.bx-wrap h3{margin:0;font-size:26px;letter-spacing:-1px;line-height:1.05}
+.bx-wrap h4{margin:6px 0 -4px;font-size:16px}
+.bx-x{position:sticky;top:10px;float:right;margin:10px 10px -46px 0;width:36px;height:36px;border-radius:50%;background:#fffdfa;border:1.4px solid var(--ink);z-index:2;font-size:15px}
+.bx-me{display:flex;align-items:center;gap:14px;padding-right:40px}
+.bx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bx-stats>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:1.6px solid var(--ink);border-radius:14px;padding:10px}
+.bx-stats b{display:flex;align-items:center;gap:5px;font-size:20px;letter-spacing:-.5px}
+.bx-prog{display:flex;flex-direction:column;gap:6px}
+.bx-ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bx-tier{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:10px 4px;background:#fff;border:1.4px solid #c8c1ba;border-radius:14px;font-size:12px}
+.bx-tier b{font-size:14px}
+.bx-tier em{font-style:normal;font-weight:700;color:var(--accent)}
+.bx-tier.cur{border:2px solid var(--ink);background:#f1eaff;box-shadow:0 3px var(--ink)}
+.bx-tier.done{opacity:.6}
+.bx-how{background:#fff;border:1.4px solid #c8c1ba;border-radius:14px;padding:10px 14px}
+.bx-how summary{cursor:pointer;font-weight:700}
+.bx-how ol{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.5;font-weight:400}
+.bx-rewards,.bx-list{display:flex;flex-direction:column;gap:8px}
+.bx-rw,.bx-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;background:#fff;border:1.4px solid #c8c1ba;border-radius:14px}
+.bx-rw>span,.bx-li>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.bx-rw small,.bx-li small{display:flex;align-items:center;gap:5px}
+.bx-li.col{flex-direction:column;align-items:stretch}
+.bx-li.off{opacity:.55}
+.bx-open{align-self:flex-start;font-size:14px;padding:8px 14px}
+.bx-mute{font-size:13px;color:#675f70}
+.bx-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bx-link{font-size:13px;color:var(--accent);text-decoration:underline;padding:4px 0;font-weight:700}
+
+/* toast + rank up */
+.bx-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:90vw;background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:11px 18px;border-radius:30px;text-align:center}
+.bx-rank{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#181129d0;padding:20px}
+.bx-rankcard{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fffaf0;border:2px solid var(--ink);border-radius:24px;padding:26px 24px;width:min(340px,100%)}
+.bx-rankcard h3{margin:0;font-size:30px;letter-spacing:-1.2px}
+.bx-rankcard small{font-weight:700;letter-spacing:2px;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  .bx-toast{animation:bxUp .3s cubic-bezier(.22,.8,.32,1)}
+  @keyframes bxUp{from{opacity:0;transform:translate(-50%,14px)}}
+  .bx-rankcard{animation:bxPop .5s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes bxPop{from{opacity:0;transform:scale(.7) rotate(-4deg)}}
+  .bx-huge{animation:bxRoll .9s cubic-bezier(.2,.85,.32,1.2)}
+  @keyframes bxRoll{from{transform:rotate(-300deg) scale(.4)}}
+}
+@media(max-width:340px){.bx-ladder{grid-template-columns:repeat(2,1fr)}.bx-stripdice{display:none}}

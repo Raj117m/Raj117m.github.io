@@ -1,7 +1,7 @@
 const catalog = [
  {
   "name": "Diced · board-game cafe game guide (DEMO)",
-  "line": "Guests scan the table QR and browse the full shelf of 53 games. Filter by players, time and type, let Pick for me narrow it down, then read the rules and watch a short video guide without leaving the page.",
+  "line": "Guests scan the table QR and browse the full shelf of 53 games. Filter by players, time and type, let Pick for me narrow it down, then read the rules and watch a short video guide without leaving the page. Game Boost lets guests join with a phone number, earn XP for games played and coins for Instagram posts that tag the cafe, and rank up through four tiers.",
   "types": [
    "food",
    "social"

@@ -12,3 +12,12 @@ Scan the QR code, search or filter the shelf, tap a game for a short rules summa
 - The game list lives in the `games` array inside `index.html` (name, publisher, min and max players, minutes, level 1 to 3, type, short rules).
 - Saved games are kept in the browser's local storage on the guest's phone. Nothing is sent anywhere.
 - Videos load only when a guest taps Watch.
+
+## Game Boost (`boost.js`, `boost.css`)
+Players join with a name and phone number, log games they played to earn XP, post a table photo on Instagram tagging the cafe, and earn coins once staff verify the tag.
+- XP per play: Easy 15, Medium 30, Hard 50, plus 10 for a game never played before. 3 different games in a day gives 30 more. A verified post gives 20 more. Each game counts once a day, 8 plays a day at most.
+- Coins per verified post: Easy 10, Medium 20, Hard 35, multiplied by rank.
+- Ranks by lifetime XP: Pawn 0 (×1), Knight 200 (×1.25), Rook 600 (×1.5), Queen 1500 (×2).
+- All numbers and the cafe's Instagram name are at the top of `boost.js`. The handle there is a sample: replace it.
+- Staff desk: `#staff` or the link in the Boost panel. Staff open the post, check the tag, then approve. Verification is done by a person. Nothing reads or scrapes Instagram.
+- Demo only: everything is stored in the phone's localStorage. The live version needs a small backend (phone OTP, one shared list of accounts, posts and coins).
