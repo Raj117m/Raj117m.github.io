@@ -17,7 +17,6 @@
     return el;
   }
   var money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
-  var money2 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
   var num = new Intl.NumberFormat('en-IN');
   function date(iso, withTime) {
     var o = withTime ? { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }
@@ -25,7 +24,7 @@
     return new Date(iso).toLocaleString('en-IN', o);
   }
   function reduced() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  /* Digit columns that roll from the old value to the new one. */
+  /* Digit columns that tick from the old value to the new one. */
   function odometer(value, from) {
     var text = num.format(value), old = num.format(from === undefined ? value : from).padStart(text.length, ' ').slice(-text.length);
     var box = h('span', { class: 'odo' }, h('span', { class: 'sr' }, text));
@@ -42,15 +41,36 @@
     else setTimeout(settle, 60);
     return box;
   }
+  /* A five-petal hibiscus. `open` petals are in bloom; `fresh` unfurls the newest one. Built from fixed numbers only. */
+  function flower(open, fresh) {
+    var petal = 'M100 100C70 84 46 54 62 30C72 15 90 19 100 30C110 19 128 15 138 30C154 54 130 84 100 100Z';
+    var leaf = 'M100 100C60 112 20 96 -4 66C36 52 78 66 100 100Z';
+    var petals = [0, 1, 2, 3, 4].map(function (i) {
+      var cls = 'petal' + (i < open ? ' open' : '') + (fresh && i === open - 1 ? ' new' : '');
+      return '<g transform="rotate(' + i * 72 + ' 100 100)"><g class="' + cls + '"><path d="' + petal + '"/><path class="vein" d="M100 88V46M100 80C92 70 86 62 80 52M100 80C108 70 114 62 120 52"/></g></g>';
+    }).join('');
+    var box = document.createElement('span');
+    box.innerHTML = '<svg class="flower' + (open >= 5 ? ' full' : '') + '" viewBox="0 0 200 200" aria-hidden="true">' +
+      '<path class="leaf" transform="rotate(-37 100 100)" d="' + leaf + '"/><path class="leaf" transform="rotate(179 100 100)" d="' + leaf + '"/>' +
+      petals + '<circle class="heart" cx="100" cy="100" r="11"/><path class="stamen" d="M100 100Q118 82 128 62"/>' +
+      '<g class="pollen"><circle cx="129" cy="60" r="5"/><circle cx="120" cy="62" r="3.5"/><circle cx="133" cy="70" r="3.5"/><circle cx="124" cy="72" r="3"/></g></svg>';
+    return box.firstChild;
+  }
   function badge(tier) { return h('span', { class: 'badge badge-' + tier.toLowerCase() }, tier); }
+  function tabs(list, current, pick) {
+    return h('div', { class: 'tabs', role: 'tablist' }, list.map(function (t) {
+      return h('button', { type: 'button', role: 'tab', id: 'tab-' + t[0], 'aria-selected': String(t[0] === current), onclick: function () { pick(t[0]); } }, t[1]);
+    }));
+  }
+  function greeting(now) { var h24 = now.getHours(); return h24 < 12 ? 'Good morning' : h24 < 17 ? 'Good afternoon' : 'Good evening'; }
   var toastTimer;
   function toast(msg) {
     var el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 5000);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4000);
   }
-  root.ui = { h: h, rupees: function (paise) { return money.format(paise / 100); }, inr: function (n) { return money2.format(n); },
-    num: function (n) { return num.format(n); }, date: date, odometer: odometer, badge: badge, toast: toast, views: {} };
+  root.ui = { h: h, rupees: function (paise) { return money.format(paise / 100); }, num: function (n) { return num.format(n); },
+    date: date, odometer: odometer, flower: flower, badge: badge, tabs: tabs, greeting: greeting, toast: toast, views: {} };
 })(window);

@@ -5,7 +5,7 @@
     { name: 'Gold', spendPaise: 2500000, visits: 8 },
     { name: 'Black', spendPaise: 7500000, visits: 20 }
   ];
-  var RULES = { paisePerCoin: 10000, checkinCoins: 5, monthlyCap: 150, weekGoal: 5 };
+  var RULES = { paisePerCoin: 10000, checkinCoins: 5, monthlyCap: 150, weekGoal: 5, monthlyVisitGoal: 40 };
 
   function tierFor(spendPaise, visits) {
     var i = 0;
@@ -137,21 +137,41 @@
     };
   }
 
-  function costs(i) {
-    var n = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
-    var gst = 1 + n(i.gstPercent) / 100;
-    var members = Math.round(n(i.members));
-    var vips = Math.round(members * Math.min(100, n(i.vipPercent)) / 100);
-    var perMember = n(i.marketing) * n(i.marketingRate) + n(i.utility) * n(i.utilityRate);
-    var api = members * perMember * gst + n(i.providerFee);
-    var own = n(i.upkeep);
-    var hybrid = n(i.upkeep) + vips * perMember * gst + (vips > 0 && perMember > 0 ? n(i.providerFee) : 0);
-    return { api: api, own: own, hybrid: hybrid, vips: vips, messages: members * (n(i.marketing) + n(i.utility)) };
+  /* What the owner's day looks like: who to reach out to, and how far the salon has come. */
+  function circle(members, sums, ledger, checkins, now) {
+    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, visits30 = 0, spend = 0, black = 0;
+    ledger.forEach(function (e) {
+      if (e.coins > 0) given += e.coins; else redeemed -= e.coins;
+      if (e.kind === 'redeem') redemptions++;
+      if (e.kind !== 'purchase') return;
+      var at = new Date(e.at).getTime();
+      if (time - at <= 30 * DAY) visits30++;
+      if (!(last.get(e.memberId) > at)) last.set(e.memberId, at);
+    });
+    var welcome = [], near = [], away = [];
+    members.forEach(function (m) {
+      var t = sums.get(m.id), tier = tierFor(t.spendPaise, t.visits), seen = last.get(m.id);
+      spend += t.spendPaise;
+      if (tier.name === 'Black') black++;
+      if (!t.visits) welcome.push(m);
+      else if (tier.next && (tier.visitsLeft <= 1 || tier.paiseLeft <= 500000)) near.push(m);
+      if (seen !== undefined && time - seen > 45 * DAY) away.push(m);
+    });
+    var from = monday(now).getTime();
+    var weekRituals = checkins.filter(function (c) { return new Date(c.at).getTime() >= from - DAY / 2; }).length;
+    return { given: given, redeemed: redeemed, visits30: visits30, welcome: welcome, near: near, away: away, weekRituals: weekRituals,
+      milestones: [
+        { title: 'First coins redeemed', have: redemptions, need: 1 },
+        { title: '50 women in the Circle', have: members.length, need: 50 },
+        { title: '25 home rituals in a week', have: weekRituals, need: 25 },
+        { title: '5 Black members', have: black, need: 5 },
+        { title: '10 lakh rupees of loyalty', have: Math.floor(spend / 100), need: 1000000 }
+      ] };
   }
 
   var logic = { TIERS: TIERS, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
     monday: monday, streak: streak, monthCheckinCoins: monthCheckinCoins, checkinAward: checkinAward,
     normaliseReceipt: normaliseReceipt, receiptError: receiptError, parseRupees: parseRupees,
-    escapeCell: escapeCell, parseCsv: parseCsv, phoneDigits: phoneDigits, checkImport: checkImport, costs: costs };
+    escapeCell: escapeCell, parseCsv: parseCsv, phoneDigits: phoneDigits, checkImport: checkImport, circle: circle };
   root.logic = logic;
 })(typeof window !== 'undefined' ? window : globalThis);

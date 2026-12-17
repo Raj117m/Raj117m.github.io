@@ -18,7 +18,7 @@ const catalog = [
  },
  {
   "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
-  "line": "Members see a tier card, coin history, a morning and evening routine check-in and early access to new drops. The owner searches members, awards and redeems coins on a receipt and compares messaging costs.",
+  "line": "Members open a hibiscus petal for every ritual day, hold a tier card, claim little gifts and get early access to new drops. The owner gets three warm things to do each day, a visit goal, a top-3 podium, and a counter desk to award and redeem coins.",
   "types": [
    "social",
    "data"
