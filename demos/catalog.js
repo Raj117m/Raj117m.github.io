@@ -1,5 +1,39 @@
 const catalog = [
  {
+  "name": "Physio Desk · clinic records and auto-booking (DEMO)",
+  "line": "For a physiotherapy clinic. The doctor types a patient's name and sees what was done last time, sessions done and money collected, then writes today's session in a few taps. The receptionist gets a pop-up for every booking and a list of reminder and feedback messages to send. A booking assistant answers inquiries and books the slot.",
+  "types": [
+   "data",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/demos/physio-desk/",
+  "extra": [
+   [
+    "What's inside",
+    "https://raj117m.github.io/demos/physio-desk/inside.html"
+   ]
+  ],
+  "note": "Concept demo with sample patients. Nothing is sent. Use the Demo time button to see reminders",
+  "id": 40
+ },
+ {
+  "name": "Veg Sizzle · restaurant stock khata (DEMO)",
+  "line": "A simple stock register for a pure-veg restaurant. Staff enter stock in, used and wasted in one tap, with price and total. The owner verifies entries, counts and corrects stock, sees what to buy today, and a smart festival calendar says what to stock before Uttarayan, Navratri or Diwali.",
+  "types": [
+   "food",
+   "data"
+  ],
+  "url": "https://raj117m.github.io/demos/veg-sizzle/",
+  "extra": [
+   [
+    "What's inside",
+    "https://raj117m.github.io/demos/veg-sizzle/inside.html"
+   ]
+  ],
+  "note": "Concept demo with sample stock. Rush percentages are estimates. Data stays on the phone",
+  "id": 39
+ },
+ {
   "name": "Diced · board-game cafe game guide (DEMO)",
   "line": "Guests scan the table QR and browse the full shelf of 53 games. Filter by players, time and type, let Pick for me narrow it down, then read the rules and watch a short video guide without leaving the page. Game Boost lets guests join with a phone number, earn XP for games played and coins for Instagram posts that tag the cafe, and rank up through four tiers.",
   "types": [

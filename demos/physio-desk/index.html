@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physio Desk · clinic records and bookings (DEMO)</title>
+<meta name="description" content="Demo: patient records for the doctor, and an automatic booking assistant with reminders and feedback for the receptionist.">
+<meta name="theme-color" content="#1F7A74">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="row1">
+  <div class="brand"><span class="mark" aria-hidden="true">PD</span><div><b>Physio Desk</b><small>Sample Physio Clinic</small></div></div>
+  <button id="clock" class="clock" aria-label="Demo clock"></button>
+ </div>
+ <div id="roles" class="roles" role="group" aria-label="Who is using this"></div>
+</header>
+<main id="app" aria-live="polite"></main>
+<nav id="tabs" class="tabs" aria-label="Sections"></nav>
+<footer class="foot-note">
+ <p>Demo with sample data only. Nothing is sent anywhere and everything stays on this device.</p>
+ <p><button class="lnk" data-act="reset">Reset sample data</button> · <a href="inside.html">What's inside</a></p>
+</footer>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<noscript><p style="padding:20px">This demo needs JavaScript switched on.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

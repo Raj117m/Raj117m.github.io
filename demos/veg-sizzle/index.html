@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veg Sizzle · inventory khata (DEMO)</title>
+<meta name="description" content="Demo: a simple stock register for a pure-veg restaurant. Staff enter in one tap, the owner verifies, low stock is flagged and a festival calendar says what to buy.">
+<meta name="theme-color" content="#B73A24">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><span class="mark" aria-hidden="true">VS</span><div><b>Veg Sizzle</b><small>Stock khata <span class="gu">સ્ટોક ખાતું</span></small></div></div>
+ <nav id="tabs" class="tabs" aria-label="Sections"></nav>
+ <div id="roles" class="roles" role="group" aria-label="Who is using this"></div>
+</header>
+<button id="off" class="offbar" hidden></button>
+<main id="app" aria-live="polite"></main>
+<footer class="foot-note">
+ <p>Demo with sample data only. Nothing is sent anywhere and everything stays on this phone.</p>
+ <p><button class="lnk" data-act="reset">Reset sample data</button> · <a href="inside.html">What's inside</a></p>
+</footer>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<noscript><p style="padding:20px">This demo needs JavaScript switched on.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
