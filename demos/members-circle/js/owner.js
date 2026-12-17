@@ -1,75 +1,132 @@
 (function () {
   var h = ui.h, db = storageAdapter, PAGE = 25;
-  var state = { tab: 'today', q: '', page: 0, selected: null, csv: null, error: {}, stamp: '', counted: false };
+  var state = { tab: 'today', q: '', page: 0, selected: null, csv: null, error: {}, stamp: '', counted: false,
+    offer: { title: '', detail: '', audience: 'all', error: '' }, editGoals: false };
   var SAMPLE_CSV = 'name,phone,spend_rupees,visits\nDemo Guest One,0000070001,4500,2\n"=HYPERLINK(""x"")",0000070002,0,0\nNo Phone,123,abc,1\nDemo Guest Two,0000000001,,';
-  var QUESTS = [
-    { slug: 'welcome', title: 'Welcome', tail: 'who are still to visit', note: 'Your first ritual with us is waiting. Come by this week and begin your Circle card. (Demo message)' },
-    { slug: 'near', title: 'Cheer on', tail: 'close to the next tier', note: 'You are very close to your next Circle tier. We would love to see you. (Demo message)' },
-    { slug: 'away', title: 'Say hello to', tail: 'you haven’t seen lately', note: 'We have been thinking of you. Your ritual is here whenever you are ready. (Demo message)' }
+  var AUD = { all: 'All members', Gold: 'Gold & Black', Black: 'Black only' };
+  var NUDGE = [
+    { slug: 'welcome', label: 'New — never visited', note: 'Welcome to the Members’ Circle! Your first ritual is waiting — come by this week and start earning coins. (Demo message)' },
+    { slug: 'near', label: 'Close to the next tier', note: 'You are so close to your next Circle tier. Visit this week and unlock it. (Demo message)' },
+    { slug: 'away', label: 'Not seen in 45 days', note: 'We have missed you! Your ritual is here whenever you are ready, and your coins are waiting. (Demo message)' }
   ];
 
+  function settings() { return db.get('settings', 'config') || { whatsappMembers: 2500, milestones: { redeemed: 1, coinsGiven: 5000, black: 5, spendRupees: 1000000 } }; }
+  function reachFor(aud, total) { return aud === 'Black' ? Math.round(total * 0.08) : aud === 'Gold' ? Math.round(total * 0.35) : total; }
+
   ui.views.owner = function (render) {
-    var members = db.list('members'), ledger = db.list('ledger');
+    var members = db.list('members'), ledger = db.list('ledger'), cfg = settings();
     var sums = logic.summarise(members, ledger);
     function pickTab(tab) { state.tab = tab; render(); }
 
     function today() {
-      var now = new Date(), day = logic.dayKey(now);
-      var circle = logic.circle(members, sums, ledger, db.list('checkins'), now);
+      var now = new Date();
+      var circle = logic.circle(members, sums, ledger, now);
+      var live = circle.given - circle.redeemed;
       var from = state.counted ? undefined : 0;
       state.counted = true;
-      var stats = h('dl', { class: 'stats' }, [['Members', members.length], ['Coins given', circle.given], ['Coins redeemed', circle.redeemed], ['Coins outstanding', circle.given - circle.redeemed]].map(function (s) {
-        return h('div', { class: 'stat' }, h('dt', {}, s[0]), h('dd', {}, ui.odometer(s[1], from)));
+
+      /* ---- the numbers that matter ---- */
+      var STAT = [
+        ['On WhatsApp', cfg.whatsappMembers, 'Members already in the salon’s WhatsApp group. Coins and offers reach them here.'],
+        ['Coins given', circle.given, 'All coins ever awarded to members for their visits and referrals.'],
+        ['Coins redeemed', circle.redeemed, 'Coins members have spent back at the salon. 1 coin = ₹1.'],
+        ['Coins live', live, 'Coins members are holding right now. This is what they can still spend.']
+      ];
+      var stats = h('dl', { class: 'stats' }, STAT.map(function (s) {
+        return h('div', { class: 'stat' }, h('dt', {}, s[0], ui.info(s[2])), h('dd', {}, ui.odometer(s[1], from)));
       }));
 
-      var done = QUESTS.filter(function (q) { return db.get('quests', day + ':' + q.slug); }).length;
-      var quests = h('section', { class: 'panel quests' },
-        h('h2', {}, 'Three warm things today'),
-        h('div', { class: 'day-bloom' }, ui.flower(Math.round(done * 5 / 3)),
-          h('p', {}, done === 3 ? 'All three done. Your Circle felt it.' : done + ' of 3 done. Each one opens the flower.'),
-          done === 3 && h('span', { class: 'stamp', 'aria-hidden': 'true' }, 'Lovely day')),
-        QUESTS.map(function (q) {
-          var people = circle[q.slug], finished = db.get('quests', day + ':' + q.slug);
-          var names = people.slice(0, 2).map(function (x) { return x.name; }).join(', ') + (people.length > 2 ? ' and ' + ui.num(people.length - 2) + ' more' : '');
-          return h('article', { class: 'quest' + (finished ? ' done' : '') },
-            h('h3', {}, q.title + ' ', h('b', {}, ui.num(people.length)), ' ' + (q.slug === 'welcome' && people.length === 1 ? 'who is still to visit' : q.tail)),
-            h('p', { class: 'muted' }, finished ? 'Done today.' : names || 'Nobody today. Enjoy your tea.'),
-            !finished && h('div', { class: 'row' },
-              people.length > 0 && h('a', { class: 'bx bx-fill', href: 'https://wa.me/?text=' + encodeURIComponent(q.note), target: '_blank', rel: 'noopener' }, h('span', {}, 'Write a warm note')),
-              h('button', { type: 'button', class: 'bx bx-slide', id: 'quest-' + q.slug, onclick: function () {
-                db.upsert('quests', { id: day + ':' + q.slug }); render();
-              } }, 'Mark done')));
-        }));
+      /* ---- Offers: write once, send to WhatsApp ---- */
+      function sendOffer(o) {
+        o.sentAt = new Date().toISOString(); o.reach = reachFor(o.audience, cfg.whatsappMembers);
+        db.upsert('offers', o);
+        ui.toast('Offer sent to ' + ui.num(o.reach) + ' members on WhatsApp.');
+        render();
+      }
+      function saveOffer(ev) {
+        ev.preventDefault();
+        var t = state.offer.title.trim(), d = state.offer.detail.trim();
+        if (t.length < 3 || t.length > 80) { state.offer.error = 'Give the offer a title of 3 to 80 characters.'; render(); return; }
+        if (d.length > 200) { state.offer.error = 'Keep the detail under 200 characters.'; render(); return; }
+        db.upsert('offers', { title: t, detail: d, audience: state.offer.audience, createdAt: new Date().toISOString(), sentAt: '', reach: 0 });
+        state.offer = { title: '', detail: '', audience: 'all', error: '' };
+        ui.toast('Offer saved. Send it whenever you are ready.');
+        render();
+      }
+      var compose = h('form', { class: 'compose', onsubmit: saveOffer, novalidate: true },
+        h('label', { for: 'o-title' }, 'New offer'),
+        h('input', { id: 'o-title', value: state.offer.title, placeholder: '₹500 off a hair-spa ritual', oninput: function (e) { state.offer.title = e.target.value; } }),
+        h('input', { id: 'o-detail', value: state.offer.detail, placeholder: 'Short line members will read on WhatsApp', oninput: function (e) { state.offer.detail = e.target.value; } }),
+        h('div', { class: 'compose-row' },
+          h('select', { id: 'o-aud', 'aria-label': 'Who receives it', onchange: function (e) { state.offer.audience = e.target.value; } },
+            Object.keys(AUD).map(function (k) { return h('option', { value: k, selected: state.offer.audience === k }, AUD[k] + ' (' + ui.num(reachFor(k, cfg.whatsappMembers)) + ')'); })),
+          h('button', { type: 'submit', class: 'bx bx-slide' }, 'Save offer')),
+        state.offer.error && h('p', { class: 'error', role: 'alert' }, state.offer.error));
+      var offers = db.list('offers').sort(function (a, b) { return (b.sentAt || b.createdAt) < (a.sentAt || a.createdAt) ? -1 : 1; });
+      var offersPanel = h('section', { class: 'panel offers' },
+        h('h2', {}, 'Offers → WhatsApp', ui.info('Write an offer once, choose who gets it, and send it straight to members’ WhatsApp.')),
+        compose,
+        h('div', { class: 'offer-list' }, offers.map(function (o) {
+          return h('article', { class: 'offer' + (o.sentAt ? ' sent' : '') },
+            h('div', { class: 'offer-main' },
+              h('h3', {}, o.title),
+              o.detail && h('p', { class: 'muted' }, o.detail),
+              h('p', { class: 'offer-meta' }, ui.badge ? null : null, h('span', { class: 'aud' }, AUD[o.audience]),
+                o.sentAt ? h('span', { class: 'ok' }, 'Sent · ' + ui.num(o.reach) + ' reached · ' + ui.date(o.sentAt)) : h('span', { class: 'draft' }, 'Draft'))),
+            o.sentAt ? null : h('button', { type: 'button', class: 'bx bx-slide', onclick: function () { sendOffer(o); } }, 'Send to WhatsApp'));
+        })));
 
-      var goal = logic.RULES.monthlyVisitGoal, pct = Math.min(100, Math.round(circle.visits30 / goal * 100));
-      var goalPanel = h('section', { class: 'panel' },
-        h('h2', {}, 'Visit goal'),
-        h('p', { class: 'voice' }, circle.visits30 >= goal ? 'Goal met. What a month.' : ui.num(goal - circle.visits30) + ' more visits to your goal.'),
-        h('div', { class: 'track', role: 'progressbar', 'aria-label': 'Monthly visit goal', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) }, h('span', { style: 'width:' + pct + '%' })),
-        h('p', { class: 'muted' }, ui.num(circle.visits30) + ' of ' + ui.num(goal) + ' in the last 30 days · ' + ui.num(circle.weekRituals) + ' home rituals logged this week.'));
-
+      /* ---- Top members ---- */
       var top = members.map(function (x) { return [x, sums.get(x.id).spendPaise]; }).filter(function (x) { return x[1] > 0; })
         .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
       var buyers = h('section', { class: 'panel' },
-        h('h2', {}, 'Inner circle'),
+        h('h2', {}, 'Top members', ui.info('Your biggest spenders. These are the members worth a personal thank-you.')),
         top.length ? h('ol', { class: 'podium' }, top.map(function (x, i) {
           return h('li', {}, h('b', {}, String(i + 1)), h('span', {}, x[0].name.split(' ')[0] + ' ' + (x[0].name.split(' ')[1] || '').slice(0, 1)), h('strong', {}, ui.rupees(x[1])));
         })) : h('p', { class: 'empty' }, 'No purchases recorded yet.'));
 
-      var badges = h('section', { class: 'panel' },
-        h('h2', {}, 'Milestones'),
-        h('ul', { class: 'badges' }, circle.milestones.map(function (b) {
-          var earned = b.have >= b.need;
-          return h('li', { class: earned ? 'earned' : '' },
-            h('span', { class: 'medal', 'aria-hidden': 'true' }, earned ? '✓' : Math.floor(b.have / b.need * 100) + '%'),
-            h('div', {}, h('p', {}, b.title), h('p', { class: 'muted' }, earned ? 'Earned' : ui.num(b.have) + ' of ' + ui.num(b.need))));
-        })));
+      /* ---- Milestones, with editable targets ---- */
+      var tg = cfg.milestones;
+      var marks = [
+        { title: 'First coins redeemed', have: circle.redemptions, need: tg.redeemed, key: 'redeemed' },
+        { title: 'Coins given to members', have: circle.given, need: tg.coinsGiven, key: 'coinsGiven' },
+        { title: 'Black members', have: circle.black, need: tg.black, key: 'black' },
+        { title: '₹ loyalty spend', have: circle.spendRupees, need: tg.spendRupees, key: 'spendRupees', money: true }
+      ];
+      function fmt(n, money) { return money ? ui.rupees(n * 100) : ui.num(n); }
+      var milestones = h('section', { class: 'panel' },
+        h('div', { class: 'panel-head' }, h('h2', {}, 'Milestones', ui.info('Goals for your salon. Tap Edit to set your own targets.')),
+          h('button', { type: 'button', class: 'linkbtn', onclick: function () { state.editGoals = !state.editGoals; render(); } }, state.editGoals ? 'Done' : 'Edit')),
+        state.editGoals
+          ? h('form', { class: 'goals', onsubmit: function (ev) {
+              ev.preventDefault(); var f = ev.target.elements, next = {};
+              marks.forEach(function (b) { var v = parseInt(String(f[b.key].value).replace(/\D/g, ''), 10); next[b.key] = v > 0 ? v : tg[b.key]; });
+              cfg.milestones = next; db.upsert('settings', cfg); state.editGoals = false; ui.toast('Targets saved.'); render();
+            } },
+            marks.map(function (b) { return h('div', { class: 'goal-row' }, h('label', { for: 'g-' + b.key }, b.title), h('input', { id: 'g-' + b.key, name: b.key, inputmode: 'numeric', value: b.need })); }),
+            h('button', { type: 'submit', class: 'bx bx-slide' }, 'Save targets'))
+          : h('ul', { class: 'badges' }, marks.map(function (b) {
+              var earned = b.have >= b.need, pct = Math.min(100, Math.floor(b.have / b.need * 100));
+              return h('li', { class: earned ? 'earned' : '' },
+                h('span', { class: 'medal', 'aria-hidden': 'true' }, earned ? '✓' : pct + '%'),
+                h('div', {}, h('p', {}, b.title), h('p', { class: 'muted' }, earned ? 'Reached' : fmt(b.have, b.money) + ' of ' + fmt(b.need, b.money))));
+            })));
 
-      return [stats, h('div', { class: 'two today-grid' }, quests, h('div', {}, goalPanel, buyers), badges)];
+      /* ---- Who to reach out to ---- */
+      var nudge = h('section', { class: 'panel nudge' },
+        h('h2', {}, 'Who to reach out to', ui.info('Members worth a quick WhatsApp today. The button opens a ready-written message.')),
+        NUDGE.map(function (q) {
+          var list = circle[q.slug], names = list.slice(0, 2).map(function (x) { return x.name.split(' ')[0]; }).join(', ');
+          return h('div', { class: 'nudge-row' },
+            h('div', {}, h('p', {}, q.label, ' ', h('b', {}, ui.num(list.length))),
+              h('p', { class: 'muted' }, list.length ? names + (list.length > 2 ? ' and ' + ui.num(list.length - 2) + ' more' : '') : 'Nobody right now.')),
+            list.length ? h('a', { class: 'bx bx-fill', href: 'https://wa.me/?text=' + encodeURIComponent(q.note), target: '_blank', rel: 'noopener' }, h('span', {}, 'Send')) : null);
+        }));
+
+      return [stats, h('div', { class: 'today-grid' }, offersPanel, h('div', { class: 'side' }, buyers, milestones, nudge))];
     }
 
     function counter() {
-      /* The table redraws on its own, so the search box keeps focus while typing. */
       var results = h('div', {});
       function drawTable() {
         var q = state.q.trim().toLowerCase(), digits = q.replace(/\s/g, '');
@@ -92,15 +149,15 @@
                 h('td', {}, ui.badge(logic.tierFor(t.spendPaise, t.visits).name)),
                 h('td', { class: 'n' }, ui.num(t.coins)),
                 h('td', { class: 'n' }, ui.rupees(t.spendPaise)));
-            }))) : h('p', { class: 'empty' }, members.length ? 'No member matches that search. Try a name, member code or mobile number.' : 'No members yet. Reset the demo to bring them back.'),
+            }))) : h('p', { class: 'empty' }, members.length ? 'No member matches that search. Try a name, member code or mobile number.' : 'No members yet.'),
           h('div', { class: 'pager' },
             h('button', { type: 'button', class: 'bx bx-fill', disabled: state.page === 0, onclick: go(-1) }, h('span', {}, 'Previous')),
-            h('span', {}, 'Page ' + ui.num(state.page + 1) + ' of ' + ui.num(pages) + ' · ' + ui.num(found.length) + ' found'),
+            h('span', {}, 'Page ' + ui.num(state.page + 1) + ' of ' + ui.num(pages) + ' · ' + ui.num(found.length) + ' shown'),
             h('button', { type: 'button', class: 'bx bx-fill', disabled: state.page >= pages - 1, onclick: go(1) }, h('span', {}, 'Next'))));
       }
       drawTable();
       var table = h('section', { class: 'panel' },
-        h('h2', {}, 'Find your guest'),
+        h('h2', {}, 'Find a member', ui.info('A sample of members synced here for the counter. Your full group stays in WhatsApp.')),
         h('label', { for: 'search' }, 'Search by name, code or mobile'),
         h('input', { id: 'search', type: 'search', autocomplete: 'off', value: state.q, oninput: function (e) { state.q = e.target.value; state.page = 0; drawTable(); } }),
         results);
@@ -127,7 +184,7 @@
           Object.assign(entry, { memberId: m.id, receiptId: logic.normaliseReceipt(f.receipt.value), at: new Date().toISOString() });
           db.upsert('ledger', entry);
           state.stamp = (entry.coins > 0 ? '+' : '') + ui.num(entry.coins) + ' coins';
-          ui.toast((kind === 'purchase' ? 'Awarded ' + ui.num(entry.coins) : 'Redeemed ' + ui.num(-entry.coins)) + ' coins on receipt ' + entry.receiptId + '.');
+          ui.toast((kind === 'purchase' ? 'Awarded ' + ui.num(entry.coins) : 'Redeemed ' + ui.num(-entry.coins)) + ' coins. WhatsApp update sent to ' + m.name.split(' ')[0] + '.');
           render();
         };
       }
@@ -136,7 +193,7 @@
       }
       var stamp = state.stamp; state.stamp = '';
       var desk = h('section', { class: 'panel desk', id: 'desk' },
-        h('h2', {}, 'Counter desk'),
+        h('h2', {}, 'Counter desk', ui.info('Award coins when a member pays, or redeem them. Each entry sends a WhatsApp update.')),
         stamp && h('span', { class: 'stamp', 'aria-hidden': 'true' }, stamp),
         m ? [
           h('p', { class: 'desk-name' }, m.name),
@@ -154,15 +211,12 @@
             h('button', { type: 'submit', class: 'bx bx-fill' }, h('span', {}, 'Redeem coins')),
             h('p', { class: 'error', role: 'alert' }, state.error.redeem || '')),
           h('p', { class: 'muted' }, 'Demo rule: 1 coin per ₹100 billed; 1 coin is worth ₹1; one entry per receipt.')
-        ] : h('p', { class: 'empty' }, 'Choose a guest from the list to award or redeem coins.'));
+        ] : h('p', { class: 'empty' }, 'Choose a member from the list to award or redeem coins.'));
 
-      function preview(text) {
-        state.csv = logic.checkImport(text, members.map(function (x) { return x.phone; }));
-        render();
-      }
+      function preview(text) { state.csv = logic.checkImport(text, members.map(function (x) { return x.phone; })); render(); }
       var csv = state.csv, good = csv ? csv.rows.filter(function (r) { return !r.problems.length; }) : [];
       var importer = h('details', { class: 'panel', open: !!csv, ontoggle: function (e) { if (!e.target.open) state.csv = null; } },
-        h('summary', {}, 'Bring in your member list (CSV)'),
+        h('summary', {}, 'Bring in a member list (CSV)'),
         h('p', { class: 'muted' }, 'Columns: name, phone, then optional spend_rupees and visits. The file is read in this browser and goes nowhere.'),
         h('label', { for: 'csvfile' }, 'Choose a CSV file'),
         h('input', { id: 'csvfile', type: 'file', accept: '.csv,text/csv', onchange: function (e) {
@@ -197,8 +251,8 @@
     var now = new Date();
     return h('div', { class: 'owner' },
       h('div', { class: 'head' },
-        h('div', {}, h('h1', {}, ui.greeting(now)), h('p', { class: 'voice' }, 'Here is how your Circle is blooming.')),
-        ui.tabs([['today', 'Today'], ['counter', 'Counter']], state.tab, pickTab)),
+        h('div', {}, h('h1', {}, ui.greeting(now)), h('p', { class: 'voice' }, 'Your control room. Coins and offers reach your members on WhatsApp.')),
+        ui.tabs([['today', 'Dashboard'], ['counter', 'Counter']], state.tab, pickTab)),
       state.tab === 'today' ? today() : counter());
   };
 })();

@@ -137,8 +137,8 @@
     };
   }
 
-  /* What the owner's day looks like: who to reach out to, and how far the salon has come. */
-  function circle(members, sums, ledger, checkins, now) {
+  /* What the owner's day looks like: coins moving, and who to reach out to. */
+  function circle(members, sums, ledger, now) {
     var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, visits30 = 0, spend = 0, black = 0;
     ledger.forEach(function (e) {
       if (e.coins > 0) given += e.coins; else redeemed -= e.coins;
@@ -157,16 +157,7 @@
       else if (tier.next && (tier.visitsLeft <= 1 || tier.paiseLeft <= 500000)) near.push(m);
       if (seen !== undefined && time - seen > 45 * DAY) away.push(m);
     });
-    var from = monday(now).getTime();
-    var weekRituals = checkins.filter(function (c) { return new Date(c.at).getTime() >= from - DAY / 2; }).length;
-    return { given: given, redeemed: redeemed, visits30: visits30, welcome: welcome, near: near, away: away, weekRituals: weekRituals,
-      milestones: [
-        { title: 'First coins redeemed', have: redemptions, need: 1 },
-        { title: '50 women in the Circle', have: members.length, need: 50 },
-        { title: '25 home rituals in a week', have: weekRituals, need: 25 },
-        { title: '5 Black members', have: black, need: 5 },
-        { title: '10 lakh rupees of loyalty', have: Math.floor(spend / 100), need: 1000000 }
-      ] };
+    return { given: given, redeemed: redeemed, redemptions: redemptions, visits30: visits30, spendRupees: Math.floor(spend / 100), black: black, welcome: welcome, near: near, away: away };
   }
 
   var logic = { TIERS: TIERS, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,

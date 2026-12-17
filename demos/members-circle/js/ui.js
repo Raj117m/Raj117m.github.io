@@ -63,6 +63,13 @@
     }));
   }
   function greeting(now) { var h24 = now.getHours(); return h24 < 12 ? 'Good morning' : h24 < 17 ? 'Good afternoon' : 'Good evening'; }
+  /* A small "i" button that reveals a one-line explanation. Keeps the dashboard uncluttered. */
+  function info(text) {
+    var note = h('span', { class: 'info-note', role: 'note', hidden: true }, text);
+    var btn = h('button', { type: 'button', class: 'info-btn', 'aria-expanded': 'false', 'aria-label': 'What is this?',
+      onclick: function () { var open = note.hidden; note.hidden = !open; btn.setAttribute('aria-expanded', String(open)); } }, 'i');
+    return h('span', { class: 'info' }, btn, note);
+  }
   var toastTimer;
   function toast(msg) {
     var el = document.getElementById('toast');
@@ -72,5 +79,5 @@
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4000);
   }
   root.ui = { h: h, rupees: function (paise) { return money.format(paise / 100); }, num: function (n) { return num.format(n); },
-    date: date, odometer: odometer, flower: flower, badge: badge, tabs: tabs, greeting: greeting, toast: toast, views: {} };
+    date: date, odometer: odometer, flower: flower, badge: badge, tabs: tabs, greeting: greeting, toast: toast, info: info, views: {} };
 })(window);

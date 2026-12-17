@@ -1,4 +1,5 @@
-/* Fictional people only. Phone numbers start with 00000, which no Indian mobile can. */
+/* Fictional people only. Phone numbers start with 00000, which no Indian mobile can.
+   Tables: members, ledger (coins), offers (WhatsApp broadcasts), settings (owner-editable). */
 (function (root) {
   var FIRST = ['Aadhya','Aisha','Ananya','Anika','Bhavna','Charvi','Deepika','Diya','Esha','Farida','Gauri','Harini','Ira','Ishita','Jaya','Kavya','Kiara','Lavanya','Mahi','Mira','Naina','Neha','Pallavi','Pooja','Radhika','Rhea','Saanvi','Sakshi','Shreya','Simran','Sneha','Tanvi','Trisha','Urvi','Vaidehi','Zoya'];
   var LAST = ['Apte','Bhat','Chavan','Deshpande','Fernandes','Gokhale','Iyer','Jadhav','Joshi','Kamat','Kulkarni','Menon','Nair','Naik','Patil','Pillai','Rao','Sawant','Shah','Shetty','Sharma','Sinha','Thakur','Verma'];
@@ -26,10 +27,10 @@
   }
 
   function seedBase() {
-    if (storageAdapter.list('members').length) return;
+    if (storageAdapter.list('settings').length) return;
     var now = Date.now();
     var meera = member(1, 'Meera Kulkarni', 13000, 3, now);
-    var black = member(2, 'Lakshmi Priyadarshini Venkataraghavan-Iyer', 92000, 24, now);
+    var black = member(2, 'Lakshmi Venkataraghavan', 92000, 24, now);
     var fresh = member(3, 'Riya Sawant', 0, 0, now);
     var rest = people(4, 45, now);
     var ledger = rest.ledger.concat([
@@ -38,35 +39,20 @@
       entry(meera, 'referral', 100, now - 9 * DAY, { note: 'Friend completed a first visit' }),
       entry(black, 'purchase', 120, now - 3 * DAY, { amountPaise: 1200000, receiptId: 'DEMO-2001', note: 'Bridal hair care plan' })
     ]);
-    var checkins = [], monday = logic.monday(new Date(now)).getTime();
-    var today = logic.dayKey(new Date(now));
-    function check(m, at) {
-      var day = logic.dayKey(new Date(at));
-      if (at > now || day === today) return;
-      checkins.push({ id: ulid(at), memberId: m.id, day: day, slot: 'am', at: new Date(at).toISOString() });
-      ledger.push(entry(m, 'checkin', 5, at, { note: 'Morning routine' }));
-    }
-    for (var w = 1; w <= 2; w++) [0, 1, 2, 4, 5].forEach(function (d) { check(meera, monday - w * 7 * DAY + d * DAY); });
-    [0, 1, 2].forEach(function (d) { check(meera, monday + d * DAY); });
     ledger.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
 
-    function tenAm(days) { var d = new Date(now + days * DAY); d.setHours(10, 0, 0, 0); return d.toISOString(); }
     storageAdapter.upsert('members', [meera, black, fresh].concat(rest.members));
     storageAdapter.upsert('ledger', ledger);
-    storageAdapter.upsert('checkins', checkins);
-    storageAdapter.upsert('drops', [
-      { id: ulid(now), title: 'Rosemary Scalp Elixir', detail: 'A small first batch of the winter scalp oil.', communityAt: tenAm(1) },
-      { id: ulid(now + 1), title: 'Saffron Night Balm', detail: 'Overnight balm for dry, cool weather.', communityAt: tenAm(6) }
+    storageAdapter.upsert('offers', [
+      { id: ulid(now), title: '₹500 off a hair-spa ritual', detail: 'This week only. Show this message at the salon.', audience: 'all', createdAt: new Date(now - 3 * DAY).toISOString(), sentAt: new Date(now - 2 * DAY).toISOString(), reach: 2500 },
+      { id: ulid(now + 1), title: 'Free 15-min hair consultation', detail: 'Book any ritual and add a consultation at no cost.', audience: 'all', createdAt: new Date(now - DAY).toISOString(), sentAt: '', reach: 0 },
+      { id: ulid(now + 2), title: 'Gold & Black: complimentary serum', detail: 'A full-size scalp serum with your next visit.', audience: 'Gold', createdAt: new Date(now - HOUR).toISOString(), sentAt: '', reach: 0 }
     ]);
+    storageAdapter.upsert('settings', {
+      id: 'config', whatsappMembers: 2500,
+      milestones: { redeemed: 1, coinsGiven: 5000, black: 5, spendRupees: 1000000 }
+    });
   }
 
-  var BULK = 2500, BULK_FROM = 100000;
-  function seedBulk() {
-    if (storageAdapter.query('members', function (m) { return m.phone === phone(BULK_FROM); }).length) return 0;
-    var p = people(BULK_FROM, BULK, Date.now());
-    storageAdapter.upsert('members', p.members);
-    storageAdapter.upsert('ledger', p.ledger);
-    return BULK;
-  }
-  root.seed = { base: seedBase, bulk: seedBulk, entry: entry, phone: phone };
+  root.seed = { base: seedBase, entry: entry, phone: phone };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -18,7 +18,7 @@ const catalog = [
  },
  {
   "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
-  "line": "Members open a hibiscus petal for every ritual day, hold a tier card, claim little gifts and get early access to new drops. The owner gets three warm things to do each day, a visit goal, a top-3 podium, and a counter desk to award and redeem coins.",
+  "line": "A loyalty system that lives in the salon's WhatsApp group: 2,500 members get coins on every visit and members-only offers, with no app and no login. The owner's dashboard sends offers to WhatsApp, awards and redeems coins, tracks coins given, redeemed and live, and sets its own milestones.",
   "types": [
    "social",
    "data"
@@ -34,7 +34,7 @@ const catalog = [
     "https://raj117m.github.io/demos/members-circle/#inside"
    ]
   ],
-  "note": "Concept demo with fictional data. Sign-in code required.",
+  "note": "Concept demo with fictional data. No login; members get coins and offers on WhatsApp.",
   "id": 2
  },
  {
