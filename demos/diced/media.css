@@ -1,0 +1,14 @@
+/* Real box photos on the game cards and popups, and the YouTube block. The page has global rules on
+   button, a and svg, so sizes are set explicitly here. */
+.art.photo{display:grid;place-items:center;aspect-ratio:5/3;overflow:hidden;position:relative;width:100%}
+.art.photo img{position:absolute;inset:0;margin:auto;max-width:94%;max-height:90%;width:auto;height:auto;display:block;border-radius:10px;box-shadow:0 3px 0 #0003,0 8px 18px -8px #0006;background:#fff}
+.art.photo .fb{display:none;width:100%;height:100%}
+.art.photo.nophoto img{display:none}
+.art.photo.nophoto .fb{display:block}
+.yt-box{display:flex;flex-direction:column;gap:8px;text-align:left}
+.yt-btn{background:#fff;border-color:#f32b38;color:var(--ink)}
+.yt-play{display:inline-grid;place-items:center;width:24px;height:17px;border-radius:5px;background:#f32b38;color:#fff;font-size:9px;flex:none}
+.yt-frame{width:100%;aspect-ratio:16/9;border:2px solid var(--ink);border-radius:14px;background:#000;display:block}
+.yt-meta{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#675f70}
+.yt-meta em{font-style:normal;font-weight:700;color:#8a5a00}
+.yt-out{align-self:flex-start;background:none;color:var(--accent);border:none;padding:0;font-size:13px;text-decoration:underline}

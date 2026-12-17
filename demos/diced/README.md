@@ -21,3 +21,8 @@ Players join with a name and phone number, log games they played to earn XP, pos
 - All numbers and the cafe's Instagram name are at the top of `boost.js`. The handle there is a sample: replace it.
 - Staff desk: `#staff` or the link in the Boost panel. Staff open the post, check the tag, then approve. Verification is done by a person. Nothing reads or scrapes Instagram.
 - Demo only: everything is stored in the phone's localStorage. The live version needs a small backend (phone OTP, one shared list of accounts, posts and coins).
+
+## Box photos and YouTube videos (`img/`, `media.js`, `media.css`)
+- `img/gN.webp`: one box photo per game (N is the game's number in the list). If a photo fails to load, the drawn card art shows instead.
+- The photos came from the supplied Diced Game Guide PDF (retail product shots). Fine for a demo. For the live site, swap in your own photos or ones the publishers allow.
+- `media.js`: one YouTube how-to link per game (id, channel, length). Videos use youtube-nocookie.com and load only when a guest taps. Where a video is for a similar game, a note says so. Swap an id to change a video.
