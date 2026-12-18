@@ -521,5 +521,16 @@ const catalog = [
   "url": "https://raj117m.github.io/demos/hamper-world/",
   "note": "Concept demo with sample products. Nothing is sent or paid; enquiries are copied, not delivered.",
   "id": 41
+ },
+ {
+  "name": "Tailoring Studio · fabric store order tracker (DEMO)",
+  "line": "Track every garment from washing to delivery in 11 stages, with owner, manager and tailor logins. Works on phones, the Galaxy Z Fold and desktop.",
+  "types": [
+   "staff",
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/demos/tailoring-studio/",
+  "note": "Concept demo with made-up orders. Sign-in is a front-end demo, not real security. Demo PINs: Owner 1111, Manager 2222, Tailor 3333.",
+  "id": 42
  }
 ];
