@@ -5,12 +5,13 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'
 all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 const cats={all:'All',food:'Food & drink',gym:'Fitness',staff:'Staff',money:'Finance',data:'Data',creative:'3D & creative',social:'Social',tools:'Tools'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const order=[5,40,39,20,6,1,2,4,7,9,16,3,28,36,18,30,23,22,27,37,21,33,19,29,31,35,26,32,34,25,24,38,17,8];
+const order=[5,41,40,39,20,6,1,2,4,7,9,16,3,28,36,18,30,23,22,27,37,21,33,19,29,31,35,26,32,34,25,24,38,17,8];
 const projects=order.map(n=>catalog.find(p=>p.id===n));
-const titles={39:'Veg Sizzle Stock',40:'Physio Desk',19:'Kims Cafe',22:'Staff Payroll',23:'Meats and Plants Live',27:'Retirement Planner',28:'STC Algo',29:'STC Terminal',33:'Graph Calibrator',35:'Blockchain'};
-const summaries={39:'A stock register for a veg restaurant, with a festival calendar.',40:'Patient records and auto-booking for a physio clinic.',1:'Learn a board game at your café table with a 3D guide.',2:'A salon loyalty club for customers and owners.',3:'School fees and student progress in English and Hindi.',4:'Mobile attendance and payroll for a restaurant team.',5:'Working Capital Optimizer for Giving Creations.',6:'Track sales, stock and costs across two kitchens.',7:'Client preview only. Try floor finishes in a 3D room.',8:'A café loyalty programme that starts with Wi-Fi.',9:'Collect café stamps, play games and redeem rewards.',16:'Table ordering, staff queues and QR codes for cafés.',20:'A gym app for members, trainers and owners.',23:'Live client system. Open only with client permission.'};
+const titles={41:'Hamper World',39:'Veg Sizzle Stock',40:'Physio Desk',19:'Kims Cafe',22:'Staff Payroll',23:'Meats and Plants Live',27:'Retirement Planner',28:'STC Algo',29:'STC Terminal',33:'Graph Calibrator',35:'Blockchain'};
+const summaries={41:'A personalised gifting experience with animated hamper building, corporate product shortlisting and employee budget-based selection.',39:'A stock register for a veg restaurant, with a festival calendar.',40:'Patient records and auto-booking for a physio clinic.',1:'Learn a board game at your café table with a 3D guide.',2:'A salon loyalty club for customers and owners.',3:'School fees and student progress in English and Hindi.',4:'Mobile attendance and payroll for a restaurant team.',5:'Working Capital Optimizer for Giving Creations.',6:'Track sales, stock and costs across two kitchens.',7:'Client preview only. Try floor finishes in a 3D room.',8:'A café loyalty programme that starts with Wi-Fi.',9:'Collect café stamps, play games and redeem rewards.',16:'Table ordering, staff queues and QR codes for cafés.',20:'A gym app for members, trainers and owners.',23:'Live client system. Open only with client permission.'};
+const kinds={41:'Interactive Product Catalogue'},kind=p=>kinds[p.id]||p.types.map(c=>cats[c]).join(' · ');
 const name=p=>titles[p.id]||p.name.split(' ·')[0], summary=p=>summaries[p.id]||p.line;
-const photos={4:20,5:'woko',6:21,8:6,9:7,16:17,17:15,18:6,19:17,20:19,22:20,23:3,24:'plane',25:'rise',26:'plane'};
+const photos={41:'hamper-world',4:20,5:'woko',6:21,8:6,9:7,16:17,17:15,18:6,19:17,20:19,22:20,23:3,24:'plane',25:'rise',26:'plane'};
 function art(p){
  const n=p.id,pic=photos[n]||(n>=10&&n<=15?7:null);
  if(pic)return '<div class="art '+(n===5?'hero':n===20?'photo gym':[17,8,18].includes(n)?'photo serif':'photo')+'"><img draggable="false" alt="" src="art/'+pic+'.webp">'+(n===5?'':'<b style="'+(name(p).length>13?'font-size:10cqw':'')+'">'+esc(name(p))+'</b>')+'</div>';
@@ -39,7 +40,7 @@ function position(){
  const n=group.length,idx=wrap(Math.round(focus),n),p=group[idx];
  if(selected!==p){
   selected=p;$('#info h2').textContent=name(p);$('#info p').textContent=summary(p);
-  $('#go').href=p.url||p.repo;$('#go').textContent=!p.url?'View code':p.id===23?'Open live app':p.id===7?'Open preview':'Open demo';
+  $('#go').href=p.url||p.repo;$('#go').textContent=!p.url?'View code':p.id===23?'Open live app':p.id===7?'Open preview':p.id===41?'Explore Demo':'Open demo';
   $('#star').setAttribute('aria-pressed',!!pins[p.name]);$('#pos').textContent=pad(idx+1);seek.value=idx+1;
   seek.setAttribute('aria-valuetext',name(p));all('#ticks i').forEach((el,j)=>el.classList.toggle('on',j===idx));
   if(!reduced.matches)$('#info').animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:220})
@@ -86,13 +87,13 @@ $('#star').onclick=()=>star(selected);
 function notify(s){clearTimeout(toastTimer);$('#toast').textContent=s;toastTimer=setTimeout(()=>$('#toast').textContent='',1800)}
 function list(){
  const q=$('#query input').value.trim().toLowerCase();
- const matches=catalog.filter(p=>(mode!=='saved'||pins[p.name])&&[p.name,p.line,...p.types.map(c=>cats[c])].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(!!pins[b.name])-Number(!!pins[a.name]));
- $('#content').innerHTML=matches.map(p=>'<div class="row"><button class="item" data-id="'+p.id+'">'+art(p)+'<span>'+esc(name(p))+'<small>'+esc(p.types.map(c=>cats[c]).join(' · '))+'</small></span></button><button data-pin="'+p.id+'" aria-label="Save '+esc(name(p))+'" aria-pressed="'+!!pins[p.name]+'">'+icon('star')+'</button></div>').join('')||'<p>'+(q?'No matching projects.':'Tap a star to save a project on this device.')+'</p>';
+ const matches=catalog.filter(p=>(mode!=='saved'||pins[p.name])&&[p.name,p.line,kind(p),...p.types.map(c=>cats[c])].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(!!pins[b.name])-Number(!!pins[a.name]));
+ $('#content').innerHTML=matches.map(p=>'<div class="row"><button class="item" data-id="'+p.id+'">'+art(p)+'<span>'+esc(name(p))+'<small>'+esc(kind(p))+'</small></span></button><button data-pin="'+p.id+'" aria-label="Save '+esc(name(p))+'" aria-pressed="'+!!pins[p.name]+'">'+icon('star')+'</button></div>').join('')||'<p>'+(q?'No matching projects.':'Tap a star to save a project on this device.')+'</p>';
  all('[data-pin]').forEach(b=>b.onclick=()=>{star(catalog[b.dataset.pin-1]);list()});
  all('[data-id]').forEach(b=>b.onclick=()=>{const p=catalog[b.dataset.id-1];drawer.close();history.replaceState(null,'','#all');choose('all',projects.includes(p)?p:catalog[8]);show('links',p)})
 }
 function links(p){
- const rows=[...(p.url?[[p.id===23?'Open live app':p.id===7?'Client preview':'Open demo',p.url]]:[]),...(p.extra||[]),...(p.repo?[['Source code',p.repo]]:[]),...(p.id===9?catalog.slice(9,15).map(v=>[name(v),v.url]):[])];
+ const rows=[...(p.url?[[p.id===23?'Open live app':p.id===7?'Client preview':p.id===41?'Explore Demo':'Open demo',p.url]]:[]),...(p.extra||[]),...(p.repo?[['Source code',p.repo]]:[]),...(p.id===9?catalog.slice(9,15).map(v=>[name(v),v.url]):[])];
  $('#content').innerHTML='<p>'+esc(p.line)+'</p>'+(p.note?'<p class="note">'+esc(p.note)+'</p>':'')+rows.map(([label,url])=>'<div class="row"><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a><button aria-label="Copy '+esc(label)+'" class="copy">'+icon('copy')+'</button></div>').join('')+'<details><summary>Device notes</summary><small>Stored in this browser. Avoid saving passwords.</small><textarea aria-label="Device notes" rows="3"></textarea><button class="pill">Save note</button></details>';
  all('.copy').forEach(b=>b.onclick=async()=>{const u=b.previousElementSibling.href;try{await navigator.clipboard.writeText(u);b.textContent='Copied';setTimeout(()=>b.innerHTML=icon('copy'),1400)}catch{prompt('Copy link',u)}});
  $('textarea').value=notes[p.name]||'';

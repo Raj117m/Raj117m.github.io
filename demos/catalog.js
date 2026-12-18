@@ -510,5 +510,16 @@ const catalog = [
   ],
   "note": "Concept demo with sample patients. Nothing is sent. Use the Demo time button to see reminders",
   "id": 40
+ },
+ {
+  "name": "Hamper World · interactive product catalogue (DEMO)",
+  "line": "A personalised gifting experience with animated hamper building, corporate product shortlisting and employee budget-based selection.",
+  "types": [
+   "creative",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/demos/hamper-world/",
+  "note": "Concept demo with sample products. Nothing is sent or paid; enquiries are copied, not delivered.",
+  "id": 41
  }
 ];
