@@ -1,0 +1,62 @@
+/* HON Salon motion. Swap this file (and js/motion.js) to change every animation in the demo.
+   Only transform, opacity and clip-path move, with one soft ease, so phones stay smooth. */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-sheet:cubic-bezier(.32,.72,0,1)}
+
+@media (prefers-reduced-motion:no-preference){
+  /* hero: slow breathing photo, scroll drift, headline rises out of its line mask */
+  .hero>img{animation:hb-breathe 22s ease-in-out infinite alternate;translate:0 var(--drift,0px);will-change:transform}
+  .headline{opacity:var(--veil,1)}
+  h1 .line>span{animation:hb-rise 1s var(--ease-out) backwards}
+  h1 .line+.line>span{animation-delay:.12s}
+  .meta{animation:hb-fade .9s .35s var(--ease-out) backwards}
+  .topnav{animation:hb-fade .8s .1s var(--ease-out) backwards}
+
+  /* cards appear as they scroll in */
+  [data-reveal]{opacity:0;transform:translateY(18px)}
+  [data-reveal].is-in{opacity:1;transform:none;transition:opacity .6s var(--ease-out),transform .7s var(--ease-out),border-color .2s,background .2s,box-shadow .25s;transition-delay:calc(var(--i,0)*55ms),calc(var(--i,0)*55ms),0s,0s,0s}
+  .service .photo img{transition:transform .9s var(--ease-out)}
+  .service.picked .photo img{transform:scale(1.05)}
+
+  /* lists that re-render (time slots, appointments) rise in quickly */
+  .is-stagger>*{animation:hb-rise-sm .45s var(--ease-out) backwards;animation-delay:calc(var(--i,0)*22ms)}
+
+  /* meters and bars grow to their value */
+  .day .meter i,.bar i{transition:transform .7s var(--ease-out)}
+  .daybar .bar i{animation:hb-grow .8s var(--ease-out) backwards}
+  .daybar .bar:nth-child(3n+2) i{animation-delay:.04s}.daybar .bar:nth-child(3n) i{animation-delay:.08s}
+  .periods:before{transition:transform .38s var(--ease-out)}
+
+  /* press feedback */
+  .is-pop{animation:hb-pop .34s var(--ease-out)}
+  .service:active,.slot:active,.day:active,.filters button:active{transform:scale(.97);transition:transform .1s}
+
+  /* sticky bar and toast */
+  .bookbar{transition:transform .5s var(--ease-out),visibility 0s .5s}
+  .bookbar.show{transition:transform .5s var(--ease-out),visibility 0s}
+  .toast{transition:opacity .3s,transform .4s var(--ease-out)}
+
+  /* sheet slides up on phones, settles in on wide screens */
+  .shade{opacity:0;transition:opacity .3s}
+  .shade.is-open{opacity:1}
+  .sheet{transform:translateY(100%);transition:transform .42s var(--ease-sheet)}
+  .shade.is-open .sheet{transform:none}
+  @media(min-width:700px){.sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .4s var(--ease-out),opacity .25s}.shade.is-open .sheet{opacity:1}}
+
+  /* booking confirmed: the tick draws itself */
+  .tickmark circle{animation:hb-pop .5s var(--ease-out) backwards}
+  .tickmark path{stroke-dasharray:40;stroke-dashoffset:40;animation:hb-draw .55s .25s var(--ease-out) forwards}
+  .done-line,.done-when{animation:hb-rise-sm .6s .35s var(--ease-out) backwards}
+
+  /* owner: a booking that just came in glows once */
+  .visit.is-new{animation:hb-new 2.4s var(--ease-out)}
+}
+@media (prefers-reduced-motion:reduce){.shade.is-open .sheet{transform:none}.tickmark path{stroke-dashoffset:0}}
+
+@keyframes hb-breathe{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes hb-rise{from{transform:translateY(105%)}}
+@keyframes hb-rise-sm{from{opacity:0;transform:translateY(10px)}}
+@keyframes hb-fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes hb-grow{from{transform:scaleY(0)}}
+@keyframes hb-pop{0%{transform:scale(.86)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes hb-draw{to{stroke-dashoffset:0}}
+@keyframes hb-new{0%,30%{background:#f3e5c6;box-shadow:0 0 0 2px var(--gold)}100%{background:var(--cream);box-shadow:none}}

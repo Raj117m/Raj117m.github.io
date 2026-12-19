@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book a visit · HON Salon, Vartak Nagar</title>
+<meta name="description" content="Pick your services and book a time at HON Salon, Vartak Nagar, Thane. Open 9 am to 12 midnight.">
+<meta name="theme-color" content="#262714">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero.webp" as="image">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/buttons.css">
+<link rel="stylesheet" href="css/motion.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-view="customer">
+<div class="ribbon" role="navigation" aria-label="Demo views">
+  <span>Demo · made-up data</span>
+  <span class="views"><a href="#" data-viewlink="customer">Customer</a><a href="#owner" data-viewlink="owner">Owner</a></span>
+</div>
+
+<!-- ============ customer booking page ============ -->
+<div id="customer">
+  <header class="hero">
+    <img src="img/hero.webp" alt="" width="1600" height="1067" fetchpriority="high">
+    <div class="wrap">
+      <nav class="topnav">
+        <a class="wordmark" href="#" aria-label="HON Salon home">H.O.N.<small>Family Salon</small></a>
+        <button type="button" class="ghost" data-open-mine><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>My bookings</button>
+      </nav>
+      <div class="headline">
+        <h1><span class="line"><span>Your chair</span></span><span class="line"><span>is <i>waiting</i></span></span></h1>
+        <p class="meta"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Vartak Nagar, Thane</span>
+          <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.5 2"/></svg><span id="hours">9:00 am – 12 midnight</span></span></p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap book">
+    <section id="services" aria-labelledby="h-services">
+      <h2 id="h-services">Choose your services</h2>
+      <p class="sub">Pick one or more. We set the time to fit them all.</p>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="when" aria-labelledby="h-when">
+      <h2 id="h-when">Pick a day and time</h2>
+      <div class="days" id="days" aria-label="Days"></div>
+      <div class="dayhead" id="dayhead"></div>
+      <div class="daybar" id="daybar" aria-hidden="true"></div>
+      <p class="legend"><span><i class="k free"></i>open</span><span><i class="k busy"></i>filling up</span><span><i class="k full"></i>full</span></p>
+      <div class="periods" id="periods" role="tablist" aria-label="Time of day"></div>
+      <div class="times" id="times"></div>
+      <div class="summary" id="summary"></div>
+      <button type="button" class="bx bx-slide cta" data-go disabled><span class="lbl">Pick a service</span><svg class="ic arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <span class="wordmark small">H.O.N.<small>Family Salon &amp; Academy</small></span>
+    <p>Nilambari CHS, Vartak Nagar, Thane West 400606 · Open every day, 9 am to 12 midnight</p>
+  </footer>
+
+  <div class="bookbar" id="bookbar">
+    <span class="bb-text"></span>
+    <button type="button" class="bx bx-slide" data-go disabled><span class="lbl">Pick a time</span><svg class="ic arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<!-- ============ owner desk ============ -->
+<div id="owner" hidden>
+  <header class="admin">
+    <div class="wrap admin-row">
+      <span class="wordmark">H.O.N.<small>Owner desk</small></span>
+      <button type="button" class="ghost" data-open-qr aria-label="Booking QR"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20.5 14v.5M14 20.5h.5M17.5 20.5H21V17"/></svg><span>Booking QR</span></button>
+      <button type="button" class="ghost" data-open-settings aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></svg><span>Settings</span></button>
+    </div>
+    <div class="wrap">
+      <p class="hello">Good to see you, Nisha.</p>
+      <div class="days dark" id="odays" aria-label="Days"></div>
+    </div>
+  </header>
+  <main class="wrap desk">
+    <section class="overview">
+      <h2 id="otitle">Today</h2>
+      <div class="stats" id="ostats"></div>
+      <div class="daybar big" id="odaybar" aria-hidden="true"></div>
+      <p class="legend"><span><i class="k free"></i>open</span><span><i class="k busy"></i>filling up</span><span><i class="k full"></i>full</span></p>
+    </section>
+    <section class="schedule" aria-label="Appointments">
+      <h2>Who is coming</h2>
+      <div class="visits" id="olist"></div>
+    </section>
+  </main>
+</div>
+
+<div class="shade" id="shade" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

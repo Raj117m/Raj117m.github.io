@@ -549,5 +549,22 @@ const catalog = [
   ],
   "note": "Concept demo with made-up staff, guests and bills. Coins are not money; nothing is posted to or read from social accounts.",
   "id": 43
+ },
+ {
+  "name": "HON Salon · appointment booking (DEMO)",
+  "line": "Customers scan the salon's QR, pick services with photos, see how many slots are left each day from 9 am to midnight, and book a time with chairs free. Late cancellations show a fee. The owner's desk shows who is coming, slots open, expected takings and late fees, and updates the moment someone books.",
+  "types": [
+   "social",
+   "tools"
+  ],
+  "url": "https://raj117m.github.io/demos/hon-salon/",
+  "extra": [
+   [
+    "Owner view",
+    "https://raj117m.github.io/demos/hon-salon/#owner"
+   ]
+  ],
+  "note": "Concept demo with made-up bookings. Bookings stay on the phone; the late fee is shown only, no payment is taken.",
+  "id": 44
  }
 ];
