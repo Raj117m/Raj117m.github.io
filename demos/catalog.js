@@ -532,5 +532,22 @@ const catalog = [
   "url": "https://raj117m.github.io/demos/tailoring-studio/",
   "note": "Concept demo with made-up orders. Sign-in is a front-end demo, not real security. Demo PINs: Owner 1111, Manager 2222, Tailor 3333.",
   "id": 42
+  },
+ {
+  "name": "Saffron House · restaurant staff training + coins (DEMO)",
+  "line": "Two tools in one: staff learn opening, service, hygiene, billing and closing as short step-by-step lessons with a check question, and the manager edits lessons and sees who has learnt what. At the counter the bill number adds coins to the guest's wallet; tags and reviews earn more coins the more effort they take, and coins buy offers and unlock levels.",
+  "types": [
+   "food",
+   "staff"
+  ],
+  "url": "https://raj117m.github.io/demos/restaurant-crew/",
+  "extra": [
+   [
+    "Guest wallet",
+    "https://raj117m.github.io/demos/restaurant-crew/#wallet"
+   ]
+  ],
+  "note": "Concept demo with made-up staff, guests and bills. Coins are not money; nothing is posted to or read from social accounts.",
+  "id": 43
  }
 ];
