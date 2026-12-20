@@ -7,6 +7,7 @@ window.studioMotion=(()=>{
   video.muted=true;
   video.defaultMuted=true;
   video.loop=true;
+  video.preload='auto';
   video.playsInline=true;
   video.disablePictureInPicture=true;
   video.setAttribute('aria-hidden','true');
@@ -14,7 +15,7 @@ window.studioMotion=(()=>{
   video.setAttribute('muted','');
   video.className='drape';
   const $=s=>document.querySelector(s);
-  let host,button,onscreen=true,paused=reduce.matches||!!navigator.connection?.saveData;
+  let host,button,onscreen=true,paused=false; // starts playing; the pause button is the visitor's control
   let blocked=false,unavailable=false,busy=false;
   function label(){
     if(!button)return;
@@ -63,7 +64,10 @@ window.studioMotion=(()=>{
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pageshow',sync);
   window.addEventListener('pagehide',()=>video.pause());
-  reduce.addEventListener?.('change',()=>{paused=reduce.matches;sync();});
+  // If the phone blocked autoplay (power saver, data saver), the first touch or key press starts it.
+  const wake=e=>{if(blocked&&!paused&&!(e.target.closest&&e.target.closest('.motion-switch'))){blocked=false;sync();}};
+  ['pointerdown','touchstart','keydown','click'].forEach(t=>document.addEventListener(t,wake,{passive:true}));
+  video.addEventListener('suspend',()=>{if(!paused&&!blocked&&video.paused)sync();});
   const curve='cubic-bezier(.19,.78,.21,1)';
   function animate(el,frames,duration,delay=0){
     if(!el?.animate||reduce.matches||document.hidden)return;
