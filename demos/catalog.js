@@ -566,5 +566,17 @@ const catalog = [
   ],
   "note": "Concept demo with made-up bookings. Bookings stay on the phone; the late fee is shown only, no payment is taken.",
   "id": 44
+ },
+ {
+  "name": "AMARA Brain · ATOMZ's own work brain (DEMO)",
+  "line": "A real run of the brain on made-up records: it reads job requests, merges repeats, works out the money left after time and costs, flags what it can't know, survives a forced AI limit and a restart, explains every choice, and refuses to send anything without Raj's yes.",
+  "types": [
+   "tools",
+   "data"
+  ],
+  "url": "https://raj117m.github.io/demos/amara/",
+  "extra": [],
+  "note": "Concept demo. Test data only. Nothing was sent and Rs 0 was spent.",
+  "id": 45
  }
 ];
