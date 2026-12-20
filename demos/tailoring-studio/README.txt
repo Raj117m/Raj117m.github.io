@@ -1,5 +1,5 @@
-SELVEDGE
-Bespoke Tailoring  /  Order book
+THE TAILORING STUDIO
+Order book
 
 OPEN
 Extract the ZIP before opening index.html. Keep the folders together.
@@ -49,6 +49,19 @@ Customer links carry a status snapshot in the URL fragment. The page
 uses the latest local record when the same browser has it. For another
 browser, copy and send a new link after changes. The link contains no
 name, phone number, price, measurements or staff notes.
+
+MOTION
+Try moving Vihaan Doshi (#1047) through cutting to stitching. The button
+and arrow stay in place as the progress bar fills. Hover over a customer
+row, tap a swatch or focus a name with the keyboard to see the weave
+ripple inside its fixed edges. Phone cards switch to compact
+rows on unfolded devices and tablets, then to a full table on laptops.
+Open orders and unsaved form fields stay in place when resizing.
+
+The pinstripe cloth is a local silent 60 fps loop. The small pause control
+stops playback. Offscreen or hidden video pauses automatically. Reduced
+motion uses a still frame and skips transitions. The original storage key
+is retained so that updating the files at the same origin keeps orders.
 
 The fonts in fonts/ are bundled under their accompanying SIL Open Font
 Licenses. Artwork, icons and patterns are included locally.
