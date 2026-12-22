@@ -399,6 +399,9 @@ header{background:#fff}
 .steps .can button{background:#fff;border-color:#9b9b9b;color:var(--ink)}
 .steps [aria-disabled]{cursor:default}
 .steps .next button:hover,.steps .can button:hover{background:#ececec}
+.tools .nextBtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:7px;background:var(--ink);color:#fff;font-weight:700;border:1px solid var(--ink)}
+.tools .nextBtn:disabled{background:#e4e4e4;color:#777;border-color:#e4e4e4;cursor:not-allowed}
+.tools .nextBtn:not(:disabled):hover{background:#333}
 .trialNote{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:13px;color:#4a4a4a}
 .trial[hidden]{display:none}
 .productLine .trial{grid-column:1/-1;margin:0}
@@ -1146,7 +1149,10 @@ function steps(p){
  }).join('')}</ol>`;
 }
 function tools(p){
- return `${btn('undo',icon('undo',15)+' Undo','text',Book.undoable(p,role)?'':'disabled')}${staff()?btn('jump',icon('jump',16)+' Jump','text'):''}`;
+ // Next marks the following stage in the flow, if this login is the one who marks it.
+ const n=Book.open(p)[0],mine=n!==undefined&&Book.may(role,n);
+ const next=btn('next',`Next${icon('arrow',16)}`,'nextBtn',mine?`data-to="${n}" aria-label="Next: ${label(n)}" title="${label(n)}"`:`disabled aria-label="Next stage is marked by ${n===undefined?'nobody, the piece is closed':Book.keeper(n).toLowerCase()}"`);
+ return `${btn('undo',icon('undo',15)+' Undo','text',Book.undoable(p,role)?'':'disabled')}${staff()?btn('jump',icon('jump',16)+' Jump','text'):''}${next}`;
 }
 function unit(o,p){
  return `<section class="unit" data-pid="${p.id}">
@@ -1420,7 +1426,7 @@ document.addEventListener('click',async e=>{
     case 'return':panel.close();return;
     case 'toggle':openUnit(el,!el.classList.contains('expanded'));return;
     case 'all':{const expand=!!$('.unit:not(.expanded)');$$('.unit').forEach(x=>openUnit(x,expand));return;}
-    case 'stage':move(o,el,'Forward',{to:b.dataset.to});return;
+    case 'stage':case 'next':move(o,el,'Forward',{to:b.dataset.to});return;
     case 'undo':move(o,el,'Undo');return;
     case 'remindDone':remindDone();return;
    }
