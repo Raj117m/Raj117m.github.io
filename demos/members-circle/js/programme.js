@@ -3,7 +3,7 @@
 (function (root) {
   var db = root.storageAdapter, logic = root.logic, R = logic.RULES, DAY = 86400000;
   var ROLES = {
-    owner: { name: 'Owner', can: 'Everything, including rules and staff', tabs: ['today', 'counter', 'refills', 'review', 'manage'], parts: ['rules', 'challenges', 'orders', 'friends', 'members', 'codes', 'reports', 'staff'] },
+    owner: { name: 'Owner', can: 'Everything, including rules and staff', tabs: ['today', 'counter', 'board', 'messages', 'manage'], parts: ['orders', 'challenges', 'friends', 'codes', 'reports', 'goals', 'rules', 'staff', 'members'] },
     review: { name: 'Review staff', can: 'Approves posts and friends', tabs: ['review', 'manage'], parts: ['friends'] },
     studio: { name: 'Studio staff', can: 'Adds bills and empties at the counter', tabs: ['counter', 'refills'], parts: [] },
     support: { name: 'Support', can: 'Looks up a member, asks the owner for corrections', tabs: ['manage'], parts: ['members'] },
@@ -24,6 +24,7 @@
     Object.assign(R, c.rules);
     logic.EARN.forEach(function (a) { Object.assign(a, (c.acts || {})[a.slug]); });
     (c.bonus || []).forEach(function (n, i) { logic.MILESTONES[i][1] = n; });
+    (c.leagues || []).forEach(function (n, i) { logic.TIERS[i].at = n; });
     R.welcome = launchOn() ? R.welcomeLaunch : R.welcomeNormal;
     logic.EARN[0].pts = R.pointsPer100 + ' per ₹100';
     db.ruleVersion = c.version || 1;
@@ -32,7 +33,7 @@
   function saveRules(next, changes) {
     if (!changes.length) return 0;
     var c = config(), v = (c.version || 1) + 1;
-    db.upsert('settings', Object.assign({}, c, { version: v, rules: Object.assign({}, c.rules, next.rules), acts: Object.assign({}, c.acts, next.acts), bonus: next.bonus || c.bonus }));
+    db.upsert('settings', Object.assign({}, c, { version: v, rules: Object.assign({}, c.rules, next.rules), acts: Object.assign({}, c.acts, next.acts), bonus: next.bonus || c.bonus, leagues: next.leagues || c.leagues }));
     db.upsert('versions', { v: v, at: iso(), by: ROLES[self.role].name, changes: changes });
     log('Rules version ' + v + ': ' + changes.join('; '));
     apply();

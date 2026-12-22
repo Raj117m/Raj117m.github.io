@@ -5,8 +5,9 @@
     ['Wallet', ['Points and their rupee value', 'What expires, and when', 'Every change on record']],
     ['Earning', ['Bills, friends, posts, reviews, photos', 'One scratch card a day', 'You approve posts before points land']],
     ['Using points', ['She sees what she will pay', 'A code that works for 30 minutes', 'Never more than 30% of a bill']],
+    ['Leagues and leaderboard', ['Five leagues, Silver to Legend', 'Using points never moves her down', 'She can hide her name']],
     ['Refill reminders', ['Learns how long her bottle lasts', 'Reminds her on her own day', 'Bonus for refilling on time']],
-    ['Your control room', ['Offers to everyone or one tier', 'Counter for bills and walk-ins', 'Milestones you set yourself']],
+    ['Your control room', ['Offers to everyone or one league', 'Counter for bills and walk-ins', 'Milestones you set yourself']],
     ['Your own rules', ['Change any point value', 'Start and stop challenges', 'Every old version is kept']],
     ['Safe and fair', ['Refunds take points back', 'Odd friend sign-ups wait for you', 'Every correction needs a reason']],
     ['Team and reports', ['Each person sees their own work', 'Points given, used and expired', 'Downloads for Excel']]
@@ -50,12 +51,13 @@
       ['What if I do not use my code?', 'It ends after 30 minutes and your points come back.'],
       ['Do points expire?', 'Yes, ' + R.expiryDays + ' days after you get them. The oldest are used first, and we remind you before.'],
       ['What if I return something?', 'The points from that purchase are taken back. Points you spent on a cancelled order are returned.'],
+      ['How do leagues work?', 'Every point you earn counts, even after you use it. ' + logic.TIERS.slice(1).map(function (t) { return t.name + ' starts at ' + ui.num(t.at); }).join(', ') + '.'],
       ['How do friends count?', 'You get ' + R.referralReg + ' points when a new friend joins and ' + R.referralBuy + ' after a first purchase above ' + ui.rupees(R.referralMinPaise) + '. You cannot invite yourself.'],
       ['Why was my post declined?', 'The reason is shown under that activity. Posts must be your own, and each one counts once. We thank honest posts, not only kind ones.'],
       ['Can I get cash?', 'No. Points cannot be paid out, given to someone else or turned into a gift card.'],
       ['Do likes and follows count?', 'No. There is no fair way to check them.']];
     var TERMS = ['We keep your name, mobile number, purchases and points. Nothing about your health.', 'Offers on WhatsApp and the newsletter are your choice. You can stop them any time.', 'We share your photo or video only if you ticked the box.', 'Friends you invite never see your purchases, and you never see theirs.', 'An account can be paused while we check something unusual. We always tell you why.'];
-    return h('div', { class: 'page help' }, h('h1', {}, 'Help and terms'),
+    return h('div', { class: 'page help' }, h('a', { class: 'back', href: document.body.dataset.app === 'owner' ? '#owner' : '#member' }, ui.icon('back'), 'Back'), h('h1', {}, 'Help and terms'),
       h('div', { class: 'cols' }, h('section', {}, h('h2', {}, 'Questions'), h('ul', { class: 'ways' }, QA.map(function (q) { return h('li', {}, h('details', {}, h('summary', {}, h('span', {}, q[0])), h('div', { class: 'way-in' }, h('p', {}, q[1])))); }))),
         h('section', {}, h('h2', {}, 'Terms and privacy'), h('ul', { class: 'pairs' }, TERMS.map(function (t) { return h('li', {}, t); })), h('p', { class: 'soft' }, 'Version 1. Draft wording for the owner to approve.'),
           h('a', { class: 'btn', href: ui.wa('Hello, I need help with my MS Rewards points. (Demo message)'), target: '_blank', rel: 'noopener' }, 'Ask on WhatsApp'))));

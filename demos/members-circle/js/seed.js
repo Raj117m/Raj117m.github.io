@@ -47,6 +47,7 @@
     var black = member(2, 'Lakshmi Venkataraghavan', 92000, 24, now);
     var fresh = member(3, 'Riya Sawant', 0, 0, now);
     var rest = people(4, 45, now);
+    [[8, 58000], [21, 64000], [33, 47000]].forEach(function (x) { rest.members[x[0]].openingSpendPaise = x[1] * 100; });
     var ledger = rest.ledger.concat([
       entry(meera, 'purchase', 320, now - 40 * DAY, { amountPaise: 320000, product: 'elixir', receiptId: 'DEMO-1001', note: 'Hair spa and Rosemary scalp elixir' }),
       entry(meera, 'purchase', 450, now - 12 * DAY, { amountPaise: 455000, receiptId: 'DEMO-1002', note: 'Facial ritual' }),
@@ -81,7 +82,7 @@
     storageAdapter.upsert('offers', [
       { id: ulid(now), title: '₹500 off a hair spa ritual', detail: 'This week only. Show this message at the salon.', audience: 'all', createdAt: new Date(now - 3 * DAY).toISOString(), sentAt: new Date(now - 2 * DAY).toISOString(), reach: 2500 },
       { id: ulid(now + 1), title: 'Free 15-minute hair consultation', detail: 'Book any ritual and add a consultation at no cost.', audience: 'all', createdAt: new Date(now - DAY).toISOString(), sentAt: '', reach: 0 },
-      { id: ulid(now + 2), title: 'A full-size scalp serum for Gold and Black', detail: 'Yours with your next visit.', audience: 'Gold', createdAt: new Date(now - HOUR).toISOString(), sentAt: '', reach: 0 }
+      { id: ulid(now + 2), title: 'A full-size scalp serum for Platinum and above', detail: 'Yours with your next visit.', audience: 'Platinum', createdAt: new Date(now - HOUR).toISOString(), sentAt: '', reach: 0 }
     ]);
     function day(n) { return logic.dayKey(new Date(now + n * DAY)); }
     function iso(ago) { return new Date(now - ago * DAY).toISOString(); }
@@ -94,7 +95,7 @@
       { id: 'WEB-1042', memberId: rest.members[2].id, paise: 150000, used: 0, net: 150000, status: 'pending', at: iso(1) }
     ]);
     storageAdapter.upsert('holds', { memberId: rest.members[4].id, friendId: 'friend-9', friend: 'Nisha', reason: 'Same phone as another new member', status: 'waiting', at: iso(1) });
-    storageAdapter.upsert('settings', { id: 'config', version: 1, rules: { launchStart: day(-30), launchEnd: day(60) }, whatsappMembers: 2500, milestones: { redeemed: 10, given: 50000, black: 5, spendRupees: 1500000 } });
+    storageAdapter.upsert('settings', { id: 'config', version: 1, rules: { launchStart: day(-30), launchEnd: day(60) }, whatsappMembers: 2500, milestones: { redeemed: 10, given: 50000, top: 5, spendRupees: 1500000 } });
   }
 
   var BULK = 2500, BULK_FROM = 100000;

@@ -1,8 +1,10 @@
 (function () {
   var main = document.getElementById('main');
+  /* member.html and owner.html are the two links the client gets. Each opens only its own side. index.html shows everything. */
+  var ONLY = { member: ['member', 'rewards', 'help'], owner: ['owner', 'help'] }[document.body.dataset.app];
   /* #member, #owner, #rewards, #help, #inside. A second part opens a tab: #owner/refills. */
   function show() {
-    var parts = location.hash.slice(1).split('/'), name = ui.views[parts[0]] ? parts[0] : 'member';
+    var parts = location.hash.slice(1).split('/'), name = ui.views[parts[0]] && (!ONLY || ONLY.indexOf(parts[0]) >= 0) ? parts[0] : ONLY ? ONLY[0] : 'member';
     document.querySelectorAll('.demo a').forEach(function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

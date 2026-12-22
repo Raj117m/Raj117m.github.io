@@ -25,12 +25,35 @@
     earn: 'M12 21C6.5 15.500 6.500 9 12 3c5.500 6 5.500 12.500 0 18ZM5.500 18C3 14.500 3 11.500 4.500 8M18.500 18c2.500-3.500 2.500-6.500 1-10',
     redeem: 'M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM14 6v2M14 11v2M14 16v2',
     refill: 'M10 3h4v3h-4zM9 6h6v2c2 1 3 2 3 4v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8c0-2 1-3 3-4zM6 14h12',
+    league: 'M7 4h10l4 5-9 11L3 9zM3 9h18M12 20 8.500 9 11 4M12 20l3.500-11L13 4',
+    today: 'M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z', counter: 'M5 4h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 9h6M9 13h6',
+    board: 'M9 20V8h6v12M3 20v-7h6v7M15 20v-9h6v9M2 20h20', messages: 'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5', manage: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+    review: 'm5 12.500 4.500 4.500L19 7.500', refills: 'M10 3h4v3h-4zM9 6h6v2c2 1 3 2 3 4v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8c0-2 1-3 3-4zM6 14h12', back: 'm15 5-7 7 7 7',
     next: 'm9 5 7 7-7 7', check: 'm5 12.500 4.500 4.500L19 7.500', plus: 'M12 5v14M5 12h14'
   };
   function icon(name) {
     var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
     s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true');
     p.setAttribute('d', ICONS[name]); s.appendChild(p);
+    return s;
+  }
+  /* One cut stone per league. Each league up has more facets and its own colour. */
+  var STONES = [[6, [250, 251, 252], [118, 128, 134]], [8, [255, 240, 190], [150, 98, 22]], [10, [240, 253, 246], [72, 122, 108]], [12, [255, 255, 255], [62, 122, 176]], [16, [255, 190, 130], [120, 20, 24]]];
+  function crest(i, size) {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), n = STONES[i][0], hi = STONES[i][1], lo = STONES[i][2], ring = [], step = Math.PI * 2 / n;
+    function at(k, r) { var a = k * step - Math.PI / 2; return (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }
+    /* light falls from the upper left; flip makes the inner facets catch it from the other side */
+    function tone(k, flip) { var t = Math.max(0, Math.min(1, 0.5 + 0.5 * flip * Math.cos(k * step - Math.PI / 2 + Math.PI * 0.72))); return 'rgb(' + hi.map(function (h, c) { return Math.round(lo[c] + (h - lo[c]) * t); }).join() + ')'; }
+    function face(points, color) { var p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M' + points.join('L') + 'Z'); p.setAttribute('fill', color); p.setAttribute('stroke', color); p.setAttribute('stroke-width', '.5'); s.appendChild(p); }
+    s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'crest'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('width', size); s.setAttribute('height', size);
+    for (var k = 0; k < n; k++) {
+      face([at(k, 48), at(k + 1, 48), at(k + 0.5, 36)], tone(k + 0.5, 1));
+      face([at(k, 48), at(k + 0.5, 36), at(k, 25), at(k - 0.5, 36)], tone(k, 0.8));
+      face([at(k + 0.5, 36), at(k, 25), at(k + 1, 25)], tone(k + 0.5, -0.75));
+      ring.push(at(k, 25));
+    }
+    face(ring, tone(n * 0.86, 0.75));
+    face(ring.slice(0, n / 2 + 1), tone(n * 0.86, 0.45));
     return s;
   }
   var money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -97,7 +120,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4000);
   }
-  root.ui = { h: h, put: put, icon: icon, count: count, bottle: bottle, days: days, wa: wa, bubble: bubble, reduced: reduced, seg: seg,
+  root.ui = { h: h, put: put, icon: icon, crest: crest, count: count, bottle: bottle, days: days, wa: wa, bubble: bubble, reduced: reduced, seg: seg,
     rupees: function (paise) { return money.format(paise / 100); }, num: function (n) { return num.format(n); },
     date: date, tabs: tabs, info: info, greeting: greeting, toast: toast, views: {} };
 })(window);

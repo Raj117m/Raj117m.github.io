@@ -3,7 +3,7 @@
 (function () {
   var h = ui.h, db = storageAdapter, R = logic.RULES;
   var state = { who: 1, tab: 'home', bill: 1000, pick: 0, filter: 'all', history: 5 };
-  var TABS = [['home', 'Home'], ['earn', 'Earn'], ['redeem', 'Redeem'], ['refill', 'Refill']];
+  var TABS = [['home', 'Home'], ['earn', 'Earn'], ['league', 'League'], ['redeem', 'Redeem'], ['refill', 'Refill']];
   var GROUPS = [['Challenge', 'This week’s challenge'], ['Community', 'Community'], ['Create', 'Create'], ['Shop', 'Shop'], ['You', 'About you']];
   var STATE_TEXT = { pending: 'Being checked', clarify: 'One more thing', done: 'Done', limit: 'Done for now' };
   var product = {}, warmed = false, P = programme;
@@ -30,7 +30,7 @@
         return r;
       }).sort(function (a, b) { return a.daysLeft - b.daysLeft; });
       var orders = db.query('orders', function (o) { return o.memberId === m.id && o.status === 'pending'; });
-      return { now: now, ledger: ledger, claims: claims, t: t, tier: logic.tierFor(t.spendPaise, t.visits), bottles: bottles,
+      return { now: now, ledger: ledger, claims: claims, t: t, tier: logic.tierFor(t.earned), bottles: bottles,
         orders: orders, waiting: orders.reduce(function (n, o) { return n + logic.purchasePoints(o.net); }, 0), acts: P.acts(),
         pending: claims.reduce(function (n, c) { return n + (c.status === 'pending' ? c.pts || P.act(c.act).pts : 0); }, 0), expiry: logic.nextExpiry(ledger, now) };
     }
@@ -51,6 +51,7 @@
     }));
     var root = h('div', { class: 'member' }, wallet, h('div', { class: 'side' }, nav, body));
 
+    var SCREENS = { home: home, earn: earn, league: league, redeem: redeem, refill: refill };
     function balance(coins) {
       ui.count(points, coins);
       worth.textContent = ui.rupees(logic.creditPaise(coins)) + ' to spend with us';
@@ -63,7 +64,7 @@
       note.textContent = [d.pending && ui.num(d.pending) + ' more points being checked.', d.waiting && ui.num(d.waiting) + ' on the way from an online order.', d.expiry && ui.num(d.expiry.points) + ' expire on ' + ui.date(d.expiry.at) + '.'].filter(Boolean).join(' ');
       root.dataset.tab = state.tab;
       nav.querySelectorAll('button').forEach(function (b) { if (b.id === 'tab-' + state.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-      var fresh = h('div', { class: 'view' + (entering ? ' enter' : '') }, { home: home, earn: earn, redeem: redeem, refill: refill }[state.tab](d));
+      var fresh = h('div', { class: 'view' + (entering ? ' enter' : '') }, SCREENS[state.tab](d));
       body.replaceChildren(fresh);
     }
     function go(next) {
@@ -76,14 +77,15 @@
     function home(d) {
       var r = d.bottles.filter(function (x) { return !x.snoozed && (x.state === 'due' || x.state === 'late'); })[0], hi = first(m.name);
       var last = d.ledger.filter(function (e) { return e.kind === 'purchase'; }).sort(newest)[0];
-      var offer = db.list('offers').filter(function (o) { return o.sentAt && (o.audience === 'all' || d.tier.index >= (o.audience === 'Black' ? 2 : 1)); }).sort(function (a, b) { return a.sentAt < b.sentAt ? 1 : -1; })[0];
+      var offer = db.list('offers').filter(function (o) { return o.sentAt && (o.audience === 'all' || logic.TIERS.findIndex(function (t) { return t.name === o.audience; }) <= d.tier.index); }).sort(function (a, b) { return a.sentAt < b.sentAt ? 1 : -1; })[0];
       var soon = d.expiry && d.expiry.at - d.now.getTime() < 30 * 86400000;
-      var gap = [d.tier.paiseLeft > 0 && ui.rupees(d.tier.paiseLeft) + ' in purchases', d.tier.visitsLeft > 0 && plural(d.tier.visitsLeft, 'visit')].filter(Boolean).join(' or ');
       return [
         r && h('button', { type: 'button', class: 'nudge', onclick: function () { go('refill'); } },
           ui.bottle(r.product, 1 - r.used, true),
           h('span', {}, h('strong', {}, product[r.product].name), h('span', {}, r.daysLeft < 0 ? 'Probably finished' : r.daysLeft === 0 ? 'Finishes about today' : 'About ' + ui.days(r.daysLeft) + ' left')),
           ui.icon('next')),
+        h('button', { type: 'button', class: 'strip', onclick: function () { go('league'); } }, ui.crest(d.tier.index, 64),
+          h('span', {}, h('strong', {}, d.tier.name + ' league'), h('span', {}, d.tier.next ? ui.num(d.tier.left) + ' points to ' + d.tier.next : 'The highest league'), h('span', { class: 'line' }, h('i', { style: 'transform:scaleX(' + d.tier.progress.toFixed(3) + ')' }))), ui.icon('next')),
         h('section', {},
           h('h2', {}, 'It all arrives on WhatsApp'),
           h('p', { class: 'soft' }, 'No app and no password. ' + hi + ' taps a message to open this page.'),
@@ -93,11 +95,6 @@
             r && ui.bubble(['Your ' + product[r.product].name.toLowerCase() + ' should finish around ' + ui.date(r.dueAt) + '. Refill on time and earn ', h('b', {}, '+' + R.refillBonus + ' points'), '.'], '10:14'),
             soon && ui.bubble([h('b', {}, ui.num(d.expiry.points) + ' points'), ' will expire on ' + ui.date(d.expiry.at) + '. Use them before then.'], '10:14'),
             offer && !(m.consent && !m.consent.whatsapp) && ui.bubble([h('b', {}, offer.title), h('br'), offer.detail], '10:15'))),
-        h('section', {},
-          h('h2', {}, d.tier.next ? 'Your way to ' + d.tier.next : 'You are in our highest circle'),
-          h('p', { class: 'soft' }, d.tier.next ? gap + ' to go.' : 'Thank you for being with us.'),
-          d.tier.next && h('div', { class: 'line', role: 'progressbar', 'aria-label': 'Progress to ' + d.tier.next, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(d.tier.progress * 100) },
-            h('i', { style: 'transform:scaleX(' + d.tier.progress.toFixed(3) + ')' }))),
         history(d),
         h('section', {}, h('h2', {}, 'Your choices'),
           h('label', { class: 'tick' }, h('input', { type: 'checkbox', id: 'c-wa', checked: !m.consent || m.consent.whatsapp, onchange: function (e) {
@@ -106,7 +103,7 @@
           } }), 'Send me offers on WhatsApp'),
           h('p', {}, h('a', { class: 'link', href: '#help' }, 'Help and terms'))),
         h('section', {}, h('h2', {}, 'See it as another member'),
-          ui.seg([[1, 'Meera, Silver'], [2, 'Lakshmi, Black'], [3, 'Riya, new']], state.who, function (n) {
+          ui.seg([[1, 'Meera'], [2, 'Lakshmi'], [3, 'Riya, new']], state.who, function (n) {
             state.who = n; points._n = undefined; state.pick = 0; state.history = 5; current(); draw(true); window.scrollTo(0, 0);
           }, 'Demo member'))
       ];
@@ -121,6 +118,26 @@
         })) : h('p', { class: 'soft' }, state.filter === 'gone' ? 'Nothing has expired.' : state.filter === 'out' ? 'No points used yet.' : 'No points yet.'),
         rows.length > state.history && h('button', { type: 'button', class: 'link', onclick: function () { state.history += 15; box.replaceWith(history(d)); } }, 'Show older'));
       return box;
+    }
+
+    /* ---- League: the five stones, and where she stands among everyone ---- */
+    function shown(x) { var p = x.name.split(' '); return x.id === m.id ? 'You' : x.hideName ? 'A member' : p[0] + (p[1] ? ' ' + p[1].charAt(0) + '.' : ''); }
+    function league(d) {
+      var all = db.list('members'), list = logic.board(all, logic.summarise(all, db.list('ledger')), 'earned'), me = list.filter(function (x) { return x.m.id === m.id; })[0];
+      function row(x) {
+        return h('li', { class: x === me ? 'me' : '' }, h('span', { class: 'rank' }, String(x.rank)), ui.crest(x.tier.index, 34), h('span', { class: 'who' }, h('b', {}, shown(x.m)), h('small', {}, x.tier.name)), h('span', { class: 'amt' }, ui.num(x.earned)));
+      }
+      return [
+        h('section', { class: 'league-top' }, ui.crest(d.tier.index, 148), h('h1', {}, d.tier.name),
+          h('p', {}, d.tier.next ? ui.num(d.tier.left) + ' points to ' + d.tier.next : 'The highest league. Thank you for being with us.'),
+          d.tier.next && h('div', { class: 'line', role: 'progressbar', 'aria-label': 'Progress to ' + d.tier.next, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(d.tier.progress * 100) }, h('i', { style: 'transform:scaleX(' + d.tier.progress.toFixed(3) + ')' }))),
+        h('section', {}, h('ol', { class: 'stones' }, logic.TIERS.map(function (t, i) { return h('li', { class: i > d.tier.index ? 'later' : i === d.tier.index ? 'now' : '' }, ui.crest(i, 46), h('b', {}, t.name), h('small', {}, t.at ? ui.num(t.at) : 'Start')); })),
+          h('p', { class: 'soft' }, 'Every point you earn counts. Using points never moves you down.')),
+        h('section', {}, h('h2', {}, 'Leaderboard'), h('ol', { class: 'board' }, list.slice(0, 10).map(row), me.rank > 10 && h('li', { class: 'dots', 'aria-hidden': 'true' }, '···'), me.rank > 10 && row(me)),
+          h('label', { class: 'tick' }, h('input', { type: 'checkbox', id: 'c-name', checked: !m.hideName, onchange: function (e) {
+            db.upsert('members', Object.assign({}, m, { hideName: !e.target.checked })); current(); ui.toast(e.target.checked ? 'Others see your first name.' : 'Others now see “A member”.');
+          } }), 'Show my first name to other members'))
+      ];
     }
 
     /* ---- Earn ---- */
@@ -343,7 +360,7 @@
       setTimeout(function warm() {
         var name = next.shift(), pick = state.pick;
         if (!name || !root.isConnected) return;
-        var ghost = h('div', { class: 'ghost', inert: true, 'aria-hidden': 'true' }, h('div', { class: 'view' }, { home: home, earn: earn, redeem: redeem, refill: refill }[name](read())));
+        var ghost = h('div', { class: 'ghost', inert: true, 'aria-hidden': 'true' }, h('div', { class: 'view' }, SCREENS[name](read())));
         ghost.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
         state.pick = pick;
         document.body.appendChild(ghost);

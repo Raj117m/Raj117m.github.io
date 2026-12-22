@@ -1,25 +1,27 @@
 /* The owner's control room. The header and tabs stay; a tap redraws only the part under them. */
 (function () {
   var h = ui.h, db = storageAdapter, R = logic.RULES;
-  var state = { tab: 'today', q: '', page: 0, selected: null, desk: 'bill', csv: null, product: 'shampoo', editGoals: false, type: 'all', ask: null,
+  var state = { tab: 'today', q: '', page: 0, selected: null, desk: 'bill', csv: null, product: 'shampoo', editGoals: false, compose: false, by: 'coins', league: 'all', find: '', many: 10, type: 'all', ask: null,
     offer: { title: '', detail: '', audience: 'all' } };
   var SAMPLE_CSV = 'name,phone,spend_rupees,visits\nDemo Guest One,0000070001,4500,2\n"=HYPERLINK(""x"")",0000070002,0,0\nNo Phone,123,abc,1\nDemo Guest Two,0000000001,,';
-  var TABS = [['today', 'Today'], ['counter', 'Counter'], ['refills', 'Refills'], ['review', 'Review'], ['manage', 'Manage']];
-  var AUD = { all: 'All members', Gold: 'Gold and Black', Black: 'Black only' };
+  var NAMES = { today: 'Home', counter: 'Counter', board: 'Customers', messages: 'Messages', manage: 'More', review: 'Posts to check', refills: 'Running low' };
+  var PARENT = { review: 'today', refills: 'messages' };
+  var AUD = { all: 'All members' };
+  logic.TIERS.slice(1).forEach(function (t, i, all) { AUD[t.name] = t.name + (i < all.length - 1 ? ' and above' : ' only'); });
   var REACH = [
     { slug: 'welcome', label: 'New, never visited', note: 'Welcome to MS Rewards. Your points are waiting; come by this week for your first ritual. (Demo message)' },
-    { slug: 'near', label: 'One step from the next tier', note: 'You are one step from your next tier. Visit this week and it is yours. (Demo message)' },
+    { slug: 'near', label: 'Close to the next league', note: 'You are only a few points from your next league. Visit this week and it is yours. (Demo message)' },
     { slug: 'away', label: 'Not seen for 45 days', note: 'We have missed you. Your points are still here whenever you are ready. (Demo message)' }
   ];
   var product = {}, P = programme;
   logic.PRODUCTS.forEach(function (p) { product[p.slug] = p; });
   function first(name) { return name.split(' ')[0]; }
   function short(name) { var p = name.split(' '); return p[0] + (p[1] ? ' ' + p[1].charAt(0) + '.' : ''); }
-  function reachFor(aud, total) { return Math.round(total * (aud === 'Black' ? 0.08 : aud === 'Gold' ? 0.35 : 1)); }
 
   ui.views.owner = function (tab, part) {
-    if (TABS.some(function (t) { return t[0] === tab; })) state.tab = tab;
-    var body = h('div', { class: 'body' }), bar = h('div', { class: 'owner-bar' }), d;
+    if (NAMES[tab]) state.tab = tab;
+    if (tab === 'manage') ui.managePart(part || '');
+    var body = h('div', { class: 'body' }), bar = h('nav', { class: 'onav', 'aria-label': 'Owner screens' }), d;
     function read() {
       var members = db.list('members'), ledger = db.list('ledger'), sums = logic.summarise(members, ledger), now = new Date();
       var refills = logic.refills(ledger.filter(function (e) { return e.kind === 'purchase' && e.product; }), now);
@@ -31,31 +33,68 @@
     function draw(entering) {
       people.releaseCodes();
       d = read();
-      var role = P.ROLES[P.role], shown = TABS.filter(function (t) { return role.tabs.indexOf(t[0]) >= 0; });
-      if (role.tabs.indexOf(state.tab) < 0) state.tab = shown[0][0];
-      bar.replaceChildren(ui.put(document.createDocumentFragment(), [P.role !== 'owner' && h('p', { class: 'as' }, 'You see what ' + role.name + ' sees.', h('button', { type: 'button', class: 'link', onclick: function () { P.role = 'owner'; state.tab = 'manage'; draw(true); } }, 'Back to owner')), ui.tabs(shown.map(function (t) {
-        var n = t[0] === 'refills' ? d.due.length : t[0] === 'review' ? d.waiting.length : 0;
-        return [t[0], [t[1], n > 0 && h('i', { class: 'n' }, n)]];
-      }), state.tab, function (t) { if (t === state.tab) return; state.tab = t; draw(true); window.scrollTo(0, 0); }, 'Owner screens')]));
-      body.replaceChildren(h('div', { class: 'view' + (entering ? ' enter' : '') }, { today: today, counter: counter, refills: refills, review: review, manage: manage }[state.tab]()));
+      var role = P.ROLES[P.role], home = role.tabs.indexOf(PARENT[state.tab]) >= 0 && PARENT[state.tab];
+      if (role.tabs.indexOf(state.tab) < 0 && !home) state.tab = role.tabs[0];
+      var at = home || (state.tab === 'manage' && P.role === 'owner' && ui.managePart() === 'members' ? 'board' : state.tab);
+      bar.replaceChildren(ui.put(document.createDocumentFragment(), [h('span', { class: 'mark' }, 'Monisha Sarage'), role.tabs.map(function (t) {
+        var n = t === 'today' ? todo().length : t === 'review' ? d.waiting.length : t === 'refills' ? d.due.length : 0;
+        return h('button', { type: 'button', 'aria-current': t === at && 'page', onclick: function () { open(t); } }, ui.icon(t), h('span', {}, NAMES[t]), n > 0 && h('i', { class: 'n' }, n));
+      })]));
+      body.replaceChildren(ui.put(document.createDocumentFragment(), [
+        P.role !== 'owner' && h('p', { class: 'as' }, 'You see what ' + role.name + ' sees.', h('button', { type: 'button', class: 'link', onclick: function () { P.role = 'owner'; state.tab = 'manage'; draw(true); } }, 'Back to owner')),
+        h('div', { class: 'view' + (entering ? ' enter' : '') }, home && h('button', { type: 'button', class: 'back', onclick: function () { open(home); } }, ui.icon('back'), NAMES[home]),
+          { today: today, counter: counter, board: board, messages: messages, refills: refills, review: review, manage: manage }[state.tab]())]));
     }
-    function manage() { var want = part; part = ''; return ui.manage(d, function (entering) { draw(entering === true); }, want); }
+    function open(t, p) { if (t === 'manage') ui.managePart(p || ''); state.tab = t; draw(true); window.scrollTo(0, 0); }
+    /* What needs her today, most useful first. */
+    function todo() {
+      var orders = db.query('orders', function (o) { return o.status === 'pending'; }).length, holds = db.query('holds', function (x) { return x.status === 'waiting'; }).length, asks = db.query('requests', function (q) { return q.status === 'waiting'; }).length;
+      return [[d.waiting.length, 'Posts to check', 'Give points or decline', 'review'], [d.due.length, 'Bottles running low', 'Write before they run out', 'refills'], [holds, 'Odd friend sign-ups', 'Allow or block', 'manage', 'friends'],
+        [asks, 'Corrections asked by support', 'Approve or decline', 'manage', 'members'], [orders, 'Online orders waiting', 'Points unlock after the return days', 'manage', 'orders']].filter(function (x) { return x[0]; });
+    }
+    function manage() { var want = part; part = ''; d.goals = function () { return goals(logic.circle(d.members, d.sums, d.ledger, d.now)); }; d.toBoard = function () { open('board'); }; return ui.manage(d, function (entering) { draw(entering === true); }, want); }
 
-    /* ---- Today ---- */
+    /* ---- Home: what to do, three numbers, who leads ---- */
     function today() {
-      var c = logic.circle(d.members, d.sums, d.ledger, d.now);
-      var facts = [
-        ['On WhatsApp', ui.num(d.cfg.whatsappMembers), 'Members already in the salon’s WhatsApp group.'],
-        ['Points given', ui.num(c.given), 'Every point ever added, from bills, friends, posts and reviews.'],
-        ['Points used', ui.num(c.redeemed), 'Points members have spent. 1 point takes ₹' + (R.paisePerPoint / 100).toFixed(2) + ' off a bill.'],
-        ['Still to be used', ui.rupees(logic.creditPaise(c.live)), 'What the points in members’ wallets are worth today.']
-      ];
-      var hero = h('section', { class: 'band' },
-        h('img', { class: 'band-pic', src: 'img/hero-wide.webp', alt: '', width: 1500, height: 760 }),
-        h('div', { class: 'band-in' }, h('h1', {}, ui.greeting(d.now)),
-          h('p', {}, d.waiting.length || d.due.length ? [d.waiting.length > 0 && d.waiting.length + (d.waiting.length === 1 ? ' post' : ' posts') + ' to check', d.waiting.length > 0 && d.due.length > 0 && ' and ', d.due.length > 0 && d.due.length + (d.due.length === 1 ? ' woman' : ' women') + ' running low', '.'] : 'Nothing is waiting for you.'),
-          h('dl', {}, facts.map(function (f) { return h('div', {}, h('dt', {}, f[0], ui.info(f[2])), h('dd', {}, f[1])); }))));
-      return [hero, h('div', { class: 'cols' }, offers(), h('div', {}, best(), goals(c), reach(c)))];
+      var c = logic.circle(d.members, d.sums, d.ledger, d.now), jobs = todo(), top = logic.board(d.members, d.sums, state.by).slice(0, 3);
+      return [h('section', { class: 'band' }, h('img', { class: 'band-pic', src: 'img/hero-wide.webp', alt: '', width: 1500, height: 760 }),
+          h('div', { class: 'band-in' }, h('h1', {}, ui.greeting(d.now)), h('p', {}, jobs.length ? 'You have ' + jobs.length + (jobs.length === 1 ? ' thing' : ' things') + ' to look at.' : 'Nothing is waiting for you.'))),
+        h('div', { class: 'cols' },
+          h('section', {}, h('h2', {}, 'To do'), jobs.length ? h('ul', { class: 'go' }, jobs.map(function (j) {
+            return h('li', {}, h('button', { type: 'button', onclick: function () { open(j[3], j[4]); } }, h('span', { class: 'big' }, String(j[0])), h('span', {}, h('b', {}, j[1]), h('small', {}, j[2])), ui.icon('next')));
+          })) : h('p', { class: 'soft' }, 'All done for today.')),
+          h('div', {}, h('section', {}, h('div', { class: 'head' }, h('h2', {}, 'Top customers'), h('button', { type: 'button', class: 'link', onclick: function () { open('board'); } }, 'See all')), h('ol', { class: 'board' }, top.map(line))),
+            h('section', {}, h('h2', {}, 'So far'), h('ul', { class: 'pairs' }, [['Points given', ui.num(c.given)], ['Points used', ui.num(c.redeemed)], ['Still to be used', ui.rupees(logic.creditPaise(c.live))]].map(function (f) { return h('li', {}, h('span', {}, f[0]), h('b', {}, f[1])); })))))];
+    }
+
+    /* ---- Customers: the leaderboard ---- */
+    function line(x) {
+      return h('li', {}, h('button', { type: 'button', onclick: function () { ui.openMember(x.m.id); state.tab = 'manage'; draw(true); window.scrollTo(0, 0); } },
+        h('span', { class: 'rank' }, String(x.rank)), ui.crest(x.tier.index, 38), h('span', { class: 'who' }, h('b', {}, x.m.name), h('small', {}, x.tier.name)), h('span', { class: 'amt' }, ui.num(x[state.by]))));
+    }
+    function board() {
+      var box = h('div', {}), all = logic.board(d.members, d.sums, state.by), count = logic.TIERS.map(function (t, i) { return all.filter(function (x) { return x.tier.index === i; }).length; });
+      function fill() {
+        var q = state.find.trim().toLowerCase(), list = all.filter(function (x) { return (state.league === 'all' || x.tier.name === state.league) && (!q || (x.m.name + ' ' + x.m.code + ' ' + x.m.phone).toLowerCase().indexOf(q) >= 0); });
+        box.replaceChildren(list.length ? h('ol', { class: 'board' }, list.slice(0, state.many).map(line)) : h('p', { class: 'soft wait' }, 'Nobody here yet.'),
+          list.length > state.many ? h('button', { type: 'button', class: 'link', onclick: function () { state.many += 20; fill(); } }, 'Show more') : '');
+      }
+      fill();
+      return [h('div', { class: 'head' }, h('h1', {}, 'Customers'), ui.seg([['coins', 'Points now'], ['earned', 'All points earned']], state.by, function (k) { state.by = k; draw(); }, 'Order by')),
+        h('div', { class: 'stones pick', role: 'group', 'aria-label': 'League' }, logic.TIERS.map(function (t, i) {
+          return h('button', { type: 'button', 'aria-pressed': String(state.league === t.name), onclick: function () { state.league = state.league === t.name ? 'all' : t.name; state.many = 10; draw(); } }, ui.crest(i, 46), h('b', {}, t.name), h('small', {}, count[i] + (count[i] === 1 ? ' member' : ' members')));
+        })),
+        h('label', { for: 'b-find' }, 'Find a customer'), h('input', { id: 'b-find', type: 'search', autocomplete: 'off', placeholder: 'Name, code or mobile', value: state.find, oninput: function (e) { state.find = e.target.value; fill(); } }), box];
+    }
+
+    /* ---- Messages ---- */
+    function messages() {
+      return [h('div', { class: 'head' }, h('h1', {}, 'Messages'), h('button', { type: 'button', class: 'btn' + (state.compose ? ' quiet' : ''), onclick: function () { state.compose = !state.compose; draw(); } }, state.compose ? 'Close' : 'New offer')),
+        offers(), reach(logic.circle(d.members, d.sums, d.ledger, d.now))];
+    }
+    function reachFor(aud, total) {
+      var from = logic.TIERS.findIndex(function (t) { return t.name === aud; });
+      return from < 1 ? total : Math.round(total * d.members.filter(function (x) { return logic.tierFor(d.sums.get(x.id).earned).index >= from; }).length / d.members.length);
     }
     function offers() {
       var o = state.offer, error = h('p', { class: 'error', role: 'alert' });
@@ -68,13 +107,12 @@
         if (t.length < 3 || t.length > 80) { error.textContent = 'Give the offer a title of 3 to 80 characters.'; return; }
         if (x.length > 200) { error.textContent = 'Keep the message under 200 characters.'; return; }
         db.upsert('offers', { title: t, detail: x, audience: o.audience, createdAt: new Date().toISOString(), sentAt: '', reach: 0 });
-        state.offer = { title: '', detail: '', audience: 'all' };
+        state.offer = { title: '', detail: '', audience: 'all' }; state.compose = false;
         ui.toast('Offer saved. Send it when you are ready.'); draw();
       }
       preview();
       return h('section', { class: 'offers' },
-        h('h2', {}, 'Send an offer'),
-        h('form', { class: 'compose', onsubmit: save, novalidate: true },
+        state.compose && h('form', { class: 'compose', onsubmit: save, novalidate: true },
           h('div', {},
             h('label', { for: 'o-title' }, 'Offer'), h('input', { id: 'o-title', autocomplete: 'off', value: o.title, placeholder: '₹500 off a hair spa ritual', oninput: type('title') }),
             h('label', { for: 'o-detail' }, 'Message'), h('textarea', { id: 'o-detail', rows: 2, value: o.detail, placeholder: 'This week only. Show this message at the salon.', oninput: type('detail') }),
@@ -82,6 +120,7 @@
             h('select', { id: 'o-aud', onchange: function (e) { o.audience = e.target.value; } }, Object.keys(AUD).map(function (k) { return h('option', { value: k, selected: o.audience === k }, AUD[k] + ' (' + ui.num(reachFor(k, d.cfg.whatsappMembers)) + ')'); })),
             h('button', { type: 'submit', class: 'btn' }, 'Save offer'), error),
           h('div', { class: 'pv' }, h('p', { class: 'soft' }, 'On her phone'), pv)),
+        h('h2', {}, 'Offers'),
         h('ul', { class: 'rows' }, db.list('offers').sort(function (a, b) { return (b.sentAt || b.createdAt) < (a.sentAt || a.createdAt) ? -1 : 1; }).map(function (x) {
           return h('li', {}, h('div', {}, h('p', {}, x.title), h('p', { class: 'soft' }, AUD[x.audience] + (x.sentAt ? ' · sent to ' + ui.num(x.reach) + ' on ' + ui.date(x.sentAt) : ' · not sent yet'))),
             !x.sentAt && h('button', { type: 'button', class: 'btn', onclick: function () {
@@ -90,16 +129,12 @@
             } }, 'Send'));
         })));
     }
-    function best() {
-      var top = d.members.map(function (x) { return [x, d.sums.get(x.id).spendPaise]; }).filter(function (x) { return x[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-      return h('section', {}, h('h2', {}, 'Your best guests'), h('ol', { class: 'pairs' }, top.map(function (x) { return h('li', {}, h('span', {}, x[0].name), h('b', {}, ui.rupees(x[1]))); })));
-    }
     function goals(c) {
       var tg = d.cfg.milestones;
-      var list = [['redeemed', 'Rewards used', c.redemptions], ['given', 'Points given', c.given], ['black', 'Black members', c.black], ['spendRupees', 'Spent by members', c.spendRupees, true]];
+      var list = [['redeemed', 'Rewards used', c.redemptions], ['given', 'Points given', c.given], ['top', logic.TIERS[4].name + ' members', c.top], ['spendRupees', 'Spent by members', c.spendRupees, true]];
       function fmt(n, money) { return money ? ui.rupees(n * 100) : ui.num(n); }
       var edit = state.editGoals;
-      return h('section', { class: 'goals' }, h('div', { class: 'head' }, h('h2', {}, 'Milestones'),
+      return h('section', { class: 'goals' }, h('div', { class: 'head' }, h('h1', {}, 'Targets'),
         h('button', { type: 'button', class: 'link', onclick: function () { state.editGoals = !edit; draw(); } }, edit ? 'Cancel' : 'Edit')),
         edit ? h('form', { onsubmit: function (ev) {
           ev.preventDefault();
@@ -114,7 +149,7 @@
           })));
     }
     function reach(c) {
-      return h('section', {}, h('h2', {}, 'Worth a message'), h('ul', { class: 'rows' }, REACH.map(function (q) {
+      return h('section', {}, h('h2', {}, 'Worth a message'), h('ul', { class: 'rows' }, h('li', {}, h('div', {}, h('p', {}, 'Bottle running low'), h('p', { class: 'soft' }, d.due.length ? d.due.length + ' customers' : 'Nobody right now.')), d.due.length > 0 && h('button', { type: 'button', class: 'btn quiet', onclick: function () { open('refills'); } }, 'See them')), REACH.map(function (q) {
         var list = c[q.slug];
         return h('li', {}, h('div', {}, h('p', {}, q.label), h('p', { class: 'soft' }, list.length ? list.slice(0, 2).map(function (x) { return first(x.name); }).join(', ') + (list.length > 2 ? ' and ' + (list.length - 2) + ' more' : '') : 'Nobody right now.')),
           list.length > 0 && h('a', { class: 'btn quiet', href: ui.wa(q.note), target: '_blank', rel: 'noopener' }, 'Write'));
@@ -125,7 +160,7 @@
     function counter() {
       var results = h('div', {}), desk = h('section', { class: 'desk', id: 'desk' });
       function table() {
-        var PAGE = window.innerWidth < 960 ? 5 : 12;
+        var PAGE = window.innerWidth < 960 ? 5 : 8;
         var q = state.q.trim().toLowerCase(), digits = q.replace(/\s/g, '');
         var found = !q ? d.members : d.members.filter(function (m) {
           return m.name.toLowerCase().indexOf(q) >= 0 || m.code.toLowerCase().indexOf(q) >= 0 || (/^\d+$/.test(digits) && m.phone.indexOf(digits) >= 0);
@@ -139,7 +174,7 @@
             return h('li', {}, h('button', { type: 'button', 'aria-pressed': String(state.selected === m.id), onclick: function () {
               state.selected = m.id; if (state.desk !== 'redeem') state.desk = 'bill'; table(); drawDesk();
               if (window.innerWidth < 900) desk.scrollIntoView({ block: 'start', behavior: ui.reduced() ? 'auto' : 'smooth' });
-            } }, h('span', {}, h('b', {}, m.name), h('small', {}, m.code + ' · ' + logic.tierFor(t.spendPaise, t.visits).name)), h('span', { class: 'amt' }, ui.num(t.coins))));
+            } }, h('span', {}, h('b', {}, m.name), h('small', {}, m.code + ' · ' + logic.tierFor(t.earned).name)), h('span', { class: 'amt' }, ui.num(t.coins))));
           })) : h('p', { class: 'soft' }, 'No member matches. Try a name, member code or mobile number.'),
           pages > 1 && h('div', { class: 'pager' },
             h('button', { type: 'button', class: 'btn quiet', disabled: state.page === 0, onclick: turn(-1) }, 'Back'),

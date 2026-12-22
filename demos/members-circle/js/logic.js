@@ -1,10 +1,7 @@
 /* Pure rules. No DOM, no storage. All money is integer paise. All thresholds are demo placeholders. */
 (function (root) {
-  var TIERS = [
-    { name: 'Silver', spendPaise: 0, visits: 0 },
-    { name: 'Gold', spendPaise: 2500000, visits: 8 },
-    { name: 'Black', spendPaise: 7500000, visits: 20 }
-  ];
+  /* Leagues go by points earned in total, so using points never moves her down. */
+  var TIERS = [{ name: 'Silver', at: 0 }, { name: 'Gold', at: 1500 }, { name: 'Platinum', at: 3500 }, { name: 'Diamond', at: 6500 }, { name: 'Legend', at: 10000 }];
   /* MS Rewards numbers, taken from the developer specification v2.0. 1 point = 50 paise of shopping credit. */
   var RULES = { pointsPer100: 10, paisePerPoint: 50, minRedeem: 200, maxRedeemPct: 30, expiryDays: 180, welcome: 500, referralReg: 50, referralBuy: 400, referralMinPaise: 99900, refillLead: 5, refillBonus: 50, refillWindow: [-10, 14],
     welcomeLaunch: 500, welcomeNormal: 100, launchStart: '', launchEnd: '', holdDays: 7, regCap: 10, contentBudget: 20000 };
@@ -35,25 +32,27 @@
     { slug: 'shield', name: 'Day shield SPF 50', size: '50 ml', days: 35 }
   ];
 
-  function tierFor(spendPaise, visits) {
+  function tierFor(earned) {
     var i = 0;
-    TIERS.forEach(function (t, n) { if (spendPaise >= t.spendPaise || visits >= t.visits) i = n; });
+    TIERS.forEach(function (t, n) { if (earned >= t.at) i = n; });
     var next = TIERS[i + 1];
-    if (!next) return { index: i, name: TIERS[i].name, next: null, progress: 1, paiseLeft: 0, visitsLeft: 0 };
-    return {
-      index: i, name: TIERS[i].name, next: next.name,
-      progress: Math.min(1, Math.max(spendPaise / next.spendPaise, visits / next.visits)),
-      paiseLeft: next.spendPaise - spendPaise, visitsLeft: next.visits - visits
-    };
+    return { index: i, name: TIERS[i].name, next: next ? next.name : null, left: next ? next.at - earned : 0,
+      progress: next ? Math.max(0, (earned - TIERS[i].at) / (next.at - TIERS[i].at)) : 1 };
+  }
+  /* Everyone in order. by: 'coins' is what she holds now, 'earned' is everything she ever earned. */
+  function board(members, sums, by) {
+    return members.map(function (m) { var t = sums.get(m.id); return { m: m, coins: t.coins, earned: t.earned, tier: tierFor(t.earned) }; })
+      .sort(function (a, b) { return b[by] - a[by] || (a.m.name < b.m.name ? -1 : 1); }).map(function (x, i) { x.rank = i + 1; return x; });
   }
 
   function totals(member, entries) {
-    var t = { coins: 0, spendPaise: member.openingSpendPaise || 0, visits: member.openingVisits || 0, given: 0, redeemed: 0 };
+    var t = { coins: 0, spendPaise: member.openingSpendPaise || 0, visits: member.openingVisits || 0, given: 0, redeemed: 0, earned: purchasePoints(member.openingSpendPaise || 0) };
     entries.forEach(function (e) { add(t, e); });
     return t;
   }
   function add(t, e) {
     t.coins += e.coins;
+    if (e.kind !== 'redeem' && e.kind !== 'restore' && e.kind !== 'expire') t.earned += e.coins;
     if (e.coins > 0) t.given += e.coins; else t.redeemed -= e.coins;
     if (e.kind === 'purchase') { t.spendPaise += e.amountPaise; t.visits += 1; }
     if (e.kind === 'reverse') { t.spendPaise += e.amountPaise; if (e.full) t.visits -= 1; }
@@ -133,7 +132,7 @@
 
   /* The owner's numbers, and who is worth a message today. */
   function circle(members, sums, ledger, now) {
-    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, spend = 0, black = 0, lost = 0;
+    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, spend = 0, top = 0, lost = 0;
     ledger.forEach(function (e) {
       if (e.kind === 'restore') redeemed -= e.coins;
       else if (e.coins > 0) given += e.coins;
@@ -146,14 +145,14 @@
     });
     var welcome = [], near = [], away = [];
     members.forEach(function (m) {
-      var t = sums.get(m.id), tier = tierFor(t.spendPaise, t.visits), seen = last.get(m.id);
+      var t = sums.get(m.id), tier = tierFor(t.earned), seen = last.get(m.id);
       spend += t.spendPaise;
-      if (tier.name === 'Black') black++;
+      if (!tier.next) top++;
       if (!t.visits) welcome.push(m);
-      else if (tier.next && (tier.visitsLeft <= 1 || tier.paiseLeft <= 500000)) near.push(m);
+      else if (tier.next && tier.left <= 400) near.push(m);
       if (seen !== undefined && time - seen > 45 * DAY) away.push(m);
     });
-    return { given: given, redeemed: redeemed, live: given - redeemed - lost, redemptions: redemptions, black: black, spendRupees: Math.floor(spend / 100), welcome: welcome, near: near, away: away };
+    return { given: given, redeemed: redeemed, live: given - redeemed - lost, redemptions: redemptions, top: top, spendRupees: Math.floor(spend / 100), welcome: welcome, near: near, away: away };
   }
 
   /* Points a bill earns: 10 for every full 100 rupees, no fractions. */
@@ -276,7 +275,7 @@
   }
 
   var logic = { TIERS: TIERS, EARN: EARN, PRODUCTS: PRODUCTS, LADDER: LADDER, MILESTONES: MILESTONES, purchasePoints: purchasePoints, creditPaise: creditPaise,
-    maxRedeem: maxRedeem, lots: lots, friendState: friendState, referralBack: referralBack, referrals: referrals, referralEntries: referralEntries, earnState: earnState, dailyPrize: dailyPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
+    maxRedeem: maxRedeem, lots: lots, friendState: friendState, referralBack: referralBack, referrals: referrals, referralEntries: referralEntries, earnState: earnState, dailyPrize: dailyPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, board: board, totals: totals, summarise: summarise, dayKey: dayKey,
     normaliseReceipt: normaliseReceipt, receiptError: receiptError, parseRupees: parseRupees,
     escapeCell: escapeCell, parseCsv: parseCsv, phoneDigits: phoneDigits, checkImport: checkImport, circle: circle };
   root.logic = logic;

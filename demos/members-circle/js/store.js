@@ -1,6 +1,6 @@
 /* storageAdapter: the only module that touches localStorage. The live version swaps this file for a server API. */
 (function (root) {
-  var PREFIX = 'demo_v4_mc_', OLD = /^demo_v[123]_mc_/;
+  var PREFIX = 'demo_v5_mc_', OLD = /^demo_v[1234]_mc_/;
   var cache = {};
   var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   function ulid(now) {

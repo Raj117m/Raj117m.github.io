@@ -1,8 +1,13 @@
 /* Owner, Manage: rules, challenges, online orders, friends, members, reward codes, reports and staff. */
 (function () {
   var h = ui.h, db = storageAdapter, R = logic.RULES, P = programme;
-  var PARTS = { rules: 'Rules', challenges: 'Challenges', orders: 'Online orders', friends: 'Friends', members: 'Members', codes: 'Reward codes', reports: 'Reports', staff: 'Staff' };
-  var state = { part: 'rules', member: '', days: 30, range: 0, refund: '', form: false };
+  var MENU = [['Run it', [['orders', 'Online orders and refunds'], ['challenges', 'Start or stop a challenge'], ['friends', 'Who brought whom'], ['codes', 'Codes waiting, used or ended']]],
+    ['See results', [['reports', 'Points given and used, Excel files'], ['goals', 'Your own goals and how close they are']]],
+    ['Set up', [['rules', 'Points, limits, leagues and dates'], ['staff', 'Who can see what']]]];
+  ui.managePart = function (p) { if (p !== undefined) state.part = p; return state.part; };
+  ui.openMember = function (id) { state.part = 'members'; state.member = id; };
+  var PARTS = { goals: 'Targets', rules: 'Rules', challenges: 'Challenges', orders: 'Online orders', friends: 'Friends', members: 'Members', codes: 'Reward codes', reports: 'Reports', staff: 'Staff' };
+  var state = { part: '', member: '', days: 30, range: 0, refund: '', form: false };
   var ORDER = { pending: 'Waiting', completed: 'Completed', refunded: 'Refunded', cancelled: 'Cancelled' };
   function rows(list, empty) { return list.length ? h('ul', { class: 'rows' }, list) : h('p', { class: 'soft' }, empty); }
   function row(title, detail, end) { return h('li', {}, h('div', {}, h('p', {}, title), detail && h('p', { class: 'soft' }, detail)), end); }
@@ -13,7 +18,7 @@
   ui.manage = function (d, redraw, want) {
     var parts = P.ROLES[P.role].parts;
     if (want && PARTS[want]) state.part = want;
-    if (parts.indexOf(state.part) < 0) state.part = parts[0];
+    if (parts.length === 1) state.part = parts[0]; else if (parts.indexOf(state.part) < 0) state.part = '';
     function name(id) { var m = d.byId.get(id); return m ? m.name : 'Unknown'; }
     function text(id, label, attrs) { return h('div', { class: 'field' }, h('label', { for: id }, label), h('input', Object.assign({ id: id, name: id, autocomplete: 'off' }, attrs))); }
     function pickMember(id, value) {
@@ -48,24 +53,28 @@
           if (Object.keys(o).length) next.acts[a.slug] = Object.assign({}, (P.config().acts || {})[a.slug], o);
         });
         var bonus = logic.MILESTONES.map(function (m) { var n = whole(f['b-' + m[0]].value); if (n === null) bad = bad || 'Friend bonuses must be whole points.'; else if (n !== m[1]) ch.push(m[0] + ' friends bonus ' + m[1] + ' to ' + n); return n; });
+        var leagues = logic.TIERS.map(function (t, i) { if (!i) return 0; var n = whole(f['t-' + i].value); if (n === null) bad = bad || 'League points must be whole numbers.'; else if (n !== t.at) ch.push(t.name + ' league from ' + t.at + ' to ' + n); return n; });
+        if (!bad && leagues.some(function (n, i) { return i && n <= leagues[i - 1]; })) bad = 'Each league must need more points than the one before.';
         if (bad) { fail(ev, bad); return; }
         if (!ch.length) { ui.toast('Nothing was changed.'); return; }
-        next.bonus = bonus;
+        next.bonus = bonus; next.leagues = leagues;
         ui.toast('Saved as version ' + P.saveRules(next, ch) + '. It applies from now on.'); redraw();
       }
       var history = db.list('versions').sort(newest);
+      function num(x) { return text(x[0], x[1], { inputmode: 'numeric', value: value(x[0]) }); }
+      function fold(title, kids, opened) { return h('details', { class: 'fold', open: opened }, h('summary', {}, h('span', {}, title), ui.icon('next')), h('div', {}, kids)); }
       return [h('h1', {}, 'Rules'), h('p', { class: 'soft' }, 'Change any number yourself. Points already given stay as they are.'),
         form('rules', save, [
-          h('div', { class: 'grid' }, MAIN.map(function (x) { return text(x[0], x[1], { inputmode: 'numeric', value: value(x[0]) }); }),
+          fold('Points and bills', h('div', { class: 'grid' }, MAIN.slice(0, 6).map(num)), true),
+          fold('Leagues', [h('p', { class: 'soft' }, 'Points a customer must earn in total to enter. Everyone starts in ' + logic.TIERS[0].name + '.'), h('div', { class: 'grid' }, logic.TIERS.slice(1).map(function (t, i) { return text('t-' + (i + 1), t.name, { inputmode: 'numeric', value: t.at }); }))]),
+          fold('Welcome points', [h('div', { class: 'grid' }, MAIN.slice(11).map(num),
             text('launchStart', 'Launch starts', { type: 'date', value: R.launchStart }), text('launchEnd', 'Launch ends', { type: 'date', value: R.launchEnd })),
-          h('p', { class: 'soft' }, 'New members get ' + R.welcome + ' points today' + (P.launchOn() ? ', because the launch is running.' : '.')),
-          h('h2', {}, 'Ways to earn'),
-          h('ul', { class: 'rows acts-edit' }, logic.EARN.map(function (a) {
+          h('p', { class: 'soft' }, 'New members get ' + R.welcome + ' points today' + (P.launchOn() ? ', because the launch is running.' : '.'))]),
+          fold('Ways to earn', [h('div', { class: 'grid' }, MAIN.slice(10, 11).map(num)), h('ul', { class: 'rows acts-edit' }, logic.EARN.map(function (a) {
             return h('li', {}, h('label', { class: 'tick' }, h('input', { type: 'checkbox', name: 'on-' + a.slug, checked: a.on !== false }), a.title),
               h('div', { class: 'nums' }, typeof a.pts === 'number' && h('label', {}, 'Points', h('input', { name: 'p-' + a.slug, inputmode: 'numeric', value: a.pts })), a.limit && a.per === 'month' && h('label', {}, 'A month', h('input', { name: 'l-' + a.slug, inputmode: 'numeric', value: a.limit }))));
-          }), h('li', {}, h('div', {}, h('p', {}, 'Likes, follows and shares'), h('p', { class: 'soft' }, 'Off. Instagram and Facebook give no safe way to check them.')))),
-          h('h2', {}, 'Bonuses for bringing friends'),
-          h('div', { class: 'grid' }, logic.MILESTONES.map(function (m) { return text('b-' + m[0], m[0] + ' friends', { inputmode: 'numeric', value: m[1] }); })),
+          }), h('li', {}, h('div', {}, h('p', {}, 'Likes, follows and shares'), h('p', { class: 'soft' }, 'Off. Instagram and Facebook give no safe way to check them.'))))]),
+          fold('Friends', h('div', { class: 'grid' }, MAIN.slice(6, 10).map(num), logic.MILESTONES.map(function (m) { return text('b-' + m[0], 'Bonus at ' + m[0] + ' friends', { inputmode: 'numeric', value: m[1] }); }))),
           h('button', { type: 'submit', class: 'btn' }, 'Save rules'), error()]),
         h('h2', { class: 'gap' }, 'Earlier versions'), rows(history.map(function (v) { return row('Version ' + v.v, ui.date(v.at, true) + ' · ' + v.by + ' · ' + v.changes.join('; ')); }), 'This is version 1. Every change you save is kept here.')];
     }
@@ -140,12 +149,12 @@
       var m = state.member && d.byId.get(state.member) || d.members[0], list = mine(m.id).sort(newest), t = d.sums.get(m.id), exp = logic.nextExpiry(list, d.now), ref = logic.referrals(list);
       var wait = d.claims.filter(function (c) { return c.memberId === m.id && c.status === 'pending'; }).reduce(function (n, c) { return n + (c.pts || P.act(c.act).pts); }, 0) + db.query('orders', function (o) { return o.memberId === m.id && o.status === 'pending'; }).reduce(function (n, o) { return n + logic.purchasePoints(o.net); }, 0);
       var held = db.query('vouchers', function (v) { return v.memberId === m.id && v.status === 'reserved'; }).reduce(function (n, v) { return n + v.points; }, 0), asks = db.query('requests', function (q) { return q.status === 'waiting'; });
-      var facts = [['Points', ui.num(t.coins)], ['Waiting', ui.num(wait)], ['Held by a code', ui.num(held)], ['Expiring next', exp ? ui.num(exp.points) + ' on ' + ui.date(exp.at) : 'None'], ['Friends who shopped', ref.purchased], ['Agreed to terms', m.consent ? 'Version ' + m.consent.v : 'Not recorded']];
-      return [h('h1', {}, 'Members'),
+      var facts = [['League', logic.tierFor(t.earned).name], ['Points now', ui.num(t.coins)], ['All points earned', ui.num(t.earned)], ['Waiting', ui.num(wait)], ['Held by a code', ui.num(held)], ['Expiring next', exp ? ui.num(exp.points) + ' on ' + ui.date(exp.at) : 'None'], ['Friends who shopped', ref.purchased], ['Agreed to terms', m.consent ? 'Version ' + m.consent.v : 'Not recorded']];
+      return [h('div', { class: 'title' }, ui.crest(logic.tierFor(t.earned).index, 60), h('h1', {}, m.name)),
         P.role === 'owner' && asks.length > 0 && [h('h2', {}, 'Support is asking'), rows(asks.map(function (q) { return row(h('span', {}, h('b', {}, name(q.memberId)), ' ' + (q.points > 0 ? '+' : '') + q.points), q.reason, h('div', { class: 'acts' }, btn('Approve', function () { P.decideRequest(q.id, true); redraw(); }), btn('Decline', function () { P.decideRequest(q.id, false); redraw(); }, true))); }))],
-        form('finder', function (ev, f) { var x = find(f['m-who'].value); if (!x) { fail(ev, 'No member matches.'); return; } state.member = x.id; redraw(); }, [pickMember('m-who', m.code + ' ' + m.name), h('button', { type: 'submit', class: 'btn' }, 'Open'), error()]),
+        P.role !== 'owner' && form('finder', function (ev, f) { var x = find(f['m-who'].value); if (!x) { fail(ev, 'No member matches.'); return; } state.member = x.id; redraw(); }, [pickMember('m-who', m.code + ' ' + m.name), h('button', { type: 'submit', class: 'btn' }, 'Open'), error()]),
         t.coins < 0 && h('p', { class: 'note' }, 'She is below zero after a refund. She cannot use points until this is cleared.'), m.paused && h('p', { class: 'note' }, 'Paused: ' + m.paused),
-        h('h2', { class: 'gap' }, m.name), h('ul', { class: 'pairs' }, facts.map(function (f) { return h('li', {}, h('span', {}, f[0]), h('b', {}, String(f[1]))); })),
+        h('ul', { class: 'pairs' }, facts.map(function (f) { return h('li', {}, h('span', {}, f[0]), h('b', {}, String(f[1]))); })),
         h('div', { class: 'cols' }, h('section', {}, h('h2', {}, 'Correct her points'),
           form('fix', function (ev, f) { var n = whole(f['x-pts'].value), r = P.correct(m.id, n && (f['x-dir'].value === 'less' ? -n : n), f['x-why'].value); if (r.error) { fail(ev, r.error); return; } ui.toast(r.asked ? 'Sent to the owner to approve.' : 'Corrected. She can see the reason.'); redraw(); }, [
             h('div', { class: 'two' }, h('div', {}, h('label', { for: 'x-dir' }, 'Change'), h('select', { id: 'x-dir', name: 'x-dir' }, h('option', { value: 'more' }, 'Add'), h('option', { value: 'less' }, 'Take away'))), text('x-pts', 'Points', { inputmode: 'numeric', placeholder: '100' })),
@@ -185,7 +194,11 @@
     }
 
     return h('div', { class: 'manage' },
-      parts.length > 1 && ui.seg(parts.map(function (k) { return [k, PARTS[k]]; }), state.part, function (k) { state.part = k; redraw(); window.scrollTo(0, 0); }, 'Manage'),
-      h('section', { 'data-part': state.part }, { rules: rules, challenges: challenges, orders: orders, friends: friends, members: members, codes: codes, reports: reports, staff: staff }[state.part]()));
+      !state.part && [h('h1', {}, 'More'), h('div', { class: 'menus' }, MENU.map(function (g) {
+        var list = g[1].filter(function (x) { return parts.indexOf(x[0]) >= 0; });
+        return list.length > 0 && h('section', {}, h('h2', {}, g[0]), h('ul', { class: 'go' }, list.map(function (x) { return h('li', {}, h('button', { type: 'button', 'data-go': x[0], onclick: function () { state.part = x[0]; redraw(true); window.scrollTo(0, 0); } }, h('span', {}, h('b', {}, PARTS[x[0]]), h('small', {}, x[1])), ui.icon('next'))); })));
+      }))],
+      state.part && parts.length > 1 && h('button', { type: 'button', class: 'back', onclick: function () { if (state.part === 'members') { d.toBoard(); return; } state.part = ''; redraw(true); window.scrollTo(0, 0); } }, ui.icon('back'), state.part === 'members' ? 'Customers' : 'More'),
+      state.part && h('section', { 'data-part': state.part }, { goals: d.goals, rules: rules, challenges: challenges, orders: orders, friends: friends, members: members, codes: codes, reports: reports, staff: staff }[state.part]()));
   };
 })();

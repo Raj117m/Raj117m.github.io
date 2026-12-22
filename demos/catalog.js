@@ -22,7 +22,7 @@ const catalog = [
  },
  {
   "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
-  "line": "A rewards wallet that opens from a WhatsApp message, with no app and no login. Members earn points (purchases, reviews, photos, games, referrals), use them with a reward code, and see how much is left in their own bottle before it runs out. The owner sends offers, adds points at the counter, approves posts and sees who needs a refill.",
+  "line": "A rewards wallet that opens from a WhatsApp message, with no app and no login. Members earn points (purchases, reviews, photos, games, referrals), use them with a reward code, and see how much is left in their own bottle before it runs out. Five leagues from Silver to Legend and a points leaderboard. The owner sends offers, adds points at the counter, approves posts and sees who needs a refill.",
   "types": [
    "social",
    "data"
@@ -30,8 +30,12 @@ const catalog = [
   "url": "https://raj117m.github.io/demos/members-circle/",
   "extra": [
    [
-    "Owner view",
-    "https://raj117m.github.io/demos/members-circle/#owner"
+    "Member link",
+    "https://raj117m.github.io/demos/members-circle/member.html"
+   ],
+   [
+    "Owner link",
+    "https://raj117m.github.io/demos/members-circle/owner.html"
    ],
    [
     "Rewards page",
