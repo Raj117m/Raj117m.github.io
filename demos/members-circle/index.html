@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Members' Circle · software demo</title>
-<meta name="description" content="Demo of members' circle software for a salon-led skin and hair care brand. All data is fictional.">
+<title>MS Rewards · Members' Circle demo</title>
+<meta name="description" content="Demo of a rewards and refill-reminder app for a salon-led skin and hair care brand. All data is fictional.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FAF6EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%2315110F'/%3E%3Cg fill='%23C9A45C'%3E%3Cellipse cx='16' cy='9' rx='4' ry='6'/%3E%3Cellipse cx='16' cy='9' rx='4' ry='6' transform='rotate(72 16 16)'/%3E%3Cellipse cx='16' cy='9' rx='4' ry='6' transform='rotate(144 16 16)'/%3E%3Cellipse cx='16' cy='9' rx='4' ry='6' transform='rotate(216 16 16)'/%3E%3Cellipse cx='16' cy='9' rx='4' ry='6' transform='rotate(288 16 16)'/%3E%3C/g%3E%3C/svg%3E">
@@ -15,15 +15,20 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <div class="brand"><span class="wordmark">Monisha Sarage</span><span class="product">Members' Circle · concept demo by ATOMZ, not official</span></div>
+  <div class="brand"><span class="wordmark">Monisha Sarage</span><span class="product">MS Rewards (Members' Circle) · concept demo by ATOMZ, not official</span></div>
   <nav class="roles" aria-label="Demo screens">
     <a href="#member">Member</a>
     <a href="#owner">Owner</a>
+    <a href="#rewards">Rewards</a>
   </nav>
   <a class="inside-btn" href="#inside">What's inside</a>
 </header>
 <main id="main" tabindex="-1"><noscript><p>This demo needs JavaScript.</p></noscript></main>
 <footer class="foot">
+  <div class="tools">
+    <button type="button" class="bx bx-fill" id="reset"><span>Reset demo</span></button>
+    <button type="button" class="bx bx-fill" id="bulk"><span>Add 2,500 test members</span></button>
+  </div>
   <p id="toast" role="status" aria-live="polite"></p>
   <p class="muted">Concept demo prepared by ATOMZ. Every person and figure here is fictional. This is not an official Monisha Sarage release.</p>
 </footer>
@@ -31,6 +36,7 @@
 <script src="js/logic.js"></script>
 <script src="js/seed.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/people.js"></script>
 <script src="js/member.js"></script>
 <script src="js/owner.js"></script>
 <script src="js/pages.js"></script>

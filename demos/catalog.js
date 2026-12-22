@@ -22,7 +22,7 @@ const catalog = [
  },
  {
   "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
-  "line": "A loyalty system that lives in the salon's WhatsApp group: 2,500 members get coins on every visit and members-only offers, with no app and no login. The owner's dashboard sends offers to WhatsApp, awards and redeems coins, tracks coins given, redeemed and live, and sets its own milestones.",
+  "line": "A points and rewards system for the salon's WhatsApp community: every action earns points (purchases, reviews, photos, games, referrals), members redeem with a reward code, and each woman gets her own refill reminder based on how fast she finishes a bottle. The owner's dashboard handles the counter, claims and reminders.",
   "types": [
    "social",
    "data"
@@ -34,11 +34,15 @@ const catalog = [
     "https://raj117m.github.io/demos/members-circle/#owner"
    ],
    [
+    "Rewards page",
+    "https://raj117m.github.io/demos/members-circle/#rewards"
+   ],
+   [
     "What's inside",
     "https://raj117m.github.io/demos/members-circle/#inside"
    ]
   ],
-  "note": "Concept demo with fictional data. No login; members get coins and offers on WhatsApp.",
+  "note": "Concept demo with fictional data. Not official. Data stays in this browser.",
   "id": 2
  },
  {
