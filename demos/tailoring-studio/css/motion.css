@@ -344,3 +344,16 @@ dialog{max-height:100dvh;height:100dvh}
   .swatch.primed .weave{background-image:none;opacity:0}
   *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}
 }
+
+/* Wordmark: THE above TAILORING STUDIO, bold capitals */
+.wm,.textile .signature .word{font-family:"Times New Roman",Tinos,"Liberation Serif","Noto Serif",serif;font-weight:700;text-transform:uppercase;color:inherit}
+.wm b,.word b{font-weight:700;display:block;white-space:nowrap}
+.wm small,.word small{display:block;font-size:.5em;font-weight:700;color:inherit;opacity:1;white-space:nowrap}
+header .brand{letter-spacing:0;gap:9px}
+header .brand .wm{display:flex;flex-direction:column;align-items:center;gap:.12em;line-height:1;color:#000;padding-left:0;font-size:clamp(14px,4.4vw,21px)}
+header .brand .wm small,header .brand .wm b{letter-spacing:.04em}
+header .brand .wm small{font-size:.64em}
+.textile{container-type:inline-size}
+.textile .signature .word{display:block;max-width:none;width:max-content;margin:0 auto;padding:.34em .55em .38em;border:max(3px,.07em) solid #fff;color:#fff;line-height:1;text-shadow:none;font-size:clamp(17px,6.3cqw,52px);letter-spacing:.03em}
+.textile .signature .word small{margin:0 0 .3em;text-align:center;padding:0;letter-spacing:.1em}
+@media(max-width:380px){header .brand .wm{font-size:13px}header .brand img{width:25px}}

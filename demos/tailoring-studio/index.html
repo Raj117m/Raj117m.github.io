@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#eeeeee">
   <title>The Tailoring Studio</title>
   <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="css/studio.css?v=8">
-  <link rel="stylesheet" href="css/motion.css?v=8">
+  <link rel="stylesheet" href="css/studio.css?v=9">
+  <link rel="stylesheet" href="css/motion.css?v=9">
   <!-- Workroom layout -->
   <style>
 
@@ -859,8 +859,8 @@ const paths={
 };
 const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const mark='<img src="assets/mark.svg" alt="" width="36" height="39">';
-const brand=`<div class="brand">${mark}<span>The Tailoring Studio</span></div>`;
-const textile=`<div class="textile fabric"><div class="signature">${mark}<div class="word"><span>The</span> Tailoring Studio</div></div></div>`;
+const brand=`<div class="brand">${mark}<span class="wm"><small>The</small><b>Tailoring Studio</b></span></div>`;
+const textile=`<div class="textile fabric"><div class="signature">${mark}<div class="word"><small>The</small><b>Tailoring Studio</b></div></div></div>`;
 const btn=(action,html,cls='',data='')=>`<button type="button" class="${cls}" data-act="${action}" ${data}>${html}</button>`;
 const options=(arr,sel)=>arr.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('');
 const stageOptions=(sel,list=Book.order.filter(k=>Book.base(k)===k))=>list.map(i=>`<option value="${i}" ${String(i)===String(sel)?'selected':''}>${label(i)}${list.includes(Book.twin[i])?' (after trial)':''}</option>`).join('');
