@@ -1,43 +1,45 @@
 /* The owner's control room. The header and tabs stay; a tap redraws only the part under them. */
 (function () {
   var h = ui.h, db = storageAdapter, R = logic.RULES;
-  var state = { tab: 'today', q: '', page: 0, selected: null, desk: 'bill', csv: null, product: 'shampoo', editGoals: false,
+  var state = { tab: 'today', q: '', page: 0, selected: null, desk: 'bill', csv: null, product: 'shampoo', editGoals: false, type: 'all', ask: null,
     offer: { title: '', detail: '', audience: 'all' } };
   var SAMPLE_CSV = 'name,phone,spend_rupees,visits\nDemo Guest One,0000070001,4500,2\n"=HYPERLINK(""x"")",0000070002,0,0\nNo Phone,123,abc,1\nDemo Guest Two,0000000001,,';
-  var TABS = [['today', 'Today'], ['counter', 'Counter'], ['refills', 'Refills'], ['review', 'Review']];
+  var TABS = [['today', 'Today'], ['counter', 'Counter'], ['refills', 'Refills'], ['review', 'Review'], ['manage', 'Manage']];
   var AUD = { all: 'All members', Gold: 'Gold and Black', Black: 'Black only' };
   var REACH = [
     { slug: 'welcome', label: 'New, never visited', note: 'Welcome to MS Rewards. Your points are waiting; come by this week for your first ritual. (Demo message)' },
     { slug: 'near', label: 'One step from the next tier', note: 'You are one step from your next tier. Visit this week and it is yours. (Demo message)' },
     { slug: 'away', label: 'Not seen for 45 days', note: 'We have missed you. Your points are still here whenever you are ready. (Demo message)' }
   ];
-  var act = {}, product = {};
-  logic.EARN.forEach(function (a) { act[a.slug] = a; });
+  var product = {}, P = programme;
   logic.PRODUCTS.forEach(function (p) { product[p.slug] = p; });
   function first(name) { return name.split(' ')[0]; }
   function short(name) { var p = name.split(' '); return p[0] + (p[1] ? ' ' + p[1].charAt(0) + '.' : ''); }
   function reachFor(aud, total) { return Math.round(total * (aud === 'Black' ? 0.08 : aud === 'Gold' ? 0.35 : 1)); }
 
-  ui.views.owner = function (tab) {
+  ui.views.owner = function (tab, part) {
     if (TABS.some(function (t) { return t[0] === tab; })) state.tab = tab;
     var body = h('div', { class: 'body' }), bar = h('div', { class: 'owner-bar' }), d;
     function read() {
       var members = db.list('members'), ledger = db.list('ledger'), sums = logic.summarise(members, ledger), now = new Date();
       var refills = logic.refills(ledger.filter(function (e) { return e.kind === 'purchase' && e.product; }), now);
       return { members: members, ledger: ledger, sums: sums, now: now, refills: refills, cfg: db.get('settings', 'config'), byId: new Map(members.map(function (x) { return [x.id, x]; })),
-        waiting: db.query('claims', function (c) { return c.status === 'pending'; }),
+        claims: db.list('claims'), waiting: db.query('claims', function (c) { return c.status === 'pending'; }),
         due: refills.filter(function (r) { return (r.state === 'due' || r.state === 'late') && !db.get('nudges', nudgeId(r)); }).sort(function (a, b) { return a.daysLeft - b.daysLeft; }) };
     }
     function nudgeId(r) { return r.memberId + '|' + r.product + '|' + r.last; }
     function draw(entering) {
       people.releaseCodes();
       d = read();
-      bar.replaceChildren(ui.tabs(TABS.map(function (t) {
+      var role = P.ROLES[P.role], shown = TABS.filter(function (t) { return role.tabs.indexOf(t[0]) >= 0; });
+      if (role.tabs.indexOf(state.tab) < 0) state.tab = shown[0][0];
+      bar.replaceChildren(ui.put(document.createDocumentFragment(), [P.role !== 'owner' && h('p', { class: 'as' }, 'You see what ' + role.name + ' sees.', h('button', { type: 'button', class: 'link', onclick: function () { P.role = 'owner'; state.tab = 'manage'; draw(true); } }, 'Back to owner')), ui.tabs(shown.map(function (t) {
         var n = t[0] === 'refills' ? d.due.length : t[0] === 'review' ? d.waiting.length : 0;
         return [t[0], [t[1], n > 0 && h('i', { class: 'n' }, n)]];
-      }), state.tab, function (t) { if (t === state.tab) return; state.tab = t; draw(true); window.scrollTo(0, 0); }, 'Owner screens'));
-      body.replaceChildren(h('div', { class: 'view' + (entering ? ' enter' : '') }, { today: today, counter: counter, refills: refills, review: review }[state.tab]()));
+      }), state.tab, function (t) { if (t === state.tab) return; state.tab = t; draw(true); window.scrollTo(0, 0); }, 'Owner screens')]));
+      body.replaceChildren(h('div', { class: 'view' + (entering ? ' enter' : '') }, { today: today, counter: counter, refills: refills, review: review, manage: manage }[state.tab]()));
     }
+    function manage() { var want = part; part = ''; return ui.manage(d, function (entering) { draw(entering === true); }, want); }
 
     /* ---- Today ---- */
     function today() {
@@ -45,7 +47,7 @@
       var facts = [
         ['On WhatsApp', ui.num(d.cfg.whatsappMembers), 'Members already in the salon’s WhatsApp group.'],
         ['Points given', ui.num(c.given), 'Every point ever added, from bills, friends, posts and reviews.'],
-        ['Points used', ui.num(c.redeemed), 'Points members have spent. 1 point takes ₹0.50 off a bill.'],
+        ['Points used', ui.num(c.redeemed), 'Points members have spent. 1 point takes ₹' + (R.paisePerPoint / 100).toFixed(2) + ' off a bill.'],
         ['Still to be used', ui.rupees(logic.creditPaise(c.live)), 'What the points in members’ wallets are worth today.']
       ];
       var hero = h('section', { class: 'band' },
@@ -154,6 +156,7 @@
           ev.preventDefault();
           var f = ev.target.elements, error = logic.receiptError(f.receipt.value, d.ledger), paise = logic.parseRupees(f.amount.value), points = paise ? logic.purchasePoints(paise) : 0, item = product[f.bottle.value], extra = 0, at = new Date().toISOString();
           if (!error && !paise) error = 'Enter the bill in rupees, for example 1850.';
+          if (!error && m.paused) error = 'This member is paused: ' + m.paused;
           if (!error && !points) error = 'A bill under ₹100 earns no points.';
           if (error) { fail(ev, error); return; }
           var mine = item && d.refills.filter(function (r) { return r.memberId === m.id && r.product === item.slug; })[0];
@@ -177,6 +180,7 @@
           ev.preventDefault();
           var f = ev.target.elements, error = logic.receiptError(f.receipt.value, d.ledger), pts = /^\d+$/.test(f.points.value.trim()) ? +f.points.value : 0, paise = logic.parseRupees(f.bill.value) || 0, most = logic.maxRedeem(have, paise);
           if (!error && !paise) error = 'Enter the bill in rupees.';
+          if (!error && m.paused) error = 'This member is paused: ' + m.paused;
           if (!error && !pts) error = 'Enter a whole number of points.';
           if (!error && pts < R.minRedeem) error = 'The least that can be used is ' + R.minRedeem + ' points.';
           if (!error && pts > have) error = 'She has ' + ui.num(have) + ' points.';
@@ -191,6 +195,19 @@
           }), field('r-receipt', 'Receipt number', 'text', 'INV-2042')),
           field('r-points', 'Points to use', 'numeric', '600'),
           live, h('button', { type: 'submit', class: 'btn wide' }, 'Use points'), h('p', { class: 'error', role: 'alert' }));
+      }
+      function empties(m) {
+        var a = P.act('empties');
+        return h('form', { novalidate: true, onsubmit: function (ev) {
+          ev.preventDefault();
+          var n = +ev.target.elements.empties.value || 0;
+          if (a.on === false) { fail(ev, 'Empties are switched off in Rules.'); return; }
+          if (m.paused) { fail(ev, 'This member is paused: ' + m.paused); return; }
+          if (n < 5 || n % 5) { fail(ev, 'Points are given for every 5 empties. Count again.'); return; }
+          db.upsert('ledger', { memberId: m.id, kind: 'earn', act: 'empties', coins: a.pts * n / 5, amountPaise: 0, receiptId: '', note: 'Brought back ' + n + ' empties', at: new Date().toISOString() });
+          P.log('Checked ' + n + ' empties from ' + m.name);
+          saved(a.pts * n / 5 + ' points added for ' + n + ' empties.');
+        } }, h('p', { class: 'soft' }, 'Look at each bottle first. Every 5 bring ' + a.pts + ' points.'), field('e-empties', 'Empty bottles', 'numeric', '5'), h('button', { type: 'submit', class: 'btn wide' }, 'Add points'), h('p', { class: 'error', role: 'alert' }));
       }
       function code() {
         return h('form', { novalidate: true, onsubmit: function (ev) {
@@ -208,20 +225,24 @@
       function guest() {
         return h('form', { novalidate: true, onsubmit: function (ev) {
           ev.preventDefault();
-          var f = ev.target.elements, made = people.register(f.guest.value, f.phone.value, f.friend.value);
+          var f = ev.target.elements;
+          if (!f.agree.checked) { fail(ev, 'Show her the terms first, then tick the box.'); return; }
+          var made = people.register(f.guest.value, f.phone.value, f.friend.value, { whatsapp: f.wa.checked });
           if (made.error) { fail(ev, made.error); return; }
           state.selected = made.member.id; state.desk = 'bill';
           saved(first(made.member.name) + ' has joined with ' + R.welcome + ' points.');
         } }, h('p', { class: 'soft' }, 'For a walk-in, or someone who only comes once. She starts with ' + R.welcome + ' points.'),
           field('g-guest', 'Name', 'text', 'Asha Rao'), field('g-phone', 'Mobile number', 'numeric', '00000 70011'), field('g-friend', 'Friend’s code, if she has one', 'text', 'MC-1001'),
+          h('label', { class: 'tick' }, h('input', { type: 'checkbox', name: 'agree' }), h('span', {}, 'She has read the ', h('a', { href: '#help' }, 'terms'), ' and agrees')),
+          h('label', { class: 'tick' }, h('input', { type: 'checkbox', name: 'wa' }), 'She wants offers on WhatsApp'),
           h('button', { type: 'submit', class: 'btn wide' }, 'Join her up'), h('p', { class: 'error', role: 'alert' }));
       }
       function drawDesk() {
-        var m = state.selected && db.get('members', state.selected), needs = state.desk === 'bill' || state.desk === 'redeem';
+        var m = state.selected && db.get('members', state.selected), needs = state.desk === 'bill' || state.desk === 'redeem' || state.desk === 'empties';
         desk.replaceChildren(ui.put(document.createDocumentFragment(), [
-          ui.seg([['bill', 'Add'], ['redeem', 'Use'], ['code', 'Code'], ['guest', 'New guest']], state.desk, function (x) { state.desk = x; drawDesk(); }, 'Counter'),
+          ui.seg([['bill', 'Add'], ['redeem', 'Use'], ['empties', 'Empties'], ['code', 'Code'], ['guest', 'New']], state.desk, function (x) { state.desk = x; drawDesk(); }, 'Counter'),
           needs && m && h('div', { class: 'whois' }, h('h2', {}, m.name), h('p', { class: 'soft' }, ui.num(d.sums.get(m.id).coins) + ' points · ' + d.sums.get(m.id).visits + (d.sums.get(m.id).visits === 1 ? ' visit' : ' visits'))),
-          needs && !m ? h('p', { class: 'soft wait' }, 'Pick a member from the list first.') : { bill: bill, redeem: use, code: code, guest: guest }[state.desk](m)
+          needs && !m ? h('p', { class: 'soft wait' }, 'Pick a member from the list first.') : { bill: bill, empties: empties, redeem: use, code: code, guest: guest }[state.desk](m)
         ]));
       }
       if (!state.selected && d.members[0]) state.selected = d.members[0].id;
@@ -292,27 +313,31 @@
     }
 
     /* ---- Review: a post pays once, and only after somebody has looked at it ---- */
+    var WORD = { approved: 'Approved', rejected: 'Declined', clarify: 'Asked for more', reversed: 'Taken back' };
     function review() {
-      var done = db.query('claims', function (c) { return c.status !== 'pending'; }).sort(function (a, b) { return a.decidedAt < b.decidedAt ? 1 : -1; }).slice(0, 6);
-      function decide(c, ok) {
-        return function () {
-          var cur = db.get('claims', c.id), at = new Date().toISOString();
-          if (!cur || cur.status !== 'pending') { draw(); return; }
-          db.upsert('claims', Object.assign({}, cur, { status: ok ? 'approved' : 'rejected', decidedAt: at }));
-          if (ok) db.upsert('ledger', { memberId: cur.memberId, kind: 'earn', act: cur.act, claimId: cur.id, coins: act[cur.act].pts, amountPaise: 0, receiptId: '', note: act[cur.act].title, at: at });
-          ui.toast(ok ? act[cur.act].pts + ' points added for ' + first(d.byId.get(cur.memberId).name) + '.' : 'Declined. No points added.');
-          draw();
-        };
+      function keep(c) { return state.type === 'all' || c.act === state.type; }
+      var done = d.claims.filter(function (c) { return c.status !== 'pending' && keep(c); }).sort(function (a, b) { return a.decidedAt < b.decidedAt ? 1 : -1; }).slice(0, 8);
+      var kinds = d.claims.map(function (c) { return c.act; }).filter(function (x, i, all) { return all.indexOf(x) === i; }), wait = d.waiting.filter(keep), spent = P.contentUsed();
+      function go(c, status, note, say) {
+        var r = P.decide(c.id, status, note);
+        if (r.error) { ui.toast(r.error); return; }
+        state.ask = null; ui.toast(say || r.pts + ' points added for ' + first(d.byId.get(c.memberId).name) + '.'); draw();
       }
+      function open(c, status) { return function () { state.ask = state.ask && state.ask.id === c.id && state.ask.status === status ? null : { id: c.id, status: status }; draw(); }; }
       function row(c) {
-        var x = d.byId.get(c.memberId), a = act[c.act];
-        return h('li', { class: 'claim' }, h('div', {}, h('p', {}, h('b', {}, x.name)), h('p', {}, a.title), h('p', { class: 'soft proof' }, c.proof), c.status === 'pending' && h('p', { class: 'soft' }, ui.date(c.at, true))),
-          c.status === 'pending' ? h('div', { class: 'acts' }, h('button', { type: 'button', class: 'btn', onclick: decide(c, true) }, 'Give ' + a.pts), h('button', { type: 'button', class: 'btn quiet', onclick: decide(c, false) }, 'Decline'))
-            : h('span', { class: c.status === 'approved' ? 'amt' : 'soft' }, c.status === 'approved' ? '+' + a.pts : 'Declined'));
+        var x = d.byId.get(c.memberId), a = P.act(c.act), pts = c.pts || a.pts, live = c.status === 'pending', twin = live && c.act !== 'whatsapp' && P.repeated(c.proof, c.id), asked = state.ask && state.ask.id === c.id && state.ask;
+        return h('li', { class: 'claim' }, h('div', {}, h('p', {}, h('b', {}, x.name)), h('p', {}, a.title), h('p', { class: 'soft proof' }, c.proof),
+          live && h('p', { class: 'soft' }, ui.date(c.at, true) + (c.reuse === undefined ? '' : c.reuse ? ' · you may repost it' : ' · do not repost it')), twin && h('p', { class: 'error' }, 'The same thing was sent before.'),
+          c.note && h('p', { class: 'soft' }, 'Reason: ' + c.note),
+          asked && h('form', { novalidate: true, onsubmit: function (ev) { ev.preventDefault(); go(c, asked.status, ev.target.elements.note.value.trim(), asked.status === 'clarify' ? 'She has been asked. It comes back here when she answers.' : asked.status === 'reversed' ? 'Points taken back.' : 'Declined. No points added.'); } },
+            h('label', { for: 'note' }, asked.status === 'clarify' ? 'What is missing?' : 'Reason, she will see it'), h('input', { id: 'note', name: 'note', autocomplete: 'off', placeholder: asked.status === 'clarify' ? 'The product is not visible' : 'Not an original photo' }), h('button', { type: 'submit', class: 'btn' }, 'Send'))),
+          live ? h('div', { class: 'acts' }, h('button', { type: 'button', class: 'btn', onclick: function () { go(c, 'approved', ''); } }, 'Give ' + pts), h('button', { type: 'button', class: 'btn quiet', onclick: open(c, 'clarify') }, 'Ask'), h('button', { type: 'button', class: 'btn quiet', onclick: open(c, 'rejected') }, 'Decline'))
+            : h('div', { class: 'acts' }, h('span', { class: c.status === 'approved' ? 'amt' : 'soft' }, c.status === 'approved' ? '+' + pts : WORD[c.status]), c.status === 'approved' && h('button', { type: 'button', class: 'link', onclick: open(c, 'reversed') }, 'Take back')));
       }
       return h('div', { class: 'cols' },
-        h('section', {}, h('h1', {}, 'Posts and reviews'), h('p', { class: 'soft' }, 'She gets points only after you say yes, and only once.'),
-          d.waiting.length ? h('ul', { class: 'rows' }, d.waiting.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).map(row)) : h('p', {}, 'Nothing to check.')),
+        h('section', {}, h('h1', {}, 'Posts and reviews'), h('p', { class: 'soft' }, 'She gets points only after you say yes, and only once. Posts have used ' + ui.num(spent) + ' of ' + ui.num(R.contentBudget) + ' points this month.'),
+          h('label', { for: 'r-type' }, 'Show'), h('select', { id: 'r-type', onchange: function (e) { state.type = e.target.value; draw(); } }, h('option', { value: 'all' }, 'Everything'), kinds.map(function (k) { return h('option', { value: k, selected: state.type === k }, P.act(k).title); })),
+          wait.length ? h('ul', { class: 'rows' }, wait.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).map(row)) : h('p', { class: 'soft wait' }, 'Nothing to check.')),
         h('section', {}, h('h2', {}, 'Already decided'), done.length ? h('ul', { class: 'rows' }, done.map(row)) : h('p', { class: 'soft' }, 'Your decisions show up here.')));
     }
 

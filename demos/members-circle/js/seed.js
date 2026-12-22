@@ -66,13 +66,13 @@
       ledger.push(entry(meera, 'purchase', 80, now + d * DAY, { amountPaise: 85000, product: 'shampoo', receiptId: 'DEMO-1S' + k, note: 'Argan repair shampoo' }));
     });
     rest.members.forEach(function (m, i) { if ((4 + i) % 3 === 0) refillHistory(m, 4 + i, now).forEach(function (e) { ledger.push(e); }); });
-    var claims = [[5, 'photo', 'night-ritual.jpg'], [8, 'tag', 'Post link: instagram.com/p/DEMO8'], [9, 'google', 'Review link: g.page/demo-9'],
-      [12, 'reel', 'Reel link: instagram.com/reel/DEMO12'], [14, 'unboxing', 'Video link: youtu.be/DEMO14'], [17, 'feedback', 'The serum calmed my skin in a week.']]
+    var claims = [[5, 'photo', 'night-ritual.jpg'], [8, 'tag', 'instagram.com/p/DEMO8'], [9, 'google', 'g.page/demo-9'],
+      [12, 'reel', 'instagram.com/reel/DEMO12'], [14, 'unboxing', 'youtu.be/DEMO14'], [17, 'feedback', 'The serum calmed my skin in a week.']]
       .map(function (c, i) {
         var m = rest.members[c[0] - 4], at = now - (i + 1) * 5 * HOUR;
         return { id: ulid(at), memberId: m.id, act: c[1], proof: c[2], status: 'pending', at: new Date(at).toISOString() };
       });
-    claims.push({ id: ulid(now - 2 * HOUR), memberId: meera.id, act: 'google', proof: 'Review link: g.page/demo-meera', status: 'pending', at: new Date(now - 2 * HOUR).toISOString() });
+    claims.push({ id: ulid(now - 2 * HOUR), memberId: meera.id, act: 'google', proof: 'g.page/demo-meera', status: 'pending', at: new Date(now - 2 * HOUR).toISOString() });
     ledger.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
 
     storageAdapter.upsert('members', [meera, black, fresh].concat(rest.members));
@@ -83,7 +83,18 @@
       { id: ulid(now + 1), title: 'Free 15-minute hair consultation', detail: 'Book any ritual and add a consultation at no cost.', audience: 'all', createdAt: new Date(now - DAY).toISOString(), sentAt: '', reach: 0 },
       { id: ulid(now + 2), title: 'A full-size scalp serum for Gold and Black', detail: 'Yours with your next visit.', audience: 'Gold', createdAt: new Date(now - HOUR).toISOString(), sentAt: '', reach: 0 }
     ]);
-    storageAdapter.upsert('settings', { id: 'config', whatsappMembers: 2500, milestones: { redeemed: 10, given: 50000, black: 5, spendRupees: 1500000 } });
+    function day(n) { return logic.dayKey(new Date(now + n * DAY)); }
+    function iso(ago) { return new Date(now - ago * DAY).toISOString(); }
+    storageAdapter.upsert('challenges', [
+      { id: 'night', title: 'Show us your night ritual', how: 'Post a photo of your evening care.', pts: 200, budget: 10000, each: 1, start: day(-3), end: day(11), proof: 'photo', at: iso(3) },
+      { id: 'monsoon', title: 'Your best hair day', how: 'Share the link to your post.', pts: 200, budget: 4000, each: 1, start: day(-40), end: day(-26), proof: 'link', at: iso(40) }
+    ]);
+    storageAdapter.upsert('orders', [
+      { id: 'WEB-1041', memberId: black.id, paise: 340000, used: 0, net: 340000, status: 'pending', at: iso(2) },
+      { id: 'WEB-1042', memberId: rest.members[2].id, paise: 150000, used: 0, net: 150000, status: 'pending', at: iso(1) }
+    ]);
+    storageAdapter.upsert('holds', { memberId: rest.members[4].id, friendId: 'friend-9', friend: 'Nisha', reason: 'Same phone as another new member', status: 'waiting', at: iso(1) });
+    storageAdapter.upsert('settings', { id: 'config', version: 1, rules: { launchStart: day(-30), launchEnd: day(60) }, whatsappMembers: 2500, milestones: { redeemed: 10, given: 50000, black: 5, spendRupees: 1500000 } });
   }
 
   var BULK = 2500, BULK_FROM = 100000;

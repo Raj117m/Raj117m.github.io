@@ -1,6 +1,6 @@
 /* storageAdapter: the only module that touches localStorage. The live version swaps this file for a server API. */
 (function (root) {
-  var PREFIX = 'demo_v3_mc_', OLD = /^demo_v[12]_mc_/;
+  var PREFIX = 'demo_v4_mc_', OLD = /^demo_v[123]_mc_/;
   var cache = {};
   var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   function ulid(now) {
@@ -39,6 +39,7 @@
       }
       records.forEach(function (r) {
         if (!r.id) r.id = ulid();
+        if (table === 'ledger' && storageAdapter.ruleVersion > 1 && !r.rule) r.rule = storageAdapter.ruleVersion;
         var i = t.index.get(r.id);
         if (i === undefined) { t.index.set(r.id, t.rows.length); t.rows.push(r); }
         else t.rows[i] = r;

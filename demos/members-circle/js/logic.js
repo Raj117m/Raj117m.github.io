@@ -6,18 +6,18 @@
     { name: 'Black', spendPaise: 7500000, visits: 20 }
   ];
   /* MS Rewards numbers, taken from the developer specification v2.0. 1 point = 50 paise of shopping credit. */
-  var RULES = { pointsPer100: 10, paisePerPoint: 50, minRedeem: 200, maxRedeemPct: 30, expiryDays: 180, welcome: 500, referralReg: 50, referralBuy: 400, referralMinPaise: 99900, refillLead: 5, refillBonus: 50, refillWindow: [-10, 14] };
+  var RULES = { pointsPer100: 10, paisePerPoint: 50, minRedeem: 200, maxRedeemPct: 30, expiryDays: 180, welcome: 500, referralReg: 50, referralBuy: 400, referralMinPaise: 99900, refillLead: 5, refillBonus: 50, refillWindow: [-10, 14],
+    welcomeLaunch: 500, welcomeNormal: 100, launchStart: '', launchEnd: '', holdDays: 7, regCap: 10, contentBudget: 20000 };
   var LADDER = [200, 500, 1000, 2000, 5000, 10000];
   var MILESTONES = [[3, 500], [5, 1000], [10, 2000], [25, 5000], [50, 10000]];
   /* Each activity is one editable rule. kind: auto (the system adds it), instant (one tap), review (the team approves it first). */
   var EARN = [
     { slug: 'purchase', group: 'Shop', title: 'Shop with us', pts: '10 per ₹100', kind: 'auto', how: 'At the salon or online. Added when your order is complete.' },
     { slug: 'empties', group: 'Shop', title: 'Bring back 5 empties', pts: 200, kind: 'auto', how: 'Show five empty bottles at the salon counter and the team adds the points.' },
-    { slug: 'profile', group: 'You', title: 'Complete your beauty profile', pts: 50, kind: 'instant', once: true, how: 'Skin type, hair type and one concern. Nothing about health.' },
+    { slug: 'profile', group: 'You', title: 'Complete your beauty profile', pts: 50, kind: 'instant', form: true, once: true, how: 'Skin type, hair type and one concern. Nothing about health.' },
     { slug: 'newsletter', group: 'You', title: 'Join the newsletter', pts: 50, kind: 'instant', once: true, how: 'One gentle email a month. Leave any time.' },
     { slug: 'birthday', group: 'You', title: 'Birthday gift', pts: 200, kind: 'auto', how: 'Added in your birthday month, once a year.' },
     { slug: 'game', group: 'Play', title: 'Daily scratch card', pts: '5 to 25', kind: 'instant', per: 'day', limit: 1, how: 'One card a day.' },
-    { slug: 'challenge', group: 'Create', title: 'Show us your night ritual', pts: 200, kind: 'review', once: true, proof: 'photo', how: 'This week’s challenge. Post a photo of your evening routine.' },
     { slug: 'whatsapp', group: 'Community', title: 'Join the WhatsApp community', pts: 50, kind: 'review', once: true, proof: 'none', how: 'The team confirms you have joined, then adds the points.' },
     { slug: 'google', group: 'Community', title: 'Review us on Google', pts: 100, kind: 'review', once: true, proof: 'link', how: 'Paste the link to your review. The team checks it, then adds the points.' },
     { slug: 'tag', group: 'Community', title: 'Tag us in your post', pts: 100, kind: 'review', per: 'month', limit: 4, proof: 'link', how: 'Paste the link to your post or story that tags us. Approved posts earn once.' },
@@ -56,6 +56,7 @@
     t.coins += e.coins;
     if (e.coins > 0) t.given += e.coins; else t.redeemed -= e.coins;
     if (e.kind === 'purchase') { t.spendPaise += e.amountPaise; t.visits += 1; }
+    if (e.kind === 'reverse') { t.spendPaise += e.amountPaise; if (e.full) t.visits -= 1; }
   }
   /* One pass over the ledger for every member. */
   function summarise(members, ledger) {
@@ -132,11 +133,12 @@
 
   /* The owner's numbers, and who is worth a message today. */
   function circle(members, sums, ledger, now) {
-    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, spend = 0, black = 0;
+    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, spend = 0, black = 0, lost = 0;
     ledger.forEach(function (e) {
       if (e.kind === 'restore') redeemed -= e.coins;
       else if (e.coins > 0) given += e.coins;
-      else redeemed -= e.coins;
+      else if (e.kind === 'redeem') redeemed -= e.coins;
+      else lost -= e.coins;
       if (e.kind === 'redeem') redemptions++;
       if (e.kind !== 'purchase') return;
       var at = new Date(e.at).getTime();
@@ -151,7 +153,7 @@
       else if (tier.next && (tier.visitsLeft <= 1 || tier.paiseLeft <= 500000)) near.push(m);
       if (seen !== undefined && time - seen > 45 * DAY) away.push(m);
     });
-    return { given: given, redeemed: redeemed, live: given - redeemed, redemptions: redemptions, black: black, spendRupees: Math.floor(spend / 100), welcome: welcome, near: near, away: away };
+    return { given: given, redeemed: redeemed, live: given - redeemed - lost, redemptions: redemptions, black: black, spendRupees: Math.floor(spend / 100), welcome: welcome, near: near, away: away };
   }
 
   /* Points a bill earns: 10 for every full 100 rupees, no fractions. */
@@ -168,10 +170,25 @@
     entries.forEach(function (e) {
       if (e.kind !== 'referral') return;
       if (e.ref === 'reg') reg++; else if (e.ref === 'buy') buy++; else if (e.ref === 'milestone') bonus++;
+      else if (e.ref === 'regback') reg--; else if (e.ref === 'buyback') buy--; else if (e.ref === 'milestoneback') bonus--;
     });
     var next = MILESTONES.filter(function (m) { return buy < m[0]; })[0];
     return { registered: reg, purchased: buy, waiting: Math.max(0, reg - buy), milestones: bonus,
       next: next ? { at: next[0], bonus: next[1], left: next[0] - buy } : null };
+  }
+  /* Counts one kind of friend reward still standing: given, less taken back. */
+  function standing(entries, ref, of) { return entries.reduce(function (n, e) { return n + (e.of !== of ? 0 : e.ref === ref ? 1 : e.ref === ref + 'back' ? -1 : 0); }, 0); }
+  function friendState(entries, of) { return standing(entries, 'buy', of) > 0 ? 'shopped' : standing(entries, 'reg', of) > 0 ? 'joined' : 'back'; }
+  /* A refund or a false friend: take back what she paid, and any friend bonus that no longer holds. */
+  function referralBack(entries, of, joinToo) {
+    var out = [], n = referrals(entries).purchased;
+    function was(test, usual) { var x = entries.filter(test).pop(); return x ? x.coins : usual; }
+    if (standing(entries, 'buy', of) > 0) {
+      out.push({ kind: 'referral', ref: 'buyback', of: of, coins: -was(function (e) { return e.ref === 'buy' && e.of === of; }, RULES.referralBuy), note: 'Friend’s purchase taken back' });
+      MILESTONES.forEach(function (m) { if (n >= m[0] && n - 1 < m[0]) { var had = was(function (e) { return e.ref === 'milestone' && e.step === m[0]; }, 0); if (had) out.push({ kind: 'referral', ref: 'milestoneback', step: m[0], of: of, coins: -had, note: m[0] + ' friends bonus taken back' }); } });
+    }
+    if (joinToo && standing(entries, 'reg', of) > 0) out.push({ kind: 'referral', ref: 'regback', of: of, coins: -was(function (e) { return e.ref === 'reg' && e.of === of; }, RULES.referralReg), note: 'Friend’s joining taken back' });
+    return out;
   }
   /* What a friend's registration or first purchase pays the referrer, once per friend. */
   function referralEntries(referrerEntries, friendId, event, paise) {
@@ -181,24 +198,25 @@
         out.push({ kind: 'referral', ref: 'reg', of: friendId, coins: RULES.referralReg, note: 'A friend joined with your link' });
       return out;
     }
-    if (paise <= RULES.referralMinPaise || referrerEntries.some(function (e) { return e.ref === 'buy' && e.of === friendId; })) return out;
+    if (paise <= RULES.referralMinPaise || standing(referrerEntries, 'buy', friendId) > 0) return out;
     var before = referrals(referrerEntries).purchased;
     out.push({ kind: 'referral', ref: 'buy', of: friendId, coins: RULES.referralBuy, note: 'Your friend completed a first purchase' });
     MILESTONES.forEach(function (m) {
-      if (before < m[0] && before + 1 >= m[0]) out.push({ kind: 'referral', ref: 'milestone', of: friendId, coins: m[1], note: m[0] + ' friends milestone' });
+      if (before < m[0] && before + 1 >= m[0]) out.push({ kind: 'referral', ref: 'milestone', step: m[0], of: friendId, coins: m[1], note: m[0] + ' friends milestone' });
     });
     return out;
   }
 
   /* Where one activity stands for one member: open, pending (waiting for the team), or done for now. */
   function earnState(act, entries, claims, now) {
-    var today = dayKey(now), month = today.slice(0, 7), used = 0, pending = 0;
+    var today = dayKey(now), month = today.slice(0, 7), used = 0, pending = 0, ask = null;
     entries.forEach(function (e) {
       if (e.kind !== 'earn' || e.act !== act.slug) return;
       var k = dayKey(new Date(e.at));
-      if (act.once || (act.per === 'month' && k.slice(0, 7) === month) || (act.per === 'day' && k === today)) used++;
+      if (act.once || act.per === 'ever' || (act.per === 'month' && k.slice(0, 7) === month) || (act.per === 'day' && k === today)) used++;
     });
-    claims.forEach(function (c) { if (c.act === act.slug && c.status === 'pending') pending++; });
+    claims.forEach(function (c) { if (c.act === act.slug && c.status === 'pending') pending++; if (c.act === act.slug && c.status === 'clarify') ask = c; });
+    if (ask) return { state: 'clarify', left: 1, claim: ask };
     var cap = act.once ? 1 : act.limit || 1;
     if (used + pending < cap) return { state: 'open', left: cap - used - pending };
     return { state: pending && used < cap ? 'pending' : (act.once ? 'done' : 'limit'), left: 0 };
@@ -209,17 +227,21 @@
     for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0;
     return [5, 10, 10, 15, 15, 25][x % 6];
   }
-  /* The earliest-earned points that are still unspent are the first to expire, 180 days after they were issued. */
-  function nextExpiry(entries, now) {
+  /* Every batch of points, what is left of it and when it ends. Oldest is used first. Returned points go back to their old batch. */
+  function lots(entries) {
     var lots = [], spend = 0, DAY = 86400000;
     entries.slice().sort(function (a, b) { return a.at < b.at ? -1 : 1; }).forEach(function (e) {
-      if (e.coins > 0) lots.push({ left: e.coins, at: new Date(e.at).getTime() }); else spend -= e.coins;
+      if (e.kind === 'restore') spend -= e.coins;
+      else if (e.coins > 0) lots.push({ left: e.coins, end: new Date(e.at).getTime() + RULES.expiryDays * DAY }); else spend -= e.coins;
     });
     lots.forEach(function (l) { var use = Math.min(l.left, spend); l.left -= use; spend -= use; });
-    var live = lots.filter(function (l) { return l.left > 0 && l.at + RULES.expiryDays * DAY > now.getTime(); });
+    return lots;
+  }
+  function nextExpiry(entries, now) {
+    var live = lots(entries).filter(function (l) { return l.left > 0 && l.end > now.getTime(); });
     if (!live.length) return null;
-    var at = live[0].at + RULES.expiryDays * DAY;
-    return { at: at, points: live.filter(function (l) { return l.at + RULES.expiryDays * DAY === at; }).reduce(function (n, l) { return n + l.left; }, 0) };
+    var at = live[0].end;
+    return { at: at, points: live.filter(function (l) { return l.end === at; }).reduce(function (n, l) { return n + l.left; }, 0) };
   }
 
   function median(list) {
@@ -254,7 +276,7 @@
   }
 
   var logic = { TIERS: TIERS, EARN: EARN, PRODUCTS: PRODUCTS, LADDER: LADDER, MILESTONES: MILESTONES, purchasePoints: purchasePoints, creditPaise: creditPaise,
-    maxRedeem: maxRedeem, referrals: referrals, referralEntries: referralEntries, earnState: earnState, dailyPrize: dailyPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
+    maxRedeem: maxRedeem, lots: lots, friendState: friendState, referralBack: referralBack, referrals: referrals, referralEntries: referralEntries, earnState: earnState, dailyPrize: dailyPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
     normaliseReceipt: normaliseReceipt, receiptError: receiptError, parseRupees: parseRupees,
     escapeCell: escapeCell, parseCsv: parseCsv, phoneDigits: phoneDigits, checkImport: checkImport, circle: circle };
   root.logic = logic;

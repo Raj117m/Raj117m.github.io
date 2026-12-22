@@ -4,10 +4,9 @@
   var h = ui.h, db = storageAdapter, R = logic.RULES;
   var state = { who: 1, tab: 'home', bill: 1000, pick: 0, filter: 'all', history: 5 };
   var TABS = [['home', 'Home'], ['earn', 'Earn'], ['redeem', 'Redeem'], ['refill', 'Refill']];
-  var GROUPS = [['Community', 'Community'], ['Create', 'Create'], ['Shop', 'Shop'], ['You', 'About you']];
-  var STATE_TEXT = { pending: 'Being checked', done: 'Done', limit: 'Done for now' };
-  var act = {}, product = {}, warmed = false;
-  logic.EARN.forEach(function (a) { act[a.slug] = a; });
+  var GROUPS = [['Challenge', 'This week’s challenge'], ['Community', 'Community'], ['Create', 'Create'], ['Shop', 'Shop'], ['You', 'About you']];
+  var STATE_TEXT = { pending: 'Being checked', clarify: 'One more thing', done: 'Done', limit: 'Done for now' };
+  var product = {}, warmed = false, P = programme;
   logic.PRODUCTS.forEach(function (p) { product[p.slug] = p; });
   function first(name) { return name.split(' ')[0]; }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
@@ -30,8 +29,10 @@
         r.snoozed = snoozed[r.product] > now.getTime();
         return r;
       }).sort(function (a, b) { return a.daysLeft - b.daysLeft; });
+      var orders = db.query('orders', function (o) { return o.memberId === m.id && o.status === 'pending'; });
       return { now: now, ledger: ledger, claims: claims, t: t, tier: logic.tierFor(t.spendPaise, t.visits), bottles: bottles,
-        pending: claims.reduce(function (n, c) { return n + (c.status === 'pending' ? act[c.act].pts : 0); }, 0), expiry: logic.nextExpiry(ledger, now) };
+        orders: orders, waiting: orders.reduce(function (n, o) { return n + logic.purchasePoints(o.net); }, 0), acts: P.acts(),
+        pending: claims.reduce(function (n, c) { return n + (c.status === 'pending' ? c.pts || P.act(c.act).pts : 0); }, 0), expiry: logic.nextExpiry(ledger, now) };
     }
     function add(entry) { db.upsert('ledger', Object.assign({ memberId: m.id, amountPaise: 0, receiptId: '', at: new Date().toISOString() }, entry)); }
 
@@ -59,7 +60,7 @@
       var d = read();
       balance(d.t.coins);
       who.textContent = first(m.name) + ' · ' + d.tier.name;
-      note.textContent = [d.pending && ui.num(d.pending) + ' more points being checked.', d.expiry && ui.num(d.expiry.points) + ' expire on ' + ui.date(d.expiry.at) + '.'].filter(Boolean).join(' ');
+      note.textContent = [d.pending && ui.num(d.pending) + ' more points being checked.', d.waiting && ui.num(d.waiting) + ' on the way from an online order.', d.expiry && ui.num(d.expiry.points) + ' expire on ' + ui.date(d.expiry.at) + '.'].filter(Boolean).join(' ');
       root.dataset.tab = state.tab;
       nav.querySelectorAll('button').forEach(function (b) { if (b.id === 'tab-' + state.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       var fresh = h('div', { class: 'view' + (entering ? ' enter' : '') }, { home: home, earn: earn, redeem: redeem, refill: refill }[state.tab](d));
@@ -76,6 +77,7 @@
       var r = d.bottles.filter(function (x) { return !x.snoozed && (x.state === 'due' || x.state === 'late'); })[0], hi = first(m.name);
       var last = d.ledger.filter(function (e) { return e.kind === 'purchase'; }).sort(newest)[0];
       var offer = db.list('offers').filter(function (o) { return o.sentAt && (o.audience === 'all' || d.tier.index >= (o.audience === 'Black' ? 2 : 1)); }).sort(function (a, b) { return a.sentAt < b.sentAt ? 1 : -1; })[0];
+      var soon = d.expiry && d.expiry.at - d.now.getTime() < 30 * 86400000;
       var gap = [d.tier.paiseLeft > 0 && ui.rupees(d.tier.paiseLeft) + ' in purchases', d.tier.visitsLeft > 0 && plural(d.tier.visitsLeft, 'visit')].filter(Boolean).join(' or ');
       return [
         r && h('button', { type: 'button', class: 'nudge', onclick: function () { go('refill'); } },
@@ -89,13 +91,20 @@
             last ? ui.bubble([h('b', {}, '+' + ui.num(last.coins) + ' points'), ' for your ' + ui.rupees(last.amountPaise) + ' bill, ' + hi + '. You have ' + ui.num(d.t.coins) + ' points now, worth ' + ui.rupees(logic.creditPaise(d.t.coins)) + '.'], '10:12')
               : ui.bubble([h('b', {}, 'Welcome, ' + hi + '.'), ' ' + R.welcome + ' points are waiting in your wallet, worth ' + ui.rupees(logic.creditPaise(R.welcome)) + '.'], '10:12'),
             r && ui.bubble(['Your ' + product[r.product].name.toLowerCase() + ' should finish around ' + ui.date(r.dueAt) + '. Refill on time and earn ', h('b', {}, '+' + R.refillBonus + ' points'), '.'], '10:14'),
-            offer && ui.bubble([h('b', {}, offer.title), h('br'), offer.detail], '10:15'))),
+            soon && ui.bubble([h('b', {}, ui.num(d.expiry.points) + ' points'), ' will expire on ' + ui.date(d.expiry.at) + '. Use them before then.'], '10:14'),
+            offer && !(m.consent && !m.consent.whatsapp) && ui.bubble([h('b', {}, offer.title), h('br'), offer.detail], '10:15'))),
         h('section', {},
           h('h2', {}, d.tier.next ? 'Your way to ' + d.tier.next : 'You are in our highest circle'),
           h('p', { class: 'soft' }, d.tier.next ? gap + ' to go.' : 'Thank you for being with us.'),
           d.tier.next && h('div', { class: 'line', role: 'progressbar', 'aria-label': 'Progress to ' + d.tier.next, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': Math.round(d.tier.progress * 100) },
             h('i', { style: 'transform:scaleX(' + d.tier.progress.toFixed(3) + ')' }))),
         history(d),
+        h('section', {}, h('h2', {}, 'Your choices'),
+          h('label', { class: 'tick' }, h('input', { type: 'checkbox', id: 'c-wa', checked: !m.consent || m.consent.whatsapp, onchange: function (e) {
+            db.upsert('members', Object.assign({}, m, { consent: Object.assign({ v: 1, at: new Date().toISOString() }, m.consent, { whatsapp: e.target.checked }) })); current();
+            ui.toast(e.target.checked ? 'Offers are on.' : 'No more offers. You still hear about your points.');
+          } }), 'Send me offers on WhatsApp'),
+          h('p', {}, h('a', { class: 'link', href: '#help' }, 'Help and terms'))),
         h('section', {}, h('h2', {}, 'See it as another member'),
           ui.seg([[1, 'Meera, Silver'], [2, 'Lakshmi, Black'], [3, 'Riya, new']], state.who, function (n) {
             state.who = n; points._n = undefined; state.pick = 0; state.history = 5; current(); draw(true); window.scrollTo(0, 0);
@@ -103,48 +112,50 @@
       ];
     }
     function history(d) {
-      var rows = d.ledger.slice().sort(newest).filter(function (e) { return state.filter === 'all' || (state.filter === 'in' ? e.coins > 0 : e.coins < 0); });
+      var rows = d.ledger.slice().sort(newest).filter(function (e) { return state.filter === 'all' || (state.filter === 'in' ? e.coins > 0 : state.filter === 'gone' ? e.kind === 'expire' : e.coins < 0 && e.kind !== 'expire'); });
       var box = h('section', { class: 'history' },
         h('div', { class: 'head' }, h('h2', {}, 'History'),
-          ui.seg([['all', 'All'], ['in', 'Earned'], ['out', 'Used']], state.filter, function (f) { state.filter = f; state.history = 5; box.replaceWith(history(d)); }, 'Filter history')),
+          ui.seg([['all', 'All'], ['in', 'Earned'], ['out', 'Used'], ['gone', 'Expired']], state.filter, function (f) { state.filter = f; state.history = 5; box.replaceWith(history(d)); }, 'Filter history')),
         rows.length ? h('ul', { class: 'rows' }, rows.slice(0, state.history).map(function (e) {
-          return h('li', {}, h('div', {}, h('p', {}, e.note || e.kind), h('p', { class: 'soft' }, ui.date(e.at))), h('span', { class: 'amt' + (e.coins < 0 ? ' out' : '') }, (e.coins < 0 ? '−' : '+') + ui.num(Math.abs(e.coins))));
-        })) : h('p', { class: 'soft' }, state.filter === 'out' ? 'No points used yet.' : 'No points yet.'),
+          return h('li', {}, h('div', {}, h('p', {}, e.note || e.kind), h('p', { class: 'soft' }, ui.date(e.at) + (e.receiptId || e.order ? ' · ' + (e.receiptId || e.order) : ''))), h('span', { class: 'amt' + (e.coins < 0 ? ' out' : '') }, (e.coins < 0 ? '−' : '+') + ui.num(Math.abs(e.coins))));
+        })) : h('p', { class: 'soft' }, state.filter === 'gone' ? 'Nothing has expired.' : state.filter === 'out' ? 'No points used yet.' : 'No points yet.'),
         rows.length > state.history && h('button', { type: 'button', class: 'link', onclick: function () { state.history += 15; box.replaceWith(history(d)); } }, 'Show older'));
       return box;
     }
 
     /* ---- Earn ---- */
     function earn(d) {
-      var ref = logic.referrals(d.ledger), both = '+' + (R.referralReg + R.referralBuy);
-      var seats = d.ledger.filter(function (e) { return e.ref === 'reg'; }).slice(-4).map(function (e) {
-        var name = first(e.note), shopped = d.ledger.some(function (b) { return b.ref === 'buy' && b.of === e.of; });
+      var invite = people.inviteCode(m), link = location.href.split('#')[0] + '#rewards/' + invite, ref = logic.referrals(d.ledger), both = '+' + (R.referralReg + R.referralBuy);
+      var seats = d.ledger.filter(function (e) { return e.ref === 'reg' && logic.friendState(d.ledger, e.of) !== 'back'; }).slice(-4).map(function (e) {
+        var name = first(e.note), shopped = logic.friendState(d.ledger, e.of) === 'shopped';
         return h('li', { class: shopped ? 'on' : '' }, h('span', { 'aria-hidden': 'true' }, shopped ? ui.icon('check') : name.slice(0, 1)), h('b', {}, name), h('small', {}, shopped ? both : 'Joined, +' + R.referralReg));
       });
       while (seats.length < 3) seats.push(h('li', { class: 'free' }, h('span', { 'aria-hidden': 'true' }, ui.icon('plus')), h('b', {}, 'A friend'), h('small', {}, both)));
       return [
         h('h1', {}, 'Earn points'),
-        scratch(d),
+        P.act('game').on !== false && scratch(d),
         h('section', { class: 'refer' },
           h('h2', {}, 'Bring a friend'),
-          h('p', { class: 'soft' }, R.referralReg + ' points when she joins, ' + R.referralBuy + ' more when she first shops above ₹999.'),
+          h('p', { class: 'soft' }, R.referralReg + ' points when she joins, ' + R.referralBuy + ' more when she first shops above ' + ui.rupees(R.referralMinPaise) + '.'),
           h('ul', { class: 'seats' }, seats),
           ref.next && h('p', {}, h('b', {}, ref.next.left + ' more'), (ref.next.left === 1 ? ' friend who shops brings' : ' friends who shop bring') + ' a bonus of ', h('b', {}, ui.num(ref.next.bonus) + ' points'), '.'),
           h('div', { class: 'acts' },
-            h('a', { class: 'btn', href: ui.wa('I collect MS Rewards points. Join with my code ' + m.code + ' and we both earn. (Demo message)'), target: '_blank', rel: 'noopener' }, 'Share on WhatsApp'),
+            h('a', { class: 'btn', href: ui.wa('Join MS Rewards with my link and start with ' + R.welcome + ' points: ' + link + ' (Demo message)'), target: '_blank', rel: 'noopener' }, 'Share on WhatsApp'),
             h('button', { type: 'button', class: 'btn quiet', onclick: function () {
-              function plain() { ui.toast('Your code is ' + m.code + '.'); }
-              if (navigator.clipboard) navigator.clipboard.writeText(m.code).then(function () { ui.toast('Code ' + m.code + ' copied.'); }, plain); else plain();
-            } }, 'Copy ' + m.code)),
+              function plain() { ui.toast('Your code is ' + invite + '.'); }
+              if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { ui.toast('Your link is copied.'); }, plain); else plain();
+            } }, 'Copy my link')),
+          h('p', { class: 'soft' }, 'Or she can say your code: ', h('b', {}, invite)),
           h('details', { class: 'more' }, h('summary', {}, 'All friend bonuses'), h('ul', { class: 'pairs' }, logic.MILESTONES.map(function (x) { return h('li', {}, h('span', {}, x[0] + ' friends'), h('b', {}, '+' + ui.num(x[1]))); })))),
         GROUPS.map(function (g) {
-          return h('section', {}, h('h2', {}, g[1]), h('ul', { class: 'ways' }, logic.EARN.filter(function (a) { return a.group === g[0]; }).map(function (a) { return way(a, d); })));
+          var list = d.acts.filter(function (a) { return a.group === g[0]; });
+          return list.length > 0 && h('section', {}, h('h2', {}, g[1]), h('ul', { class: 'ways' }, list.map(function (a) { return way(a, d); })));
         })
       ];
     }
     /* One row. It opens in place. */
     function way(a, d) {
-      var s = a.kind === 'auto' ? { state: 'auto' } : logic.earnState(a, d.ledger, d.claims, d.now), open = s.state === 'open';
+      var s = a.kind === 'auto' ? { state: 'auto' } : logic.earnState(a, d.ledger, d.claims, d.now), ask = s.state === 'clarify' && s.claim, open = s.state === 'open' || ask, last = d.claims.filter(function (c) { return c.act === a.slug && (c.status === 'rejected' || c.status === 'reversed'); }).pop();
       function send(ev) {
         ev.preventDefault();
         var f = ev.target.elements.proof, file = f && f.type === 'file' && f.files[0], v = f && f.type !== 'file' ? f.value.trim() : '', error = '';
@@ -156,26 +167,43 @@
           else if (file.size > 5 * 1024 * 1024) error = 'Choose a photo under 5 MB.';
           else v = file.name;
         }
+        if (!error && m.paused) error = 'Your account is paused. Please ask the salon.';
+        if (!error && a.proof !== 'none' && a.proof !== 'text' && P.repeated(v, ask && ask.id)) error = 'This one was already sent. Please share something new.';
         if (error) { ev.target.querySelector('.error').textContent = error; return; }
-        db.upsert('claims', { memberId: m.id, act: a.slug, proof: v || 'Says she has joined', status: 'pending', at: new Date().toISOString() });
+        db.upsert('claims', Object.assign({}, ask, { memberId: m.id, act: a.slug, pts: a.pts, proof: v || 'Says she has joined', reuse: ev.target.elements.reuse ? ev.target.elements.reuse.checked : undefined, status: 'pending', note: '', at: new Date().toISOString() }));
         ui.toast('Sent. Your ' + a.pts + ' points arrive once the salon has checked it.');
         draw();
       }
       return h('li', { 'data-way': a.slug }, h('details', { name: 'way' },
         h('summary', {}, h('span', {}, a.title), STATE_TEXT[s.state] && h('small', {}, STATE_TEXT[s.state]), h('b', {}, typeof a.pts === 'number' ? '+' + a.pts : a.pts)),
-        h('div', { class: 'way-in' }, h('p', { class: 'soft' }, a.how),
-          open && a.kind === 'instant' && h('button', { type: 'button', class: 'btn', onclick: function () {
+        h('div', { class: 'way-in' }, h('p', { class: 'soft' }, a.how + (a.end ? ' Open until ' + ui.date(a.end) + '.' : a.limit && a.per === 'month' ? ' Up to ' + a.limit + ' a month.' : '')),
+          ask && h('p', { class: 'note' }, 'The salon asks: ' + ask.note), !ask && last && h('p', { class: 'note' }, 'Last time: ' + last.note),
+          open && a.form && profile(a),
+          open && a.kind === 'instant' && !a.form && h('button', { type: 'button', class: 'btn', onclick: function () {
             add({ kind: 'earn', act: a.slug, coins: a.pts, note: a.title }); ui.toast(a.pts + ' points added.'); draw();
           } }, 'Add ' + a.pts + ' points'),
           open && a.kind === 'review' && h('form', { onsubmit: send, novalidate: true }, proof(a),
+            (a.proof === 'photo' || a.proof === 'link') && h('label', { class: 'tick' }, h('input', { type: 'checkbox', name: 'reuse' }), 'The salon may share this too (your choice)'),
             h('button', { type: 'submit', class: 'btn' }, a.proof === 'none' ? 'I have joined' : 'Send for checking'), h('p', { class: 'error', role: 'alert' })))));
     }
     function proof(a) {
-      var id = 'proof-' + a.slug;
+      var id = 'proof-' + a.slug.replace(':', '-');
       if (a.proof === 'photo') return [h('label', { for: id }, 'Your photo (in this demo it stays on your phone)'), h('input', { id: id, name: 'proof', type: 'file', accept: 'image/*' })];
       if (a.proof === 'text') return [h('label', { for: id }, 'Your words'), h('textarea', { id: id, name: 'proof', rows: 3, placeholder: 'It softened my ends after two washes.' })];
       if (a.proof === 'link') return [h('label', { for: id }, 'Link'), h('input', { id: id, name: 'proof', autocomplete: 'off', inputmode: 'url', placeholder: 'instagram.com/p/…' })];
       return null;
+    }
+    function profile(a) {
+      function pick(id, label, list, optional) { return [h('label', { for: id }, label), h('select', { id: id, name: id }, h('option', { value: '' }, optional ? 'Skip' : 'Choose'), list.map(function (x, i) { return h('option', { value: optional ? i + 1 : x }, x); }))]; }
+      return h('form', { novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        var f = ev.target.elements;
+        if (!f['b-skin'].value || !f['b-hair'].value || !f['b-care'].value) { ev.target.querySelector('.error').textContent = 'Please choose all three.'; return; }
+        db.upsert('members', Object.assign({}, m, { profile: { skin: f['b-skin'].value, hair: f['b-hair'].value, care: f['b-care'].value }, birthMonth: +f['b-month'].value || undefined })); current();
+        add({ kind: 'earn', act: a.slug, coins: a.pts, note: a.title }); P.daily(); ui.toast(a.pts + ' points added.'); draw();
+      } }, pick('b-skin', 'Your skin', ['Dry', 'Oily', 'Mixed', 'Normal']), pick('b-hair', 'Your hair', ['Straight', 'Wavy', 'Curly', 'Coily']), pick('b-care', 'What you want help with', ['Dryness', 'Dullness', 'Hair fall', 'Frizz']),
+        pick('b-month', 'Birthday month, for a gift (not needed)', ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], true),
+        h('button', { type: 'submit', class: 'btn' }, 'Save, get ' + a.pts), h('p', { class: 'error', role: 'alert' }));
     }
     /* One scratch card a day. The day's points are fixed, so a refresh cannot change them. */
     function scratch(d) {
@@ -239,7 +267,7 @@
           high.textContent = ui.num(max) + ' points';
         }
         why.textContent = max ? 'Points can cover up to ' + R.maxRedeemPct + '% of a bill.' : d.t.coins < R.minRedeem ? 'You need at least ' + R.minRedeem + ' points. You have ' + ui.num(d.t.coins) + '.'
-          : 'Points start working on bills of ₹334 and above.';
+          : 'Points start working on bills of ' + ui.rupees(Math.ceil(R.minRedeem * R.paisePerPoint / R.maxRedeemPct) * 100) + ' and above.';
         show();
       }
       function show() {
@@ -249,6 +277,7 @@
         if (max) range.style.setProperty('--at', (max === R.minRedeem ? 100 : (state.pick - R.minRedeem) / (max - R.minRedeem) * 100) + '%');
       }
       function create() {
+        if (m.paused) { ui.toast('Your account is paused. Please ask the salon.'); return; }
         var credit = logic.creditPaise(state.pick), at = new Date(), code;
         do { code = 'MSR-' + ulid().slice(-5); } while (db.get('vouchers', code));
         db.upsert('vouchers', { id: code, memberId: m.id, points: state.pick, creditPaise: credit, billPaise: state.bill * 100, createdAt: at.toISOString(), expiresAt: new Date(at.getTime() + 30 * 60000).toISOString(), status: 'reserved' });

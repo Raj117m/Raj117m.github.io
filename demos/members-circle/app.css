@@ -185,8 +185,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 /* ---- Owner ---- */
 .owner{overflow-x:clip}
 .owner-bar{position:sticky;top:0;z-index:3;background:var(--ivory);border-bottom:1px solid var(--rule)}
-.tabs{display:flex;max-width:1240px;margin:0 auto;padding:0 8px}
-.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:52px;padding:0 6px;color:var(--soft);font-weight:500;font-size:.9375rem;white-space:nowrap}
+.tabs{overflow-x:auto;scrollbar-width:none;display:flex;max-width:1240px;margin:0 auto;padding:0 8px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;min-height:52px;padding:0 6px;color:var(--soft);font-weight:500;font-size:.9375rem;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--ink)}
 .n{min-width:22px;padding:2px 6px;border-radius:11px;background:var(--amber);color:#fff;font:600 .8125rem/18px var(--sans);font-variant-numeric:tabular-nums}
 .owner .view{max-width:1240px}
@@ -241,6 +241,26 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .rows .claim{align-items:flex-start}
 .claim .acts{flex-direction:column;flex:none}
 
+/* Manage */
+.gap{margin-top:44px}
+.manage>.seg{flex-wrap:wrap;margin-bottom:28px}
+.manage>section{max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}
+.manage form h2{margin-top:40px}
+.note{margin-top:12px;padding:12px 14px;border-radius:8px;background:#ECE6DA;font-size:.9375rem}
+.tick{display:flex;align-items:center;gap:12px;min-height:44px;margin:8px 0 0;font-size:1rem;cursor:pointer}
+input[type=checkbox]{flex:none;width:22px;min-height:22px;height:22px;padding:0;accent-color:var(--label)}
+.acts-edit li{flex-wrap:wrap;gap:4px 16px;padding:8px 0}.acts-edit .tick{flex:1 1 220px;margin:0}
+.nums{display:flex;gap:10px}.nums label{display:flex;align-items:center;gap:8px;margin:0;color:var(--soft)}.nums input{width:84px}
+.manage .rows .acts{flex:none;justify-content:flex-end}
+.manage .rows li>div:first-child p{overflow-wrap:anywhere}
+.finder{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:end}.finder .error{grid-column:1/-1}
+.refund{max-width:260px}.manage .pause{margin-top:28px}.acts.top{margin-top:14px}.manage .cols{margin-top:40px}
+.as{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;padding:0 var(--gap);background:#ECE6DA;font-size:.9375rem}
+a.link{display:inline-flex;align-items:center}
+.help h1{margin-bottom:28px}.help .btn{margin-top:16px}
+.manage h1+.seg{margin-top:18px}.manage .soft+h2{margin-top:36px}.manage .note+.soft,.manage .grid+.soft,.manage .soft+.soft,.refer .acts+.soft{margin-top:12px}
+
 /* ---- Public page and what's inside ---- */
 .page{max-width:1080px;margin:0 auto;padding:36px var(--gap) 56px}
 .public .band-in{padding-top:44px;padding-bottom:250px;text-align:left}
@@ -256,6 +276,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #toast{position:fixed;z-index:8;left:16px;right:16px;bottom:calc(var(--bar) + 14px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;padding:13px 18px;border-radius:9px;background:var(--label);color:#F1DDAE;font-weight:500;text-align:center;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .28s var(--ease);pointer-events:none}
 #toast.show{opacity:1;transform:none}
 
+@media (max-width:599px){.manage .rows li,.rows .claim{flex-wrap:wrap}.claim .acts{flex-direction:row}.claim>div:first-child,.manage .rows li>div:first-child{flex:1 1 200px}}
+@media (min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:600px){.seats{justify-content:start;grid-template-columns:repeat(4,104px)}.compose{grid-template-columns:1fr 230px}.features{grid-template-columns:1fr 1fr}.item{grid-template-columns:220px 1fr}.due li{grid-template-columns:54px 1fr auto}.due .acts{grid-column:auto}}
 @media (min-width:600px) and (max-width:959px){[data-tab=home] .wallet{height:520px}[data-tab=home] .wallet-pic{left:auto;right:0;width:520px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}}
 @media (min-width:960px){
