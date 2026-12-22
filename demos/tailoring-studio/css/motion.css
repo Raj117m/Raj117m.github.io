@@ -4,11 +4,9 @@
   background:#101010 url(../assets/pinstripe.webp) center center/cover;
   color:#fff;
 }
-.drape,.fabric::before,.curtain::before{
+.fabric::before,.curtain::before{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 }
-.drape{object-fit:cover;object-position:center;z-index:-2;opacity:0;transition:opacity .26s}
-.drape.ready{opacity:1}
 .fabric::before,.curtain::before{
   content:'';z-index:-1;background:radial-gradient(ellipse at center,#0006 0%,#0001 80%);
 }
@@ -33,16 +31,6 @@ nav button:not(.active):hover::after{transform:scaleX(.4)}
 .banner .eyebrow{color:#e3e3e3;letter-spacing:.16em;margin-bottom:10px}
 .banner .solid{color:#131313;background:white;border:1px solid white;align-self:center;margin:0;min-height:48px}
 .banner .solid:hover{background:#e7e7e7;border-color:#e7e7e7}
-.motion-switch{
-  height:36px;width:36px;place-items:center;background:#1010105c;color:#fff;
-  position:absolute;bottom:20px;right:20px;border:1px solid #ffffff66;border-radius:50%;
-}
-.motion-switch span{width:9px;height:11px;border-inline:3px solid currentColor}
-.motion-switch.play span{width:0;height:0;border:6px solid transparent;border-left:9px solid white;border-right:none;margin-left:3px}
-.motion-switch:hover,.motion-switch:focus-visible{background:#000a;border-color:#fff}
-.motion-switch:focus-visible{outline:2px solid #fff}
-.banner .motion-switch{right:var(--space);bottom:14px;width:28px;height:28px}
-.banner .motion-switch span{transform:scale(.8)}
 .book{padding-top:28px}
 #settings{border-top:none;padding-top:0}
 .metric{transition:color .19s,background .2s,transform .16s}
@@ -95,7 +83,7 @@ nav button:not(.active):hover::after{transform:scaleX(.4)}
 }
 .roles{position:relative;isolation:isolate;background:#efefef}
 .roles::before{
-  content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);
+  content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/4);
   transform:translateX(calc(var(--role,0) * 100%));transition:transform .27s cubic-bezier(.17,.75,.23,1);
   background:#161616;border-radius:5px;z-index:-1;
 }
@@ -147,7 +135,6 @@ dialog[open]::backdrop{animation:shade .22s ease-out}
   .brand img{width:29px}
   .thread{max-width:125px}
   .progress .thread{max-width:none}
-  .banner .motion-switch{bottom:9px}
 }
 @media(max-width:760px){
   .banner{--space:3%}
@@ -157,7 +144,6 @@ dialog[open]::backdrop{animation:shade .22s ease-out}
   .word{font-size:clamp(34px,9.2vw,54px);max-width:none;line-height:1.02}
   .word span{font-size:9px;margin-bottom:6px}
   .banner h1{font-size:46px}
-  .motion-switch{bottom:11px;right:11px}
   .mast{gap:8px}
 }
 @media(max-width:640px){
@@ -168,7 +154,6 @@ dialog[open]::backdrop{animation:shade .22s ease-out}
   .banner h1{font-size:40px}
   .banner .eyebrow{font-size:9px;letter-spacing:.085em;margin-bottom:8px}
   .banner .solid{min-height:42px;align-self:center}
-  .banner .motion-switch{bottom:5px;right:var(--space);width:29px;height:29px}
   .book{padding-top:18px}
   .metric>div{font-size:29px}
   .thread{max-width:125px;margin-top:7px}
@@ -177,7 +162,6 @@ dialog[open]::backdrop{animation:shade .22s ease-out}
   .progress{padding:19px}
   .progress h3{font-size:24px}
   .step[data-act=quick]{min-height:40px}
-  .motion-switch{height:32px;width:32px}
   .account summary span:nth-child(2){display:none}
   .account>div::before{display:block}
 }
@@ -216,9 +200,7 @@ dialog{max-height:100dvh;height:100dvh}
   .toolbar input,.pick select,.step,.quick .step,.account summary,.roles button,.round,.client .text,.hint button{min-height:44px}
   .round{width:44px}
   .pick select{font-size:15px}
-  .motion-switch::after{content:'';position:absolute;inset:-7px}
   .banner .solid{min-height:44px}
-  .banner .motion-switch{bottom:6px}
   .banner .heading{min-height:130px}
 }
 @media(min-width:941px) and (max-width:1199px){
@@ -270,7 +252,6 @@ dialog{max-height:100dvh;height:100dvh}
   .item .stage-name{font-size:14px}
   .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
   .toolbar .pick select{font-size:15px}
-  .banner .motion-switch{bottom:6px}
   .banner .heading{min-height:124px}
   .mast{min-height:62px;padding-top:8px}
   .mast nav{margin-top:3px}
@@ -321,7 +302,6 @@ dialog{max-height:100dvh;height:100dvh}
   .disclaimer,.hint{margin-top:6px;padding-top:4px}
   .mast{height:60px}
   .banner .heading{min-height:100px;padding-block:12px}
-  .banner .motion-switch{right:calc(var(--space) + 160px);bottom:calc(50% - 14px)}
   .book{padding-top:14px}
   .metric{padding-block:10px}
   .metric>div{font-size:26px;margin-top:5px}
@@ -336,6 +316,30 @@ dialog{max-height:100dvh;height:100dvh}
   .progress .stage-controls .wide{min-height:51px;font-size:12.5px}
   .progress h3{font-size:20px}
 }
+/* Capital title, with the date line matched to its width. */
+.banner-title.matched{flex:none}
+.banner .matched h1{text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;width:max-content}
+.banner .matched .eyebrow{white-space:nowrap;width:max-content;line-height:1.2}
+/* Alterations stays visible, even before it can be used. */
+.progress .alter small{display:block;font-size:12.5px;font-weight:400;line-height:1.35;letter-spacing:0;text-transform:none;color:inherit}
+.stage-controls .alter:disabled{opacity:1;color:#bdbdbd;background:transparent;border:1px dashed #6b6b6b;cursor:not-allowed}
+/* Shown once when an order reaches its last stage. */
+.done{position:fixed;inset:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:20px;border:0;background:#0000008c;z-index:60;display:grid;place-items:center;pointer-events:none;animation:done-in .22s both}
+.done.leave{opacity:0;transition:opacity .32s}
+.done-card{width:min(330px,100%);padding:36px 26px 30px;text-align:center;color:#fff;border-radius:14px;background:linear-gradient(#0009,#000c),#101010 url(../assets/pinstripe.webp) center/cover;box-shadow:0 24px 70px #0008;animation:done-rise .42s cubic-bezier(.17,.75,.23,1) both}
+.done svg{display:block;margin:0 auto;width:112px;height:112px;fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+.done-ring{stroke-width:2.5;stroke-dasharray:100;transform:rotate(-90deg);transform-origin:center;animation:done-draw .75s .15s cubic-bezier(.5,.1,.2,1) both}
+.done-stitch{stroke-width:1.5;stroke-dasharray:5 6;opacity:.6;transform-origin:center;animation:done-turn 1.5s .2s cubic-bezier(.17,.75,.23,1) both}
+.done-tick{stroke-width:6;stroke-dasharray:100;animation:done-draw .4s .75s cubic-bezier(.3,.6,.2,1) both}
+.done h2{font-size:36px;line-height:1.1;letter-spacing:-.02em;margin:16px 0 6px;color:#fff}
+.done p{margin:0;font-size:14px;color:#ddd}
+.done-bars{display:flex;gap:4px;margin-top:22px}
+.done-bars i{flex:1;height:6px;background:#fff;transform:skewX(-18deg);animation:done-bar .25s calc(.35s + var(--i)*65ms) both}
+@keyframes done-in{from{opacity:0}}
+@keyframes done-rise{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes done-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes done-turn{from{opacity:0;transform:rotate(-120deg)}}
+@keyframes done-bar{from{background:#ffffff38}}
 @media(prefers-reduced-motion:reduce){
   .swatch.primed .weave{background-image:none;opacity:0}
   *,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}

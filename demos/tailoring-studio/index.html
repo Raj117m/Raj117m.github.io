@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#eeeeee">
   <title>The Tailoring Studio</title>
   <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="css/studio.css">
-  <link rel="stylesheet" href="css/motion.css?v=5">
+  <link rel="stylesheet" href="css/studio.css?v=6">
+  <link rel="stylesheet" href="css/motion.css?v=6">
   <!-- Workroom layout -->
   <style>
 
@@ -23,7 +23,6 @@ input,select,textarea,.search,.pick,.outline{background:var(--paper);border-colo
 .banner .heading{min-height:118px;padding:19px 0}
 .banner h1{font-size:clamp(38px,4.3vw,62px)}
 .mast{height:70px}
-.banner .motion-switch{bottom:7px}
 .banner .solid{min-height:44px;background:#f3f3f3}
 .book{padding:19px 0 65px}
 .pieceHead,.pieceCaption,.tools,.kept>div,.urgentBox,.tick,.priority{display:flex;align-items:center}.pieceCaption,.tools{justify-content:space-between;gap:8px}
@@ -114,14 +113,12 @@ dialog{width:min(100%,590px);--pad:clamp(14px,4vw,30px);background:var(--grain),
 @media(max-width:760px){
  .mast nav{gap:13px}
  .brand{font-size:20px}
- .banner .motion-switch{bottom:5px}
  #settings{gap:15px 5%}
 }
 @media(max-width:640px){
  .mast{height:auto}
  .mast nav{gap:24px}
  .banner .heading{min-height:106px;padding:14px 0}
- .banner .motion-switch{bottom:5px;width:26px;height:26px}
  .banner .solid{min-height:40px;padding-inline:12px}
  .banner h1{font-size:38px}
  .book{padding-top:12px}
@@ -175,6 +172,21 @@ dialog{width:min(100%,590px);--pad:clamp(14px,4vw,30px);background:var(--grain),
  .pieceCaption{min-height:33px}
  .controls .wide{min-height:52px}
 }
+.alterSlot:empty,.prepSlot:empty{display:none}
+.prepSlot{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.prepSlot button{gap:8px;min-height:46px;padding:7px 12px;text-align:left;justify-content:flex-start;line-height:1.2;font-size:14px}
+.prepSlot button:hover,.prepSlot button:active{background:#ececec;color:var(--ink)}
+#orderForm .productHead,#orderForm .productLine{grid-template-columns:minmax(0,1fr) 112px 30px}
+#orderForm .productLine{margin-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.before{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#orderForm .before label{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:44px;margin:0;padding:0 11px;background:#fff;border:1px solid #c2c2c2;border-radius:6px;font-weight:400;font-size:14px;line-height:1.2;cursor:pointer}
+#orderForm .before input{width:20px;height:20px;min-height:0;margin:0;padding:0;flex-shrink:0;accent-color:#171717}
+#orderForm .before label:has(:checked){border-color:#171717;box-shadow:inset 0 0 0 1px #171717;font-weight:700}
+.controls .alter{margin-top:8px;gap:10px;text-align:left}
+.controls .alter:hover,.controls .alter:active{background:#ececec;color:var(--ink)}
+.alter small{display:block;font-size:12.5px;font-weight:400;line-height:1.3}
+.controls .alter:disabled,.controls .alter:disabled:hover{opacity:1;color:#626262;background:#f4f4f4;border:1px dashed #a3a3a3;cursor:not-allowed}
+.steps small{font-size:12px;color:#686868}
 @keyframes unfold{from{opacity:.15}to{opacity:1}}
 /* Monochrome desktop work surface */
 :root{--paper:#fff;--ink:#171717;--muted:#585858;--line:#dadada}
@@ -183,7 +195,6 @@ header{background:#fff}
 .mast{height:68px}
 .banner .heading{min-height:108px;padding-block:18px}
 .banner .solid{background:#fff}
-.banner .motion-switch{width:24px;height:24px;bottom:4px}
 .book{padding:22px 0 50px}
 .workspace{display:grid;grid-template-columns:clamp(268px,23vw,325px) minmax(0,1fr);gap:clamp(18px,2vw,32px);align-items:start}
 .workspace aside{position:sticky;top:18px}
@@ -310,7 +321,6 @@ header{background:#fff}
  .mast nav{height:38px;margin-top:1px}
  .banner .heading{min-height:88px;padding-block:13px}
  .banner .solid{margin:0;min-height:38px;align-self:start}
- .banner .motion-switch{bottom:4px;height:22px;width:22px}
  .banner h1{font-size:36px}
  .banner .eyebrow{margin-bottom:4px}
  .book{padding-top:11px}
@@ -396,13 +406,19 @@ header{background:#fff}
 'use strict';
 // Stages keep permanent numeric identities. Renaming a stage never changes its rules.
 const Book = (() => {
-  const stages = ['Sent for washing','Fabric at store','Cutting done','Cutting at workshop','Stitching','QC','Ready at workshop','Ready at studio','Alterations','Delivered','Closed'];
+  const stages = ['Sent for washing','Fabric at store','Cutting done','Cutting at workshop','Stitching','QC','Ready at workshop','Ready at studio','Alterations','Delivered','Closed','Fabric awaited'];
+  // Fabric awaited was added later, so it keeps the id 11 but comes first in the order of work.
+  const AWAITED=11,seq=k=>k===AWAITED?-1:k,bySeq=(a,b)=>seq(a)-seq(b);
+  const order=stages.map((_,k)=>k).sort(bySeq);
   const people = {
     Owner:   {name:'Mira Shah', pin:'1111'},
     Manager: {name:'Dev Rao', pin:'2222'},
+    Studio:  {name:'Isha Rao', pin:'4444'},
     Tailor:  {name:'Kabir Ali', pin:'3333'}
   };
   const staff = role => role === 'Owner' || role === 'Manager';
+  // The studio desk sees every order, takes new ones and moves pieces outside the workshop.
+  const desk = role => staff(role) || role === 'Studio';
   const day = (offset=0, time=new Date()) => {
     const d = new Date(time);
     d.setDate(d.getDate()+offset);
@@ -421,9 +437,16 @@ const Book = (() => {
     return legacy.findIndex(r=>r.test(name));
   }
   const sort=(a,b)=>(ranks[type(a.name)]??14)-(ranks[type(b.name)]??14)||a.id-b.id;
-  const defaults=()=>products.map((_,i)=>stages.map((_,k)=>k).filter(k=>k!==0||i===1));
+  const defaults=()=>products.map((_,i)=>stages.map((_,k)=>k).filter(k=>k!==AWAITED&&(k!==0||i===1)));
+  // Books saved before Fabric awaited existed gain it here.
+  function addAwaited(db){
+    if(db.stages.length!==11)return false;
+    db.stages.push(db.stages.some(s=>s.toLowerCase()==='fabric awaited')?'Awaiting fabric':'Fabric awaited');
+    return true;
+  }
   function upgrade(db){
-    if(db.routes.length===products.length)return false;
+    const added=addAwaited(db);
+    if(db.routes.length===products.length)return added;
     const old=db.routes;
     db.routes=defaults().map((r,i)=>old[[0,1,4,3,-1,-1,6,5,-1,8,-1,-1,-1,-1][i]]||r);
     for(const o of db.orders){
@@ -439,15 +462,25 @@ const Book = (() => {
     }
     return true;
   }
-  const path=(db,name,wash)=>db.routes[type(name)].filter(k=>k!==0).concat(wash?[0]:[]).sort((a,b)=>a-b);
+  const path=(db,name,wash,awaited)=>db.routes[type(name)].filter(k=>k!==0&&k!==AWAITED).concat(wash?[0]:[],awaited?[AWAITED]:[]).sort(bySeq);
   const ready=p=>[7,9,10].includes(p.stage);
-  const visible=(p,role)=>staff(role)||role==='Tailor'&&[3,4,5].includes(p.stage);
+  const visible=(p,role)=>desk(role)||role==='Tailor'&&[3,4,5].includes(p.stage);
   function next(p,role){
-    if(!visible(p,role)||p.stage===10)return [];
+    if(!visible(p,role)||p.stage===10||role==='Studio'&&[3,4,5].includes(p.stage))return [];
     if(p.stage===8)return [7,4];
     if(p.stage===7)return p.path.includes(8)?[9,8]:[9];
-    return [p.path.find(k=>k>p.stage&&k!==8)];
+    return [p.path.find(k=>seq(k)>seq(p.stage)&&k!==8)];
   }
+  // Before cutting, a piece can still be marked as awaiting fabric or sent for washing.
+  const prep=(p,role)=>desk(role)&&[AWAITED,0,1].includes(p.stage)?[AWAITED,0].filter(k=>k!==p.stage&&!next(p,role).includes(k)):[];
+  // Did the piece really go through this stage? Undone moves do not count.
+  function visited(p,k){
+    const stack=[];
+    for(const e of p.log){if(e.kind==='Undo')stack.pop();else stack.push(e.to);}
+    return stack.includes(k);
+  }
+  // Once stitched, a piece can go to alterations from any stage, even after delivery.
+  const canAlter=(p,role)=>desk(role)&&[5,6,7,9].includes(p.stage);
   function last(p){
     const stack=[];
     for(const e of p.log)if(e.from!=null){
@@ -455,30 +488,35 @@ const Book = (() => {
     }
     return stack.at(-1);
   }
+  // Managers can undo any latest move. The studio can undo only its own.
+  function undoable(p,role){
+    const e=last(p);
+    return e&&(staff(role)||role==='Studio'&&e.who===actor(role))?e:undefined;
+  }
   function record(db,p,role,to,kind,reason='',at=Date.now()){
     p.log.push({from:p.stage,to,start:db.stages[p.stage]||'Created',end:db.stages[to],kind,reason,who:actor(role),at});
     p.stage=to;
   }
   function move(db,o,p,role,to,kind,reason=''){
-    if(!o.pieces.includes(p)||!Number.isInteger(to)||to<0||to>10||to===p.stage)throw Error('Choose a different stage.');
+    if(!o.pieces.includes(p)||!Number.isInteger(to)||to<0||to>AWAITED||to===p.stage)throw Error('Choose a different stage.');
     reason=reason.trim();
     if(kind==='Forward'){
-      if(!next(p,role).includes(to))throw Error('This move is unavailable.');
-    }else if(!staff(role))throw Error('Manager or owner only.');
+      if(!next(p,role).includes(to)&&!prep(p,role).includes(to)&&!(to===8&&canAlter(p,role)))throw Error('This move is unavailable.');
+    }else if(!staff(role)&&!(kind==='Undo'&&undoable(p,role)))throw Error('Manager or owner only.');
     else if(kind==='Jump'){
       if(!reason)throw Error('Write a short reason.');
     }else if(kind!=='Undo'||last(p)?.from!==to)throw Error('No move to undo.');
     record(db,p,role,to,kind,reason);
     o.updated=Date.now();
   }
-  function piece(db,o,name,wash,role){
-    const p={name,id:o.seq++,path:path(db,name,wash),stage:null,log:[]};
+  function piece(db,o,name,wash,role,awaited=false){
+    const p={name,id:o.seq++,path:path(db,name,wash,awaited),stage:null,log:[]};
     record(db,p,role,p.path[0],'Created');
     return p;
   }
   // Existing pieces have permanent ids. A quantity increase creates new pieces only.
   function save(db,order,role,fields,lines){
-    if(!staff(role))throw Error('Manager or owner only.');
+    if(!(order?staff(role):desk(role)))throw Error('Manager or owner only.');
     const name=fields.name.trim(),date=fields.date;
     if(!name||!date||!Number.isFinite(Date.parse(date)))throw Error('Enter a name and delivery date.');
     const o=order||{id:db.sequence,token:newToken(),seq:1,log:[],pieces:[]};
@@ -489,7 +527,7 @@ const Book = (() => {
       if(existing){
         if(line.qty!==1)throw Error('Existing pieces are tracked separately.');
         pieces.push(existing);
-      }else for(let j=0;j<line.qty;j++)pieces.push(piece(db,o,line.name.trim(),line.wash,role));
+      }else for(let j=0;j<line.qty;j++)pieces.push(piece(db,o,line.name.trim(),line.wash,role,line.awaited));
     }
     if(!pieces.length)throw Error('Choose at least one product.');
     if(!order){db.sequence++;db.orders.unshift(o);}
@@ -509,7 +547,7 @@ const Book = (() => {
   function configure(db,role,labels,limit,routes){
     if(role!=='Owner')throw Error('Owner only.');
     labels=labels.map(s=>s.trim());
-    if(labels.length!==11||labels.some(s=>!s)||new Set(labels.map(s=>s.toLowerCase())).size!==11)
+    if(labels.length!==stages.length||labels.some(s=>!s)||new Set(labels.map(s=>s.toLowerCase())).size!==stages.length)
       throw Error('Give each stage a different name.');
     if(!Number.isInteger(limit)||limit<0||limit>9999)throw Error('Enter a whole number from 0 to 9,999.');
     db.stages=labels;db.limit=limit;db.routes=routes;
@@ -527,12 +565,13 @@ const Book = (() => {
   }
   function fresh(){return {sequence:1051,stages:stages.slice(),limit:10,routes:defaults(),orders:[]};}
   function migrate(old){
-    const db={...fresh(),sequence:old.sequence,limit:old.limit,stages:old.stages};
+    const db={...fresh(),sequence:old.sequence,limit:old.limit,stages:old.stages.slice()};
+    addAwaited(db);
     for(const x of old.orders){
       const {id,token,name,date,updated,stage}=x;
       const history=x.log.filter(e=>e.to!=null).map(e=>({...e,reason:(e.reason||'').replace(/^Closed with ₹.*? due\. /,'')}));
       const sample=id>=1026&&id<=1050&&!x.log.some(l=>l.kind==='Edited');
-      const p={id:1,name:sample?demo[id-1026]:x.garment,stage,log:history,path:stages.map((_,k)=>k)};
+      const p={id:1,name:sample?demo[id-1026]:x.garment,stage,log:history,path:stages.map((_,k)=>k).filter(k=>k!==AWAITED)};
       const o={id,token,name,date,updated,priority:sample&&[1047,1046,1041].includes(id),seq:2,pieces:[p],log:[]};
       if(sample)samples(db,o,1050-id);
       db.orders.push(o);
@@ -553,16 +592,16 @@ const Book = (() => {
       ['Leena Puri','Shorts',1,6],['Neil Malhotra','Shirt',1,6],
       ['Aditi Lulla','Kurta',1,7],['Ishaan Nath','Jacket',1,7],
       ['Mira Suri','Kurta',1,8],['Arjun Ray','Sherwani',1,8],
-      ['Anvi Patil','Polo',0,9],['Rahul Ghai','Polo',0,10],
+      ['Anvi Patil','Polo',0,9],['Rahul Ghai','Polo',11,10],
       ['Siya Kothari','Jacket',9,-1],['Vikram Nair','Trouser',9,-2],
       ['Kaira Bedi','Jacket',10,-3]
     ];
 
     rows.forEach(([name,product,stage,offset],i)=>{
       const o={id:1050-i,name,token:newToken(),priority:[3,4,9].includes(i),date:day(offset),seq:1,log:[],updated:Date.now()-(i*63+14)*60000};
-      const p=piece(db,o,product,stage===0||i===6,'Manager');
+      const p=piece(db,o,product,stage===0||stage===AWAITED||i===6,'Manager',stage===AWAITED);
       p.stage=null;p.log=[];
-      for(const k of p.path.filter(k=>k<=stage&&(k!==8||stage===8))){
+      for(const k of p.path.filter(k=>seq(k)<=seq(stage)&&(k!==8||stage===8))){
         record(db,p,[4,5,6].includes(k)?'Tailor':(i+k)%2?'Owner':'Manager',k,k===p.path[0]?'Created':'Forward','',o.updated-(stage-k)*3600000);
       }
       o.pieces=[p];samples(db,o,i);db.orders.push(o);
@@ -575,90 +614,30 @@ const Book = (() => {
   }
   function decode(raw,db){
     const [token,num,stage,date,time,...data]=raw.split('.');
-    if(!/^[a-z0-9]{3,24}$/.test(token)||!/^\d{4,12}$/.test(num)||!/^(?:[0-9]|10)$/.test(stage)||!/^\d{4}-\d\d-\d\d$/.test(date)||!/^\d{13}$/.test(time)||!Number.isFinite(Date.parse(date)))return null;
+    if(!/^[a-z0-9]{3,24}$/.test(token)||!/^\d{4,12}$/.test(num)||!/^(?:[0-9]|1[01])$/.test(stage)||!/^\d{4}-\d\d-\d\d$/.test(date)||!/^\d{13}$/.test(time)||!Number.isFinite(Date.parse(date)))return null;
     const live=db?.orders.find(o=>o.token===token&&o.id===+num);
     if(live)return {...live,live:true};
     try{
       const rows=data.length?JSON.parse(decodeURIComponent(data.join('.'))):[['Garment',+stage]];
-      if(!Array.isArray(rows)||!rows.length||!rows.every(([n,k])=>typeof n==='string'&&Number.isInteger(k)&&k>=0&&k<=10))return null;
+      if(!Array.isArray(rows)||!rows.length||!rows.every(([n,k])=>typeof n==='string'&&Number.isInteger(k)&&k>=0&&k<=AWAITED))return null;
       return {id:+num,date,updated:+time,pieces:rows.map(([name,stage],id)=>({name,stage,id}))};
     }catch{return null;}
   }
-  return {stages,products,people,staff,day,type,ready,visible,next,last,move,save,configure,seed,migrate,upgrade,snapshot,decode};
+  return {stages,order,seq,bySeq,prep,visited,products,people,staff,desk,canAlter,undoable,day,type,ready,visible,next,last,move,save,configure,seed,migrate,upgrade,snapshot,decode};
 })();
   </script>
   <!-- motion.js -->
   <script>
 'use strict';
-// One video decoder for the entire session. All interaction effects are optional.
+// Short interface transitions. The banner cloth is a still image.
 window.studioMotion=(()=>{
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrow=window.matchMedia('(max-width: 760px)');
-  const video=document.createElement('video');
-  video.muted=true;
-  video.defaultMuted=true;
-  video.loop=true;
-  video.preload='auto';
-  video.playsInline=true;
-  video.disablePictureInPicture=true;
-  video.setAttribute('aria-hidden','true');
-  video.setAttribute('playsinline','');
-  video.setAttribute('muted','');
-  video.className='drape';
   const $=s=>document.querySelector(s);
-  let host,button,onscreen=true,paused=false; // starts playing; the pause button is the visitor's control
-  let blocked=false,unavailable=false,busy=false;
-  function label(){
-    if(!button)return;
-    const play=paused||blocked;
-    button.hidden=unavailable;
-    button.title=play?'Play fabric motion':'Pause fabric motion';
-    button.setAttribute('aria-label',button.title);
-    button.classList.toggle('play',play);
-  }
   function sync(){
-    label();
-    if(paused||document.hidden||$('#panel')?.open){
-      document.querySelectorAll('.item .swatch.flow').forEach(release);
-    }
-    if(!host?.isConnected||paused||document.hidden||!onscreen||unavailable||$('#panel')?.open){
-      if(!video.paused)video.pause();
-      return;
-    }
-    if(!video.src)video.src='assets/drape.mp4';
-    if(!video.paused||busy||blocked)return;
-    busy=true;
-    const result=video.play();
-    if(!result){busy=false;return;}
-    result.catch(e=>{
-      if(e.name!=='AbortError')blocked=true;
-    }).finally(()=>{busy=false;label();if(video.paused&&!blocked)sync();});
-  }
-  video.addEventListener('playing',()=>video.classList.add('ready'));
-  video.addEventListener('error',()=>{unavailable=true;video.classList.remove('ready');label();});
-  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.target===host)onscreen=entry.isIntersecting;
-    sync();
-  }):null;
-  function mount(){
-    const destination=$('#app .fabric');
-    if(destination===host)return;
-    observer?.disconnect();
-    host=destination;button=host?.querySelector('.motion-switch');
-    if(!host){sync();return;}
-    host.prepend(video);
-    onscreen=true;
-    if(button)button.onclick=()=>{paused=!(paused||blocked);blocked=false;sync();};
-    observer?.observe(host);
-    sync();
+    if(document.hidden||$('#panel')?.open)document.querySelectorAll('.item .swatch.flow').forEach(release);
   }
   document.addEventListener('visibilitychange',sync);
-  window.addEventListener('pageshow',sync);
-  window.addEventListener('pagehide',()=>video.pause());
-  // If the phone blocked autoplay (power saver, data saver), the first touch or key press starts it.
-  const wake=e=>{if(blocked&&!paused&&!(e.target.closest&&e.target.closest('.motion-switch'))){blocked=false;sync();}};
-  ['pointerdown','touchstart','keydown','click'].forEach(t=>document.addEventListener(t,wake,{passive:true}));
-  video.addEventListener('suspend',()=>{if(!paused&&!blocked&&video.paused)sync();});
   const curve='cubic-bezier(.19,.78,.21,1)';
   function animate(el,frames,duration,delay=0){
     if(!el?.animate||reduce.matches||document.hidden)return;
@@ -743,7 +722,7 @@ window.studioMotion=(()=>{
     leases.set(el,setTimeout(()=>el.classList.remove('primed'),240));
   }
   function wave(el,hold=false){
-    if(!el||reduce.matches||paused||document.hidden)return;
+    if(!el||reduce.matches||document.hidden)return;
     clearTimeout(leases.get(el));
     el.classList.add('primed');
     el.classList.add('flow');
@@ -768,7 +747,7 @@ window.studioMotion=(()=>{
   document.addEventListener('focusin',event=>{
     if(event.target.classList?.contains('item')&&event.target.matches(':focus-visible'))wave(swatchFor(event.target));
   });
-  return {mount,intro,enter,page,rows,sheet,sync,beforeReorder,wave};
+  return {intro,enter,page,rows,sheet,sync,beforeReorder,wave};
 })();
   </script>
   <!-- studio.js -->
@@ -784,6 +763,7 @@ const read=()=>JSON.parse(localStorage.getItem(key)||'null');
 let db, role='', selected='Owner', page='Orders', current=null, timer, stale=false;
 let filter='Current',query='',stage='',sort='Priority';
 const staff=()=>Book.staff(role);
+const desk=()=>Book.desk(role);
 const pieces=o=>o.pieces.filter(p=>Book.visible(p,role));
 const orders=()=>db.orders.filter(o=>pieces(o).length);
 const order=id=>orders().find(o=>o.id===Number(id));
@@ -796,6 +776,7 @@ const pretty=(date,full=false)=>dates[full?1:0].format(new Date(date+'T12:00:00'
 const stamp=t=>timeFormat.format(new Date(t));
 const label=i=>esc(db.stages[i]);
 const paths={
+ drop:'M12 3q6.5 7.5 6.5 11.5a6.5 6.5 0 0 1-13 0Q5.5 10.5 12 3ZM9 15a3 3 0 0 0 3 3',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3.5 2',
  flag:'M5 21V4m0 1C9 1 14 9 20 4v10c-6 5-11-3-15 1',minus:'M5 12h14',
  arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',
  plus:'M12 5v14M5 12h14',x:'m6 6 12 12M6 18 18 6',check:'m4 12 5 5L20 6',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
@@ -812,11 +793,10 @@ const paths={
 const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const mark='<img src="assets/mark.svg" alt="" width="36" height="39">';
 const brand=`<div class="brand">${mark}<span>The Tailoring Studio</span></div>`;
-const switcher='<button type="button" class="motion-switch" hidden aria-label="Pause fabric motion"><span></span></button>';
-const textile=`<div class="textile fabric"><div class="signature">${mark}<div class="word"><span>The</span> Tailoring Studio</div></div>${switcher}</div>`;
+const textile=`<div class="textile fabric"><div class="signature">${mark}<div class="word"><span>The</span> Tailoring Studio</div></div></div>`;
 const btn=(action,html,cls='',data='')=>`<button type="button" class="${cls}" data-act="${action}" ${data}>${html}</button>`;
 const options=(arr,sel)=>arr.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('');
-const stageOptions=(sel,omit)=>db.stages.map((s,i)=>i===omit?'':`<option value="${i}" ${String(i)===String(sel)?'selected':''}>${esc(s)}</option>`).join('');
+const stageOptions=(sel,omit)=>Book.order.map(i=>i===omit?'':`<option value="${i}" ${String(i)===String(sel)?'selected':''}>${label(i)}</option>`).join('');
 function say(text,id){
   clearTimeout(timer);
   const el=panel.open?$('#message'):notice;
@@ -854,7 +834,7 @@ function login(){
     <div class="hint"><span>${selected} demo PIN <b>${Book.people[selected].pin}</b></span>${btn('fill','Fill PIN','text')}</div>
     <small class="disclaimer">${icon('lock',14)} Front-end demo only. Data stays in this browser.</small>
   </form></section></main>`;
-  motion?.mount();motion?.intro();
+  motion?.intro();
 }
 function pin(){
   const input=$('#pin');
@@ -875,21 +855,41 @@ function render(previous){
     <details class="account"><summary><span class="avatar">${name.split(' ').map(n=>n[0]).join('')}</span><span>${name}<small>${role}</small></span>${icon('down',15)}</summary>
     <div data-user="${name} · ${role}">${btn('logout',icon('exit')+' Sign out')}</div></details>
     </div></header>
-    <div class="banner fabric"><div class="shell heading" id="banner-title"></div>${switcher}</div>
+    <div class="banner fabric"><div class="shell heading" id="banner-title"></div></div>
     <main class="shell book" id="main"></main>`;
   const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(fresh||previous!==undefined){
     const tabs=document.querySelectorAll('nav button');
     tabs.forEach(tab=>tab.classList.toggle('active',tab.dataset.val===page));
-    $('#banner-title').innerHTML=`<div class="banner-title"><div class="eyebrow">${date}</div><h1>${page==='Orders'?(staff()?'Order book':'Workshop'):page}</h1></div>
-      ${staff()&&page==='Orders'?btn('new',icon('plus',20)+'New order','solid'):''}`;
-    motion?.mount();
+    $('#banner-title').innerHTML=`<div class="banner-title${page==='Orders'?' matched':''}"><div class="eyebrow">${date}</div><h1>${page==='Orders'?(desk()?'Order book':'Workshop'):page}</h1></div>
+      ${desk()&&page==='Orders'?btn('new',icon('plus',20)+'New order','solid'):''}`;
   }
+  matchTitle();
   if(page==='Orders') overview();
   if(page==='History') activity();
   if(page==='Settings'&&role==='Owner') settings();
   if(fresh||previous!==undefined)motion?.page(previous,page);
 }
+// Set the date line to exactly the width of the capital title below it.
+function matchTitle(){
+  const block=$('.banner-title.matched');
+  if(!block)return;
+  const line=block.querySelector('.eyebrow'),title=block.querySelector('h1');
+  const width=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().width;};
+  const heading=block.parentElement,action=heading.querySelector('.solid');
+  title.style.fontSize=line.style.fontSize=line.style.letterSpacing='';
+  const room=heading.clientWidth-(action?action.offsetWidth+18:0),natural=width(title);
+  if(natural>room)title.style.fontSize=parseFloat(getComputedStyle(title).fontSize)*room/natural+'px';
+  const target=width(title),letters=line.textContent.length-1;
+  line.style.letterSpacing='0px';
+  line.style.fontSize='10px';
+  const size=Math.max(7.5,Math.min(17,10*target*.86/width(line)));
+  line.style.fontSize=size+'px';
+  // Trailing letter space is invisible, so it is left out of the match.
+  line.style.letterSpacing=(target-width(line))/letters+'px';
+}
+window.addEventListener('resize',matchTitle);
+document.fonts?.ready.then(matchTitle);
 const swatch=o=>`<span class="swatch s${(1056-o.id%6)%6}" aria-hidden="true"><span class="weave"></span></span>`;
 function sheet(title,body,back=false,quiet=false){
   const wasOpen=panel.open;
@@ -930,22 +930,22 @@ const garmentArtwork=[
 ];
 const art=n=>`<img class="flat" alt="" width="42" height="48" src="${garmentArtwork[Math.max(0,Book.type(n))]}">`;
 const badge=()=>`<span class="priority">${icon('flag',13)}Urgent</span>`;
-const active=o=>pieces(o).some(p=>p.stage<9);
+const active=o=>pieces(o).some(p=>![9,10].includes(p.stage));
 const groups=()=>[
  ['Current','layers',active],
- ...(staff()?[['Waiting to cut','cut',o=>pieces(o).some(p=>p.stage===1)]]:[]),
+ ...(desk()?[['Waiting to cut','cut',o=>pieces(o).some(p=>p.stage===1)]]:[]),
  ['Due today','calendar',o=>active(o)&&o.date===Book.day()],
  ['Urgent','flag',o=>o.priority&&active(o)]
 ];
 function overview(){
  const all=orders();
- $('#main').innerHTML=`<div class="workspace"><aside><section aria-label="Quick filters" class="metrics ${staff()?'':'three'}">${groups().map(([name,symbol,test])=>{
+ $('#main').innerHTML=`<div class="workspace"><aside><section aria-label="Quick filters" class="metrics ${desk()?'':'three'}">${groups().map(([name,symbol,test])=>{
    const total=all.filter(test).length;
    const warn=name==='Waiting to cut'&&total>db.limit;
    return btn('filter',`<span>${icon(symbol,18)}${name}</span><div>${total}${warn?`<small>${icon('alert',14)} ${total-db.limit} over limit</small>`:''}</div>`,'metric',`data-val="${name}" aria-pressed="${filter===name}"`);
  }).join('')}</section>
  <div class="options" id="options" ${stage||sort!=='Priority'?'':'hidden'}>
- <label class="pick"><select id="stage" aria-label="Filter by stage"><option value="">All stages</option>${staff()?stageOptions(stage):[3,4,5].map(k=>`<option value="${k}" ${stage==k?'selected':''}>${label(k)}</option>`).join('')}</select>${icon('down',16)}</label>
+ <label class="pick"><select id="stage" aria-label="Filter by stage"><option value="">All stages</option>${desk()?stageOptions(stage):[3,4,5].map(k=>`<option value="${k}" ${stage==k?'selected':''}>${label(k)}</option>`).join('')}</select>${icon('down',16)}</label>
  <label class="pick">${icon('sort',16)}<select id="sort" aria-label="Sort orders">${options(['Priority','Delivery date','Newest','Last updated','Customer'],sort)}</select>${icon('down',16)}</label></div>
  </aside>
  <div class="queue">
@@ -971,7 +971,7 @@ function pieceName(o,p){
  const same=o.pieces.filter(x=>x.name.toLowerCase()===p.name.toLowerCase());
  return p.name+(same.length>1?' '+(same.indexOf(p)+1):'');
 }
-const percent=p=>[6,14,26,36,50,64,76,90,78,100,100][p.stage];
+const percent=p=>[6,14,26,36,50,64,76,90,78,100,100,2][p.stage];
 function bar(p){
  return `<span class="rail" aria-hidden="true"><i style="transform:scaleX(${percent(p)/100})"></i></span>`;
 }
@@ -1045,11 +1045,11 @@ function settings(){
  $('#main').innerHTML=`<form id="settings"><div><h2>Cutting queue</h2>
  <p>Show a reminder when the number of orders waiting to be cut passes this limit.</p>
  <label>Warning limit<input type="number" required min="0" max="9999" name="limit" value="${db.limit}"></label>
- <h2>Product steps</h2><p>Choose the steps for new pieces. Washing can also be changed on each order.</p>
+ <h2>Product steps</h2><p>Choose the steps for new pieces. Fabric awaited and washing can also be chosen on each order.</p>
  <label class="choose"><select id="routeName" aria-label="Product to configure">${options(Book.products,'Shirt')}</select>${icon('down')}</label>
- ${db.routes.map((r,i)=>`<section class="route" ${i?'hidden':''}>${db.stages.map((s,k)=>`<label class="tick"><input type="checkbox" name="r${i}-${k}" ${r.includes(k)?'checked':''} ${[1,4,7,9,10].includes(k)?'disabled':''}><span data-stage="${k}">${label(k)}</span></label>`).join('')}</section>`).join('')}
+ ${db.routes.map((r,i)=>`<section class="route" ${i?'hidden':''}>${Book.order.map(k=>`<label class="tick"><input type="checkbox" name="r${i}-${k}" ${r.includes(k)?'checked':''} ${[1,4,7,9,10].includes(k)?'disabled':''}><span data-stage="${k}">${label(k)}</span></label>`).join('')}</section>`).join('')}
  </div><div><h2>Stage names</h2><p>Rename any stage. Past activity keeps its original wording.</p>
- ${db.stages.map((s,i)=>`<label class="stageEdit"><span>${String(i+1).padStart(2,'0')}</span><input name="stage${i}" required aria-label="Stage ${i+1}" maxlength="44" value="${esc(s)}"></label>`).join('')}
+ ${Book.order.map((i,n)=>`<label class="stageEdit"><span>${String(n+1).padStart(2,'0')}</span><input name="stage${i}" required aria-label="Stage ${n+1}" maxlength="44" value="${label(i)}"></label>`).join('')}
  </div><div class="saveSettings"><div id="error" role="alert"></div><button class="solid">Save settings</button></div></form>`;
 }
 
@@ -1057,26 +1057,44 @@ function settings(){
 let dirty=false;
 const summary=o=>{
  const a=pieces(o),n=a.filter(Book.ready).length;
- return staff()?`${n} of ${a.length} ready`:`${a.length} in workshop`;
+ return desk()?`${n} of ${a.length} ready`:`${a.length} in workshop`;
 };
+// These steps are always listed, even when a piece does not need them.
+const optional=[11,0,8];
 function routeOf(p){
- return [...new Set([...p.path,p.stage])].filter(k=>k!==8||p.stage===8).sort((a,b)=>a-b);
+ return [...new Set([...p.path,...optional,p.stage])].sort(Book.bySeq);
 }
 function steps(p){
  const route=routeOf(p);
  return `<ol class="steps">${route.map(k=>{
-   const reached=p.stage===8?k<7:k<p.stage;
-   return `<li class="${p.stage===k?'now':reached?'past':''}">${reached?icon('check',13):'<i></i>'}${label(k)}</li>`;
+   // An optional step is ticked only when the piece really went there.
+   const now=p.stage===k,before=Book.seq(k)<Book.seq(p.stage===8?7:p.stage);
+   const reached=!now&&(optional.includes(k)?Book.visited(p,k):before);
+   const note=now||reached||!optional.includes(k)||k!==8&&p.path.includes(k)&&!before?'':k!==8&&before?'not needed':'if needed';
+   return `<li class="${now?'now':reached?'past':''}">${reached?icon('check',13):'<i></i>'}<span>${label(k)}${note?` <small>${note}</small>`:''}</span></li>`;
  }).join('')}</ol>`;
 }
-const moveText=k=>k===10?'Close piece':'Move to '+db.stages[k];
+const moveText=k=>k===10?'Close piece':k===0&&db.stages[0]==='Sent for washing'?'Send for washing':'Move to '+db.stages[k];
+const mainText=(p,next)=>next.length?moveText(next[0]):p.stage===10?'Closed':role==='Studio'?'With the workshop':'Workshop complete';
+// Always on show for a piece in progress. It unlocks once there is something stitched to alter.
+function alterButton(p){
+ if(!desk()||p.stage===8||p.stage===10)return '';
+ const ready=Book.canAlter(p,role);
+ return btn('alter',`${icon('cut',17)}<span>${ready?'Send to '+label(8):label(8)}${ready?'':'<small>Available after stitching</small>'}</span>`,'outline wide alter',ready?'':'disabled');
+}
+// Fabric awaited and washing stay available until the piece is cut.
+function prepButtons(p){
+ return Book.prep(p,role).map(k=>btn('prep',`${icon(k===0?'drop':'clock',17)}<span>${k===0?esc(moveText(0)):label(k)}</span>`,'outline',`data-to="${k}"`)).join('');
+}
 function controls(p){
  const next=Book.next(p,role);
  return `<div class="controls">
- <button type="button" class="solid wide" data-act="forward" ${next.length?'':'disabled'}>${esc(next.length?moveText(next[0]):p.stage===10?'Closed':'Workshop complete')}</button>
+ <button type="button" class="solid wide" data-act="forward" ${next.length?'':'disabled'}>${esc(mainText(p,next))}</button>
+ <div class="prepSlot">${prepButtons(p)}</div>
+ <div class="alterSlot">${alterButton(p)}</div>
  <div class="tools">
- ${staff()?btn('undo',icon('undo',15)+' Undo','text',Book.last(p)?'':'disabled'):''}
- ${btn('alternate',next.length>1?esc(next[1]===8?db.stages[8]:moveText(next[1])):'','text',next.length>1?'':'hidden')}
+ ${desk()?btn('undo',icon('undo',15)+' Undo','text',Book.undoable(p,role)?'':'disabled'):''}
+ ${btn('alternate',p.stage===8&&next[1]?esc(moveText(next[1])):'','text',p.stage===8&&next[1]?'':'hidden')}
  ${staff()?btn('jump',icon('jump',16)+' Jump','text'):''}
  </div></div>`;
 }
@@ -1105,7 +1123,7 @@ function detail(o,pid){
  ${staff()?btn('edit',icon('pencil',16)+' Edit','text'):''}</div>
  <div class="pieceHead"><strong id="ready">${summary(o)}</strong>${o.priority?badge():''}${btn('all','Expand all','text','id="expand"')}</div>
  <div class="units">${items.map(p=>unit(o,p)).join('')}</div>
- ${staff()?`<div class="below">${btn('share',icon('link')+' Customer tracking link','text')}</div>
+ ${desk()?`<div class="below">${btn('share',icon('link')+' Customer tracking link','text')}</div>
  <details class="log"><summary>Order history ${icon('down')}</summary><div class="history"></div></details>`:''}`);
  const target=pid?panel.querySelector(`[data-pid="${pid}"]`):items.length===1?$('.unit'):null;
  if(target){
@@ -1119,11 +1137,14 @@ function updatePiece(o,p,el){
  el.querySelector('.rail i').style.transform=`scaleX(${percent(p)/100})`;
  const main=el.querySelector('[data-act=forward]'),alt=el.querySelector('[data-act=alternate]');
  main.disabled=!next.length;
- main.textContent=next.length?moveText(next[0]):p.stage===10?'Closed':'Workshop complete';
- alt.hidden=next.length<2;
- alt.textContent=next.length<2?'':next[1]===8?db.stages[8]:moveText(next[1]);
+ main.textContent=mainText(p,next);
+ const back=p.stage===8&&next[1];
+ alt.hidden=!back;
+ alt.textContent=back?moveText(next[1]):'';
+ el.querySelector('.prepSlot').innerHTML=prepButtons(p);
+ el.querySelector('.alterSlot').innerHTML=alterButton(p);
  const undo=el.querySelector('[data-act=undo]');
- if(undo)undo.disabled=!Book.last(p);
+ if(undo)undo.disabled=!Book.undoable(p,role);
  el.querySelector('.routeSteps').innerHTML=steps(p);
  el.querySelector('.jumpBox').replaceChildren();
  $('#ready').textContent=summary(o);
@@ -1133,11 +1154,27 @@ function updatePiece(o,p,el){
    el.remove();
  }
 }
+// Every piece of the order is closed: draw the tick and fill one bar per piece.
+function celebrate(o){
+ const el=document.createElement('div'),n=o.pieces.length;
+ el.className='done';
+ el.setAttribute('role','status');
+ el.innerHTML=`<div class="done-card"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="done-ring" cx="60" cy="60" r="52" pathLength="100"/><circle class="done-stitch" cx="60" cy="60" r="44"/><path class="done-tick" d="m38 62 15 15 30-33" pathLength="100"/></svg>
+ <h2>Order complete</h2><p>${esc(o.name)} · #${o.id}</p><p>${n===1?'1 piece':'All '+n+' pieces'} done</p>
+ <div class="done-bars" aria-hidden="true">${o.pieces.slice(0,14).map((_,i)=>`<i style="--i:${i}"></i>`).join('')}</div></div>`;
+ // A popover sits above the open order without blocking it.
+ if(el.showPopover){el.popover='manual';document.body.append(el);el.showPopover();}
+ else (panel.open?panel:document.body).append(el);
+ setTimeout(()=>el.classList.add('leave'),2300);
+ setTimeout(()=>el.remove(),2650);
+}
 function move(o,el,kind,alt=false,data={}){
  const p=o.pieces.find(p=>p.id===+el.dataset.pid);
- const to=kind==='Jump'?Number(data.to):kind==='Undo'?Book.last(p)?.from:Book.next(p,role)[alt?1:0];
- commit(()=>Book.move(db,o,p,role,to,kind,data.reason));
+ const to=kind==='Alter'?8:kind==='Prep'?Number(data.to):kind==='Jump'?Number(data.to):kind==='Undo'?Book.undoable(p,role)?.from:Book.next(p,role)[alt?1:0];
+ commit(()=>Book.move(db,o,p,role,to,['Alter','Prep'].includes(kind)?'Forward':kind,data.reason));
  dirty=true;updatePiece(o,p,el);
+ $('.done')?.remove();
+ if(to===10&&o.pieces.every(x=>x.stage===10))celebrate(o);
 }
 function jump(el,o){
  const p=o.pieces.find(p=>p.id===+el.dataset.pid),box=el.querySelector('.jumpBox');
@@ -1153,8 +1190,9 @@ function line(){
  <div class="productSelect"><label class="choose"><select aria-label="Product" class="product">
  <option value="">Product</option>${options(Book.products,'')}</select>${icon('down',16)}</label></div>
  <div class="qty">${btn('less',icon('minus',15),'','aria-label="Decrease quantity"')}<input type="number" inputmode="numeric" class="count" aria-label="Quantity" min="1" max="99" value="1" required>${btn('more',icon('plus',15),'','aria-label="Increase quantity"')}</div>
- <label class="wash"><input type="checkbox" aria-label="Send for washing" title="Send for washing"></label>
  ${btn('remove',icon('x',16),'remove','aria-label="Remove product"')}
+ <div class="before"><label class="awaited"><input type="checkbox"><span>${label(11)}</span></label>
+ <label class="wash"><input type="checkbox"><span>Washing</span></label></div>
 
  </div>`;
 }
@@ -1164,7 +1202,7 @@ function form(o){
  <label>Customer name<input name="name" required maxlength="70" autocomplete="off" placeholder="Full name" value="${esc(o?.name)}"></label>
  ${o?`<div class="kept">${o.pieces.map(p=>`<div data-kept="${p.id}">${art(p.name)}<div>${esc(pieceName(o,p))}<small>${label(p.stage)}</small></div>${btn('discard','Remove','text')}</div>`).join('')}</div>`:''}
  <div class="productSet">
- <div class="productHead"><span>Product</span><span>Quantity</span><span>Wash</span></div>
+ <div class="productHead"><span>Product</span><span>Quantity</span></div>
  <div id="lines">${o?'':line()+line()}</div>
  ${btn('add',icon('plus',17)+' Add product','text')}
  </div>
@@ -1177,10 +1215,10 @@ function readLines(){
  const rows=$$('.kept [data-kept]:not(.discard)').map(el=>({id:+el.dataset.kept,qty:1,name:'existing'}));
  for(const el of $$('.productLine')){
    let name=el.querySelector('.product').value;
-   const qty=Number(el.querySelector('.count').value),wash=el.querySelector('.wash input').checked;
-   if(!name&&qty===1&&!wash)continue;
+   const qty=Number(el.querySelector('.count').value),wash=el.querySelector('.wash input').checked,awaited=el.querySelector('.awaited input').checked;
+   if(!name&&qty===1&&!wash&&!awaited)continue;
 
-   rows.push({name,qty,wash});
+   rows.push({name,qty,wash,awaited});
  }
  return rows;
 }
@@ -1216,14 +1254,14 @@ function tracker(){
  try{saved=read();}catch{}
  const o=Book.decode(location.hash.slice(7),saved);
  document.title='Your order · The Tailoring Studio';
- const friendly=['Being washed','Waiting for cutting','Cutting complete','At the workshop','Being stitched','Checking the finish','Ready at the workshop','Ready for collection','Adjusting the fit','Delivered','Order complete'];
+ const friendly=['Being washed','Waiting for cutting','Cutting complete','At the workshop','Being stitched','Checking the finish','Ready at the workshop','Ready for collection','Adjusting the fit','Delivered','Order complete','Waiting for your fabric'];
  app.innerHTML=`<main class="entry customer">${textile}<section class="entry-side"><div class="status">
  ${o?`<div class="eyebrow">Order #${o.id}</div><h1>Your pieces</h1><p>Delivery · ${pretty(o.date,true)}</p>
  <div class="units">${o.pieces.map(p=>`<div class="piece">${art(p.name)}<div class="pieceInfo"><div class="pieceCaption"><b>${esc(pieceName(o,p))}</b><span>${friendly[p.stage]}</span></div>${bar(p)}</div></div>`).join('')}</div>
  <small>${o.live?'Last updated':'Status as of'} · ${stamp(o.updated)}</small>${o.live?'':'<small>Ask the studio for a fresh link after changes.</small>'}`:
  '<h1>Link unavailable</h1><p>Please ask the studio for a new order link.</p>'}
  </div></section></main>`;
- motion?.mount();motion?.intro();
+ motion?.intro();
 }
 function route(){
  if(location.hash.startsWith('#track='))return tracker();
@@ -1251,7 +1289,7 @@ document.addEventListener('submit',e=>{
   if(f.id==='signin'){
    if($('#pin').value!==Book.people[selected].pin){$('#pin').value='';pin();$('#pin').focus();throw Error('That PIN doesn’t match the selected role.');}
    motion?.enter();role=selected;historyText='';historyMode='Every order';view='List';reset();page='Orders';render();window.scrollTo(0,0);
-  }else if(f.id==='orderForm'&&staff()){
+  }else if(f.id==='orderForm'&&desk()){
     const editing=!!current;
     const o=commit(()=>Book.save(db,editing?order(current):null,role,data,readLines()));
     if(!editing){reset();sort='Newest';page='Orders';window.scrollTo(0,0);}
@@ -1259,7 +1297,7 @@ document.addEventListener('submit',e=>{
   }else if(f.id==='reason'&&staff()){
     move(order(current),f.closest('.unit'),'Jump',false,data);
   }else if(f.id==='settings'&&role==='Owner'){
-    const routes=$$('.route').map(el=>$$('input',el).flatMap((x,i)=>x.checked?[i]:[]));
+    const routes=$$('.route').map(el=>$$('input',el).flatMap(x=>x.checked?[Number(x.name.split('-')[1])]:[]));
     commit(()=>Book.configure(db,role,db.stages.map((_,i)=>data['stage'+i]),Number(data.limit),routes));
     $('#error').replaceChildren();say('Settings saved');
   }
@@ -1275,13 +1313,14 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.closest('.before'))t.dataset.set='1';
  if(t.id==='stage'){stage=t.value;list();}
  if(t.id==='historyStatus'){historyMode=t.value;showRecords();}
  if(t.id==='sort'){sort=t.value;list();}
  if(t.id==='routeName')$$('.route').forEach((el,i)=>el.hidden=t.selectedIndex!==i);
  if(t.classList.contains('product')){
    const el=t.closest('.productLine');
-   el.querySelector('.wash input').checked=!!t.value&&db.routes[Book.type(t.value)].includes(0);
+   for(const [q,k] of [['.wash input',0],['.awaited input',11]])if(!el.querySelector(q).dataset.set)el.querySelector(q).checked=!!t.value&&db.routes[Book.type(t.value)].includes(k);
 
  }
 });
@@ -1331,11 +1370,11 @@ document.addEventListener('click',async e=>{
     case 'all':{const expand=!!$('.unit:not(.expanded)');$$('.unit').forEach(x=>openUnit(x,expand));return;}
     case 'forward':move(o,el,'Forward');return;
    }
-   if(!staff())return;
+   if(!desk())return;
    const lineEl=b.closest('.productLine');
    switch(act){
     case 'new':form();break;
-    case 'edit':form(o);break;
+    case 'edit':if(staff())form(o);break;
     case 'add':$('#lines').insertAdjacentHTML('beforeend',line());$('#lines').lastElementChild.querySelector('select').focus();
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#lines').lastElementChild.animate?.([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});break;
     case 'less':case 'more':{
@@ -1345,8 +1384,10 @@ document.addEventListener('click',async e=>{
     case 'remove':lineEl.remove();break;
     case 'discard':b.textContent=b.parentElement.classList.toggle('discard')?'Restore':'Remove';break;
     case 'alternate':move(o,el,'Forward',true);break;
+    case 'alter':move(o,el,'Alter');break;
+    case 'prep':move(o,el,'Prep',false,{to:b.dataset.to});break;
     case 'undo':move(o,el,'Undo');break;
-    case 'jump':$$('.jumpBox').forEach(box=>{if(!el.contains(box))box.replaceChildren();});jump(el,o);break;
+    case 'jump':if(!staff())break;$$('.jumpBox').forEach(box=>{if(!el.contains(box))box.replaceChildren();});jump(el,o);break;
     case 'share':share(o);break;
     case 'copy':{
       const field=$('#url');field.select();field.setSelectionRange(0,field.value.length);

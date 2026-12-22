@@ -9,6 +9,7 @@ A subfolder works. There is no build, installation, API or external font request
 DEMO ACCESS
 Owner     Mira Shah    1111
 Manager   Dev Rao      2222
+Studio    Isha Rao     4444
 Tailor    Kabir Ali    3333
 
 Select a role, type its PIN or choose Fill PIN, then select Sign in.
@@ -58,9 +59,8 @@ ripple inside its fixed edges. Phone cards switch to compact
 rows on unfolded devices and tablets, then to a full table on laptops.
 Open orders and unsaved form fields stay in place when resizing.
 
-The pinstripe cloth is a local silent 60 fps loop. The small pause control
-stops playback. Offscreen or hidden video pauses automatically. Reduced
-motion uses a still frame and skips transitions. The original storage key
+The pinstripe cloth is a still image. Reduced motion skips transitions.
+The original storage key
 is retained so that updating the files at the same origin keeps orders.
 
 The fonts in fonts/ are bundled under their accompanying SIL Open Font
