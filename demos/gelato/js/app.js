@@ -1,8 +1,12 @@
 /* Gelato shop demo. Fake data only. Everything is stored in this browser under the prefix "gelato_demo_". */
 (() => {
 'use strict';
-const SHOP = { name: 'Your Gelato Shop', phone: '+91 98000 00000', tel: '919800000000', handle: '@yourgelatoshop', tagline: 'You Know You Want One.', phrase: "Your diet called. We didn't pick up." };
-const KEY = 'gelato_demo_v2', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
+const SHOP = { name: 'Your Gelato Shop', phone: '+91 98000 00000', tel: '919800000000', handle: '@yourgelatoshop', tagline: 'You Know You Want One.', phrase: "Your diet called. We didn't pick up.",
+  more: ['Slow-churned. Fast gone.', 'One scoop is just the warm-up.', "Life's short. Scoop it slow.", "Sorry, we don't do just one bite."],
+  live: 'https://raj117m.github.io/demos/gelato/' };
+const USE_HOURS = 2;
+const BOARD = { run: [['Riya', 420], ['Kabir', 310], ['Sana', 215], ['Dev', 140], ['Isha', 60]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
+const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
 const DAY = 864e5, COUPON_DAYS = 3;
 const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
 const QUOTES = [
@@ -33,15 +37,15 @@ const QUIZ = [
 const seed = () => {
   const t = Date.now();
   return {
-    v: 2, coins: 0, nextId: 5, nextInv: 3, nextCp: 2, best: { run: 0 },
+    v: 3, me: null, users: {}, nextId: 5, nextInv: 3, nextCp: 2,
     menu: [{ id: 'm1', name: 'Brown Vanilla', price: 200 }, { id: 'm2', name: 'Dark Chocolate Sea Salt', price: 200 }, { id: 'm3', name: 'Mulberry', price: 220 }, { id: 'm4', name: 'Orange Sorbet', price: 200 }],
     customers: [{ name: 'Aarav Shah', phone: '9800000001' }, { name: 'Meera Iyer', phone: '9800000002' }, { name: 'Rohan Das', phone: '9800000003' }],
-    coupons: [{ id: 'c1', code: 'GEL-MEERA', prize: 'Free sprinkle topping', holder: 'Meera Iyer', created: t - DAY, exp: t + 2 * DAY, status: 'pending', reqAt: t - 3600e3 }],
+    coupons: [{ id: 'c1', code: 'GEL-MEERA', prize: 'Free sprinkle topping', holder: 'Meera Iyer', phone: '9800000002', created: t - DAY, exp: t + 2 * DAY, status: 'pending', reqAt: t - 3600e3 }],
     invoices: [{ id: 'INV-0002', cust: 'Rohan Das', phone: '9800000003', lines: [{ name: 'Mulberry', price: 220, qty: 2 }], total: 440, date: t - 2 * DAY, status: 'Sent', quote: quoteFor(2) }],
   };
 };
 let S;
-const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; } if (!S || S.v !== 2) { S = seed(); save(); } };
+const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; } if (!S || S.v !== 3) { S = seed(); save(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 /* ---------- helpers ---------- */
@@ -59,31 +63,33 @@ let toastT;
 const toast = msg => { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.textContent = msg; document.body.appendChild(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 1800); };
 const confetti = () => { for (let i = 0; i < 26; i++) { const e = document.createElement('span'); e.className = 'confetti'; e.textContent = ['🍦', '💖', '✨', '🍓', '🍫'][i % 5]; e.style.left = Math.random() * 100 + 'vw'; e.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 3200); } };
 const burst = at => { const r = at.getBoundingClientRect(); for (let i = 0; i < 10; i++) { const e = document.createElement('span'); e.className = 'spark'; e.textContent = ['✨', '💖', '⭐'][i % 3]; e.style.left = r.left + r.width / 2 + 'px'; e.style.top = r.top + r.height / 2 + 'px'; e.style.setProperty('--x', Math.cos(i * .63) * 90 + 'px'); e.style.setProperty('--y', Math.sin(i * .63) * 60 + 'px'); document.body.appendChild(e); setTimeout(() => e.remove(), 800); } };
-const addCoins = (n, why) => { S.coins += n; save(); const c = $('#coinN'); if (c) c.textContent = S.coins; toast(`+${n} 🪙 ${why || ''}`.trim()); };
+const U = () => S.users[S.me];
+const today = () => new Date().toLocaleDateString('en-CA');
+const addCoins = (n, why) => { U().coins += n; save(); const c = $('#coinN'); if (c) c.textContent = U().coins; toast(`+${n} 🪙 ${why || ''}`.trim()); };
 
 /* coupons */
 const newCoupon = () => {
   const t = Date.now(), code = 'GEL-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const c = { id: 'c' + (S.nextCp++), code, prize: PRIZES[Math.floor(Math.random() * PRIZES.length)], holder: 'me', created: t, exp: t + COUPON_DAYS * DAY, status: 'active' };
+  const c = { id: 'c' + (S.nextCp++), code, prize: PRIZES[Math.floor(Math.random() * PRIZES.length)], holder: U().name, phone: S.me, created: t, exp: t + COUPON_DAYS * DAY, status: 'active' };
   S.coupons.unshift(c); save(); return c;
 };
 const redeem = id => { const c = S.coupons.find(x => x.id === id); if (!c || c.status !== 'active' || c.exp <= Date.now()) return false; c.status = 'pending'; c.reqAt = Date.now(); save(); return true; };
-const myCoupons = () => S.coupons.filter(c => c.holder === 'me');
+const myCoupons = () => S.coupons.filter(c => c.phone === S.me);
 const pendingCount = () => S.coupons.filter(c => c.status === 'pending').length;
-const sweepExpired = () => { let ch = false; for (const c of S.coupons) if (c.status === 'active' && c.exp <= Date.now()) { c.status = 'expired'; ch = true; } if (ch) save(); return ch; };
+const sweepExpired = () => { let ch = false; for (const c of S.coupons) if ((c.status === 'active' && c.exp <= Date.now()) || (c.status === 'approved' && c.useBy <= Date.now())) { c.late = c.status === 'approved'; c.status = 'expired'; ch = true; } if (ch) save(); return ch; };
 const clockParts = ms => { const s = Math.max(0, Math.floor(ms / 1000)), two = v => String(v).padStart(2, '0'); return { d: two(Math.floor(s / 86400)), h: two(Math.floor(s % 86400 / 3600)), m: two(Math.floor(s % 3600 / 60)), s: two(s % 60) }; };
-const clockHtml = c => {
-  const ms = c.exp - Date.now(), p = clockParts(ms), sec = Math.max(0, Math.floor(ms / 1000)), base = Math.floor(sec / 60) * 60;
-  return `<div class="clock ${ms < 6 * 3600e3 ? 'low' : ''}" data-exp="${c.exp}" data-base="${base}">
+const clockHtml = (end, total) => {
+  const ms = end - Date.now(), p = clockParts(ms), sec = Math.max(0, Math.floor(ms / 1000)), base = Math.floor(sec / 60) * 60;
+  return `<div class="clock ${ms < total / 8 ? 'low' : ''}" data-exp="${end}" data-total="${total}" data-base="${base}">
     <svg class="dial" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#FFFCF1" stroke="#4A2412" stroke-width="4"/><path d="M24 24V13" stroke="#4A2412" stroke-width="3" stroke-linecap="round"/><path class="hand" style="transform:rotate(${(sec - base) * 6}deg)" d="M24 24V8" stroke="#E8688A" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#4A2412"/></svg>
     <div class="digits">${[['d', 'days'], ['h', 'hrs'], ['m', 'min'], ['s', 'sec']].map(([u, l]) => `<div><b data-u="${u}">${p[u]}</b><span>${l}</span></div>`).join('')}</div>
-    <div class="drain"><i style="width:${Math.max(0, Math.min(100, ms / (COUPON_DAYS * DAY) * 100))}%"></i></div></div>`;
+    <div class="drain"><i style="width:${Math.max(0, Math.min(100, ms / total * 100))}%"></i></div></div>`;
 };
 const couponHtml = c => {
-  const tag = { active: '', pending: '<div class="waiting"><span class="hour">⏳</span><div><b>Waiting for the owner to approve</b><br><a href="#owner">Demo: open the owner side →</a></div></div>', approved: '<span class="tag approved">✅ Approved: show this at the counter</span>', rejected: '<span class="tag rejected">Not approved: ask at the counter</span>', expired: '<span class="tag expired">Expired</span>' }[c.status];
+  const tag = { active: '', pending: '<div class="waiting"><span class="hour">⏳</span><div><b>Waiting for the owner to approve</b><br><a href="#owner">Demo: open the owner side →</a></div></div>', approved: c.status === 'approved' ? `<div class="okbox"><span class="tag approved">✅ Approved!</span><p><b>Reach the shop and show this within ${USE_HOURS} hours.</b></p>${clockHtml(c.useBy, USE_HOURS * 3600e3)}</div>` : '', rejected: '<span class="tag rejected">Not approved: ask at the counter</span>', expired: `<span class="tag expired">${c.late ? 'Time ran out: ' + USE_HOURS + ' hours passed' : 'Expired'}</span>` }[c.status];
   return `<div class="coupon ${c.status === 'pending' ? 'pending' : ''} ${['expired', 'rejected'].includes(c.status) ? 'dead' : ''}" data-cp="${c.id}">
     <div class="row sp"><h3>🎟 ${esc(c.prize)}</h3><span class="code">${esc(c.code)}</span></div>
-    ${c.status === 'active' ? `<p class="muted" style="margin:8px 0 6px">Time left to use it:</p>${clockHtml(c)}
+    ${c.status === 'active' ? `<p class="muted" style="margin:8px 0 6px">Time left to use it:</p>${clockHtml(c.exp, COUPON_DAYS * DAY)}
       <button class="btn big yellow" data-redeem="${c.id}" style="margin-top:12px">Redeem at the counter</button>` : `<div style="margin-top:10px">${tag}</div>`}
   </div>`;
 };
@@ -102,14 +108,15 @@ function render() {
   const r = route(), app = $('#app');
   window.scrollTo(0, 0);
   if (r.startsWith('owner')) { renderOwner(app, r); if (changed) $('main', app)?.classList.add('enter'); return; }
-  const views = { home: vHome, wait: vWait, games: vGames, quiz: vQuiz, slot: vSlot, run: vRun, wheel: vWheel, coupons: vCoupons };
+  if (!U()) return vJoin(app);
+  const views = { home: vHome, wait: vWait, games: vGames, quiz: vQuiz, slot: vSlot, run: vRun, wheel: vWheel, coupons: vCoupons, board: vBoard };
   const v = views[r] || vHome;
   const tab = ['home', 'wait', 'coupons'].includes(r) ? r : (r === 'games' || views[r]) ? 'wait' : 'home';
   const pend = myCoupons().filter(c => c.status === 'active').length;
   app.innerHTML = `<div class="ribbon">DRAFT DEMO · sample menu, prices and people</div>
-    <header class="top"><a class="brand" href="#home"><img src="img/mascot-walk.png" alt="">${esc(SHOP.name)}</a><a class="chip" href="#coupons" id="coinChip" aria-label="Your coins">🪙 <span id="coinN">${S.coins}</span> coins</a></header>
+    <header class="top"><a class="brand" href="#home"><img src="img/mascot-walk.png" alt="">${esc(SHOP.name)}</a><a class="chip" href="#coupons" id="coinChip" aria-label="Your coins">${ICON.coin}<span id="coinN">${U().coins}</span> coins</a></header>
     <main id="view"></main>
-    <nav class="tabs" aria-label="Pages"><a href="#home" class="${tab === 'home' ? 'on' : ''}"><b>🍦</b>Home</a><a href="#wait" class="${tab === 'wait' ? 'on' : ''}"><b>⏳</b>Waiting?</a><a href="#coupons" class="${tab === 'coupons' ? 'on' : ''}"><b>🎟</b>My coupons${pend ? `<span class="badge">${pend}</span>` : ''}</a></nav>`;
+    <nav class="tabs" aria-label="Pages"><a href="#home" class="${tab === 'home' ? 'on' : ''}">${ICON.home}Home</a><a href="#wait" class="${tab === 'wait' ? 'on' : ''}">${ICON.play}Play</a><a href="#coupons" class="${tab === 'coupons' ? 'on' : ''}">${ICON.ticket}My coupons${pend ? `<span class="badge">${pend}</span>` : ''}</a></nav>`;
   if (changed) $('#view').classList.add('enter');
   v($('#view'));
 }
@@ -127,6 +134,49 @@ const ART = {
   cherry: svg(`<path d="M22 40Q26 18 45 8M43 40Q40 22 45 8" fill="none" ${O}/><path d="M45 8q10-2 13 6-9 4-13-6Z" fill="#6BAF5A" ${O}/><circle cx="21" cy="47" r="12" fill="#D6345A" ${O}/><circle cx="44" cy="47" r="12" fill="#D6345A" ${O}/><path d="M16 43q2-4 6-4M39 43q2-4 6-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 };
 const SYM = Object.keys(ART);
+const ico = body => `<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+const ICON = {
+  home: ico(`<path d="M8 30L32 9l24 21" fill="none" ${O} stroke-width="6"/><path d="M14 29v25h36V29L32 14Z" fill="#F6A9BC" ${O}/><path d="M26 54V40q6-7 12 0v14Z" fill="#FFD96B" ${O}/>`),
+  play: ico(`<path d="M18 18h28q13 0 14 20 1 14-8 13-6-1-10-9H22q-4 8-10 9-9 1-8-13 1-20 14-20Z" fill="#FFD96B" ${O}/><path d="M17 31h12M23 25v12" fill="none" ${O} stroke-width="4"/><circle cx="43" cy="27" r="3.5" fill="#E8486F"/><circle cx="49" cy="34" r="3.5" fill="#E8486F"/>`),
+  ticket: ico(`<path d="M5 17h54v10a6 6 0 0 0 0 11v10H5V38a6 6 0 0 0 0-11Z" fill="#F6A9BC" ${O}/><path d="M32 23l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#FFD96B" stroke="#4A2412" stroke-width="2.5" stroke-linejoin="round"/>`),
+  coin: ico(`<circle cx="32" cy="32" r="27" fill="#FFC93C" ${O}/><circle cx="32" cy="32" r="18" fill="none" stroke="#4A2412" stroke-width="3"/><path d="M32 21l3 8h8l-6 5 2 9-7-5-7 5 2-9-6-5h8Z" fill="#FFF6DD"/>`),
+  check: ico(`<circle cx="32" cy="32" r="27" fill="#A9E4BC" ${O}/><path d="M18 33l10 10 18-20" fill="none" ${O} stroke-width="7"/>`),
+  bill: ico(`<path d="M14 6h36v52l-6-4-6 4-6-4-6 4-6-4-6 4Z" fill="#FFFCF1" ${O}/><path d="M22 20h20M22 30h20M22 40h12" fill="none" ${O}/>`),
+  cup: ico(`<path d="M14 32h36l-5 26H19Z" fill="#FFD96B" ${O}/><path d="M14 32c-4-8 2-14 8-13-1-9 5-15 11-15s12 6 10 15c7-1 11 5 7 13Z" fill="#F6A9BC" ${O}/>`),
+  trophy: ico(`<path d="M18 8h28v18q0 14-14 16-14-2-14-16Z" fill="#FFC93C" ${O}/><path d="M18 14H7q0 16 14 17M46 14h11q0 16-14 17M32 42v8" fill="none" ${O}/><path d="M20 50h24v9H20Z" fill="#7B4528" ${O}/>`),
+};
+function vJoin(app) {
+  app.innerHTML = `<div class="ribbon">DRAFT DEMO · sample menu, prices and people</div>
+    <main id="view" class="enter"><img class="banner" src="img/banner.jpg" alt="${esc(SHOP.tagline)}" width="1200" height="400">
+    <img class="mascot-big" style="width:42%" src="img/mascot-walk.png" alt="Our ice-cream mascot waving">
+    <form class="card" id="join" novalidate><h2 style="margin-top:0">Hi there! Who's scooping today?</h2>
+      <label class="f" for="jName">Your name</label><input id="jName" autocomplete="name" placeholder="Name" maxlength="30">
+      <label class="f" for="jPhone">Mobile number</label><input id="jPhone" inputmode="numeric" autocomplete="tel" placeholder="10-digit number" maxlength="14">
+      <div class="err" id="jErr"></div><button class="btn big pink pulse" type="submit">Let's go! →</button>
+      <p class="note">For your coupons and bill. In this demo it stays on this phone.</p></form>
+    <p class="center"><a class="btn sm yellow" href="#owner">I'm the owner</a></p></main>`;
+  $('#join').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#jName').value.trim(), phone = digits($('#jPhone').value).slice(-10);
+    if (!name) return $('#jErr').textContent = 'Please type your name.';
+    if (phone.length !== 10) return $('#jErr').textContent = 'Please type a 10-digit mobile number.';
+    S.me = phone; S.users[phone] = S.users[phone] || { coins: 0, lastSpin: null, best: 0, quiz: 0 }; S.users[phone].name = name;
+    if (!S.customers.some(c => c.phone === phone)) S.customers.push({ name, phone });
+    save(); shown = null; go('home');
+  };
+}
+
+/* --- leaderboard --- */
+let boardTab = 'run';
+function vBoard(el) {
+  const mine = boardTab === 'run' ? Math.floor(U().best) : U().quiz, unit = boardTab === 'run' ? ' m' : ' right';
+  const rows = BOARD[boardTab].map(([n, v]) => ({ n, v })).concat({ n: U().name, v: mine, me: true }).sort((a, b) => b.v - a.v);
+  el.innerHTML = `<a class="back" href="#games">← Games</a><div class="center">${ICON.trophy.replace('class="ico"', 'class="trophy"')}<h1>Leaderboard</h1></div>
+    <div class="seg"><button data-tab="run" class="${boardTab === 'run' ? 'on' : ''}">Scoop Run</button><button data-tab="quiz" class="${boardTab === 'quiz' ? 'on' : ''}">Quiz</button></div>
+    <ol class="board">${rows.map((r, k) => `<li class="${r.me ? 'me' : ''}" style="--d:${k * 60}ms"><i class="r${k}">${k + 1}</i><span>${esc(r.n)}${r.me ? ' (you)' : ''}</span><b>${r.v}${unit}</b></li>`).join('')}</ol>
+    <p class="note">The other players are samples for this demo.</p>`;
+  $$('[data-tab]', el).forEach(b => b.onclick = () => { boardTab = b.dataset.tab; render(); });
+}
 const flavourColor = n => /mulberry|berry|grape/i.test(n) ? '#9B5C9E' : /orange|mango|peach/i.test(n) ? '#FF9F43' : /choc|coffee|cocoa/i.test(n) ? '#7B4528' : /pista|mint|matcha/i.test(n) ? '#A8D08D' : /vanilla|coconut/i.test(n) ? '#F3D9A4' : /straw|rose|pink/i.test(n) ? '#F6A9BC' : '#FFD96B';
 const squares = () => '<i></i>'.repeat(10);
 
@@ -134,7 +184,7 @@ const squares = () => '<i></i>'.repeat(10);
 function vHome(el) {
   el.innerHTML = `<img class="banner" src="img/banner.jpg" alt="${esc(SHOP.tagline)}" width="1200" height="400">
     <h1 class="shop" id="shopName">${esc(SHOP.name)}</h1>
-    <div class="catch" id="catch">${esc(SHOP.phrase).replace('. ', '.<br>')}</div>
+    <div class="catch"><span id="catch">${esc(SHOP.phrase).replace('. ', '.<br>')}</span></div>
     <ol class="steps" aria-label="How it works">
       <li>${scoopArt('#FFD96B')}<b>1. Order</b><span>Pick a flavour</span></li>
       <li>${ART.cherry}<b>2. Play</b><span>While we scoop</span></li>
@@ -143,13 +193,18 @@ function vHome(el) {
     <h2>Today's flavours</h2>
     <div class="card"><ul class="menu" id="menuList">${S.menu.length ? S.menu.map(m => `<li><span class="fl">${scoopArt(flavourColor(m.name))}${esc(m.name)}</span><span class="price">${rs(m.price)}</span></li>`).join('') : '<li>Menu coming soon</li>'}</ul></div>
     <p class="note">Sample menu and prices for this demo.</p>
-    <p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">🔒 I'm the owner</a></p>`;
+    <p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>
+    <p class="note">Hi ${esc(U().name)}! <a href="#" id="switch">Not you?</a></p>`;
+  const lines = [SHOP.phrase, ...SHOP.more]; let k = 0;
+  const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = esc(lines[k]).replace('. ', '.<br>'); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
+  cleanup = () => clearInterval(t);
+  $('#switch').onclick = e => { e.preventDefault(); S.me = null; save(); render(); };
 }
 
 function vWait(el) {
   el.innerHTML = `<div class="center"><img class="mascot-big" src="img/mascot-sit.png" alt="Mascot sitting happily with hearts and sparkles">
     <h1>Your gelato is on its way</h1><p class="muted">Good things take a moment. Make it fun.</p></div>
-    <a class="btn big pink pulse" href="#games" id="tired" style="margin-top:14px;font-size:22px">😩 Tired of waiting?</a>
+    <a class="btn big pink pulse" href="#games" id="tired" style="margin-top:14px;font-size:22px"><img class="btnart" src="img/mascot-walk.png" alt="">Tired of waiting?</a>
     <p class="note">Tap the pink button to play.</p>`;
 }
 
@@ -160,8 +215,9 @@ function vGames(el) {
       ${card('slot', ART.cherry, 'Lucky Scoops', 'Win a coupon: 1 in 10', '#F6A9BC')}
       ${card('run', ART.cup, 'Scoop Run', 'Jump, jump, jump!', '#FFD96B')}
       ${card('quiz', ART.berry, 'Gelato Quiz', 'How sweet is your brain?', '#FFEFA8')}
-      ${card('wheel', ART.lemon, 'Flavour Wheel', "Can't choose? Spin!", '#FBD3DD')}
-    </div>`;
+      ${card('wheel', ART.lemon, 'Flavour Wheel', "Can't choose? Swipe it!", '#FBD3DD')}
+    </div>
+    <a class="boardbtn" href="#board" data-game="board">${ICON.trophy}<b>Leaderboard</b><em class="playbtn">SEE ▶</em></a>`;
 }
 
 /* --- quiz --- */
@@ -189,8 +245,9 @@ function vQuiz(el) {
     el.innerHTML = `<div class="center card y pop-in"><img class="mascot-big" style="width:48%" src="img/mascot-sit.png" alt="">
       <div class="stars">${[0, 1, 2].map(k => `<i class="${k < stars ? 'on' : ''}" style="--d:${k * 180}ms">★</i>`).join('')}</div>
       <h1 id="quizScore">${right} / ${qs.length} right</h1><p>${['Brain freeze! Try again.', 'A tiny scoop of genius.', 'Sweet! You know your gelato.', 'Gelato professor! 🎓'][stars]}</p>
-      <button class="btn big" id="again">Play again</button><a class="btn big ghost" href="#games">Other games</a></div>`;
+      <button class="btn big" id="again">Play again</button><a class="btn big yellow" href="#board" style="margin-top:12px">Leaderboard</a><a class="btn big ghost" href="#games">Other games</a></div>`;
     if (stars === 3) confetti();
+    U().quiz += right; save();
     $('#again').onclick = () => vQuiz(el);
   };
   show();
@@ -206,17 +263,26 @@ function slotRoll(rand = Math.random) {
 }
 function vSlot(el) {
   let busy = false, tm;
+  const used = () => U().lastSpin === today();
+  const usedText = () => { const n = new Date(); n.setHours(24, 0, 0, 0); const m = Math.ceil((n - Date.now()) / 60000); return `Today's spin is used. Come back tomorrow (${Math.floor(m / 60)}h ${m % 60}m).`; };
   const cell = s => `<div class="sym" data-s="${s}">${ART[s]}</div>`;
   el.innerHTML = `<a class="back" href="#games">← Games</a>
     <div class="slot" id="cab"><div class="lights">${squares()}</div><div class="sign">LUCKY SCOOPS</div>
-    <div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
-    <div class="lights">${squares()}</div>
-    <button class="btn big yellow" id="spin">🎰 SPIN</button></div>
-    <p class="result" id="slotMsg">Match 3 to win. About 1 spin in 10 wins.</p><div id="winBox"></div>`;
-  const strips = $$('.strip', el);
-  $('#spin').onclick = () => {
-    if (busy) return; busy = true; $('#spin').disabled = true; $('#winBox').innerHTML = ''; $('#cab').classList.remove('win'); $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
-    const out = slotRoll();
+    <div class="machine"><div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
+    <div class="arm" id="arm" role="button" tabindex="0" aria-label="Pull the lever"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="base"></div><span>PULL</span></div></div>
+    <div class="lights">${squares()}</div></div>
+    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note">One spin a day. Match 3 to win (about 1 in 10).</p><div id="winBox"></div>`;
+  const strips = $$('.strip', el), arm = $('#arm');
+  arm.classList.toggle('off', used());
+  let y0 = null, p = 0;
+  const draw = v => { p = v; $('#ball').style.transform = `translateY(${v * 92}px) scale(${1 + v * .18})`; $('#stk').style.transform = `scaleY(${1 - v * .9})`; };
+  const buzz = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
+  const spin = () => {
+    if (busy) return;
+    if (used()) { $('#slotMsg').textContent = usedText(); return; }
+    busy = true; U().lastSpin = today(); save(); arm.classList.add('off');
+    $('#winBox').innerHTML = ''; $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
+    const out = slotRoll(), coupon = out.win ? newCoupon() : null; /* saved now, so leaving the page cannot lose a win */
     strips.forEach((st, k) => {
       const now = st.lastElementChild.dataset.s;
       const list = [now, ...Array.from({ length: 14 + k * 6 }, (_, n) => SYM[(n * 5 + k) % SYM.length]), out.reels[k]];
@@ -224,12 +290,16 @@ function vSlot(el) {
       const h = st.firstElementChild.offsetHeight; st.getBoundingClientRect();
       st.style.transition = `transform ${1.1 + k * 0.45}s cubic-bezier(.2,.7,.25,1.06)`; st.style.transform = `translateY(-${(list.length - 1) * h}px)`;
     });
-    tm = setTimeout(() => { busy = false; $('#spin').disabled = false; $('#cab').classList.remove('spinning'); finish(out); }, 2150);
+    tm = setTimeout(() => { busy = false; $('#cab').classList.remove('spinning'); finish(out, coupon); }, 2150);
   };
-  const finish = out => {
-    if (!out.win) { $('#slotMsg').textContent = out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close! Spin again.' : 'Not this time. Spin again!'; return; }
-    $('#cab').classList.add('win'); confetti();
-    const c = newCoupon();
+  const release = () => { if (y0 === null) return; y0 = null; arm.classList.remove('drag'); const full = p >= .8; draw(0); if (full) spin(); else if (!used()) $('#slotMsg').textContent = 'Pull it all the way down!'; };
+  arm.onpointerdown = e => { if (busy) return; if (used()) { $('#slotMsg').textContent = usedText(); return; } y0 = e.clientY; arm.classList.add('drag'); try { arm.setPointerCapture(e.pointerId); } catch {} };
+  arm.onpointermove = e => { if (y0 === null) return; const v = Math.max(0, Math.min(1, (e.clientY - y0) / 92)); if (v >= .8 && p < .8) buzz(20); draw(v); };
+  arm.onpointerup = release; arm.onpointercancel = () => { y0 = null; arm.classList.remove('drag'); draw(0); };
+  arm.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spin(); } };
+  const finish = (out, c) => {
+    if (!out.win) { $('#slotMsg').textContent = (out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close!' : 'Not today.') + ' Come back tomorrow for another spin.'; return; }
+    buzz([30, 40, 60]); $('#cab').classList.add('win'); confetti();
     $('#slotMsg').textContent = '🎉 JACKPOT! You won a coupon!';
     $('#winBox').innerHTML = `<div id="winCoupon" class="pop-in">${couponHtml(c)}</div>${instaHtml(c)}`;
     wireCoupons($('#winBox'));
@@ -291,11 +361,11 @@ function vRun(el) {
     if (img.complete && img.naturalWidth) ctx.drawImage(img, -MW / 2, -MH - hop, MW, MH);
     ctx.restore();
     ctx.fillStyle = '#4A2412'; ctx.font = '800 15px ui-monospace,Consolas,monospace'; ctx.textAlign = 'right';
-    ctx.fillText('BEST ' + String(Math.floor(S.best.run)).padStart(4, '0') + '  ' + String(Math.floor(s.score)).padStart(4, '0'), W - 12, 22);
+    ctx.fillText('BEST ' + String(Math.floor(U().best)).padStart(4, '0') + '  ' + String(Math.floor(s.score)).padStart(4, '0'), W - 12, 22);
   };
   const over = () => {
     st.mode = 'over';
-    const sc = Math.floor(st.score), best = sc > S.best.run; if (best) { S.best.run = sc; save(); }
+    const sc = Math.floor(st.score), best = sc > U().best; if (best) { U().best = sc; save(); }
     $('#ovl').hidden = false;
     $('#ovlMsg').innerHTML = `<b style="font-size:22px">Brain freeze! 🥶</b><div id="runScore">You ran ${sc} m${best ? ' · New best!' : ''}</div>`;
     $('#dont').textContent = 'Run again ↻';
@@ -333,19 +403,34 @@ function vWheel(el) {
     return `<path d="M0 0L${pt(i * a - a / 2)}A${R} ${R} 0 0 1 ${pt(i * a + a / 2)}Z" fill="${cols[i === n - 1 && n % 4 === 1 ? 1 : i % 4]}" stroke="#4A2412" stroke-width="2"/>
     <g transform="rotate(${i * a - 90})">${lines.map((t, k) => `<text x="55" y="${(k - (lines.length - 1) / 2) * 9}" text-anchor="middle" dominant-baseline="middle" font-size="8" font-weight="800" fill="#4A2412">${esc(t)}</text>`).join('')}</g>`; }).join('');
   el.innerHTML = `<a class="back" href="#games">← Games</a><h1>Flavour Wheel</h1><p class="muted">Can't choose? Let the wheel decide.</p>
-    <div class="wheel-wrap"><div class="pointer" id="pointer">▼</div><svg viewBox="-108 -108 216 216" role="img" aria-label="Flavour wheel">
+    <div class="wheel-wrap" id="wheelWrap" tabindex="0" role="button" aria-label="Swipe the wheel to spin it"><div class="pointer" id="pointer">▼</div><svg viewBox="-108 -108 216 216" role="img" aria-label="Flavour wheel">
       <circle r="103" fill="#4A2412"/>${Array.from({ length: 16 }, (_, k) => `<circle class="bulb" style="animation-delay:${k % 2 * 0.4}s" cx="${(97.5 * Math.cos(k * Math.PI / 8)).toFixed(1)}" cy="${(97.5 * Math.sin(k * Math.PI / 8)).toFixed(1)}" r="3" fill="#FFEFA8"/>`).join('')}
       <g id="wheel">${segs}</g><circle r="20" fill="#FFF6DD" stroke="#4A2412" stroke-width="3"/><image href="img/mascot-walk.png" x="-14" y="-17" width="28" height="34"/></svg></div>
-    <div class="result" id="wheelMsg">Give it a spin!</div><button class="btn big pink" id="wspin">SPIN THE WHEEL</button>`;
-  let rot = 0, busy = false, tm;
-  $('#wspin').onclick = () => {
-    if (busy) return; busy = true; $('#wspin').disabled = true; $('#wheelMsg').textContent = 'Round and round…'; $('#pointer').classList.add('tick');
-    const idx = Math.floor(Math.random() * n), jitter = (Math.random() - .5) * a * 0.6;
-    rot = rot - (rot % 360) + 360 * 6 + (360 - idx * a) + jitter;
-    $('#wheel').style.transform = `rotate(${rot}deg)`;
-    const ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 500 : 3700;
-    tm = setTimeout(() => { busy = false; $('#wspin').disabled = false; $('#pointer').classList.remove('tick'); const m = items[idx]; $('#wheelMsg').innerHTML = `<div class="pick pop-in">${scoopArt(flavourColor(m.name))}<div>Today you're having<br><b>${esc(m.name)}</b> · ${rs(m.price)}</div></div>`; confetti(); }, ms);
+    <div class="result" id="wheelMsg">👆 Grab the wheel and swipe it!</div>`;
+  let rot = 0, busy = false, tm, grab = null;
+  const wrap = $('#wheelWrap'), wheel = $('#wheel');
+  const angle = e => { const r = wrap.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  const turn = (deg, t = 'none') => { wheel.style.transition = t; wheel.style.transform = `rotate(${deg}deg)`; };
+  const fling = speed => {
+    busy = true; $('#wheelMsg').textContent = 'Round and round…'; $('#pointer').classList.add('tick');
+    const dir = Math.sign(speed), dist = Math.min(3600, Math.max(1080, Math.abs(speed) * 1.4)) + Math.random() * 360;
+    const sec = matchMedia('(prefers-reduced-motion:reduce)').matches ? .4 : 2.4 + dist / 1800;
+    rot += dir * dist; turn(rot, `transform ${sec}s cubic-bezier(.12,.7,.15,1)`);
+    tm = setTimeout(() => {
+      busy = false; $('#pointer').classList.remove('tick');
+      const top = ((-rot % 360) + 360) % 360, m = items[Math.floor((top + a / 2) / a) % n];
+      $('#wheelMsg').innerHTML = `<div class="pick pop-in">${scoopArt(flavourColor(m.name))}<div>Today you're having<br><b>${esc(m.name)}</b> · ${rs(m.price)}</div></div>`; confetti();
+    }, sec * 1000 + 80);
   };
+  wrap.onpointerdown = e => { if (busy) return; grab = { last: angle(e), t: performance.now(), speed: 0 }; try { wrap.setPointerCapture(e.pointerId); } catch {} };
+  wrap.onpointermove = e => {
+    if (!grab) return;
+    const now = performance.now(), a1 = angle(e), d = ((a1 - grab.last + 540) % 360) - 180;
+    rot += d; turn(rot); grab.speed = grab.speed * .3 + d / Math.max(8, now - grab.t) * 1000 * .7; grab.last = a1; grab.t = now;
+  };
+  wrap.onpointerup = () => { if (!grab) return; const v = performance.now() - grab.t > 160 ? 0 : grab.speed; grab = null; if (Math.abs(v) > 150) fling(v); else $('#wheelMsg').textContent = 'Swipe it harder!'; };
+  wrap.onpointercancel = () => { grab = null; };
+  wrap.onkeydown = e => { if (!busy && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fling(1200); } };
   cleanup = () => clearTimeout(tm);
 }
 
@@ -370,7 +455,7 @@ const render_badge = () => { const n = myCoupons().filter(c => c.status === 'act
 setInterval(() => {
   const els = $$('.clock'); if (!els.length) return;
   let expired = false;
-  els.forEach(e => { const ms = +e.dataset.exp - Date.now(); if (ms <= 0) expired = true; const p = clockParts(ms); for (const k in p) $(`[data-u="${k}"]`, e).textContent = p[k]; $('.hand', e).style.transform = `rotate(${(Math.max(0, Math.floor(ms / 1000)) - e.dataset.base) * 6}deg)`; $('.drain i', e).style.width = Math.max(0, Math.min(100, ms / (COUPON_DAYS * DAY) * 100)) + '%'; e.classList.toggle('low', ms < 6 * 3600e3); });
+  els.forEach(e => { const ms = +e.dataset.exp - Date.now(); if (ms <= 0) expired = true; const p = clockParts(ms); for (const k in p) $(`[data-u="${k}"]`, e).textContent = p[k]; $('.hand', e).style.transform = `rotate(${(Math.max(0, Math.floor(ms / 1000)) - e.dataset.base) * 6}deg)`; $('.drain i', e).style.width = Math.max(0, Math.min(100, ms / e.dataset.total * 100)) + '%'; e.classList.toggle('low', ms < e.dataset.total / 8); });
   if (expired) { sweepExpired(); if (route() === 'coupons') render(); }
 }, 1000);
 
@@ -383,7 +468,7 @@ function renderOwner(app, r) {
   app.innerHTML = `<div class="ribbon">DRAFT DEMO · fake customers and prices</div>
     <div class="otop"><b>🔒 Owner area</b><span><a href="#home" id="oHome">Customer view</a> · <a href="#" id="oOut">Log out</a></span></div>
     <main id="view"></main>
-    <nav class="tabs" aria-label="Owner pages"><a href="#owner/requests" class="${tab === 'requests' ? 'on' : ''}"><b>✅</b>Requests${pend ? `<span class="badge" id="pendBadge">${pend}</span>` : ''}</a><a href="#owner/invoices" class="${tab === 'invoices' ? 'on' : ''}"><b>🧾</b>Invoices</a><a href="#owner/menu" class="${tab === 'menu' ? 'on' : ''}"><b>🍨</b>Menu</a></nav>`;
+    <nav class="tabs" aria-label="Owner pages"><a href="#owner/requests" class="${tab === 'requests' ? 'on' : ''}">${ICON.check}Requests${pend ? `<span class="badge" id="pendBadge">${pend}</span>` : ''}</a><a href="#owner/invoices" class="${tab === 'invoices' ? 'on' : ''}">${ICON.bill}Invoices</a><a href="#owner/menu" class="${tab === 'menu' ? 'on' : ''}">${ICON.cup}Menu</a></nav>`;
   $('#oOut').onclick = e => { e.preventDefault(); sessionStorage.removeItem(OWNER_KEY); inv = null; location.hash = '#home'; };
   ({ requests: oRequests, invoices: oInvoices, menu: oMenu }[tab] || oRequests)($('#view'));
 }
@@ -408,22 +493,28 @@ function renderPin(app) {
 }
 
 function oRequests(el) {
-  const pend = S.coupons.filter(c => c.status === 'pending').sort((a, b) => b.reqAt - a.reqAt), done = S.coupons.filter(c => ['approved', 'rejected'].includes(c.status)).sort((a, b) => b.reqAt - a.reqAt);
-  const who = c => c.holder === 'me' ? 'Demo guest · 98000 00099' : c.holder;
+  const pend = S.coupons.filter(c => c.status === 'pending').sort((a, b) => b.reqAt - a.reqAt), done = S.coupons.filter(c => ['approved', 'rejected', 'expired'].includes(c.status) && c.reqAt).sort((a, b) => b.reqAt - a.reqAt);
+  const who = c => `${c.holder} · ${fmtPhone(c.phone)}`;
   el.innerHTML = `<h1>Offer requests</h1><p class="muted">Customers who tapped Redeem. Approve only if the coupon is real.</p>
-    ${pend.length ? `<div class="alert">🔔 ${pend.length} redeem request${pend.length > 1 ? 's' : ''} waiting for you</div>` : ''}<div id="queue">${pend.length ? pend.map(c => `<div class="card" data-req="${c.id}"><div class="row sp"><h3>${c.holder === 'me' ? '<span class="tag pending">NEW</span> ' : ''}🎟 ${esc(c.prize)}</h3><span class="code">${esc(c.code)}</span></div>
+    ${pend.length ? `<div class="alert">🔔 ${pend.length} redeem request${pend.length > 1 ? 's' : ''} waiting for you</div>` : ''}<div id="queue">${pend.length ? pend.map(c => `<div class="card" data-req="${c.id}"><div class="row sp"><h3>${c.phone === S.me ? '<span class="tag pending">NEW</span> ' : ''}🎟 ${esc(c.prize)}</h3><span class="code">${esc(c.code)}</span></div>
       <p class="muted" style="margin:6px 0 12px">${esc(who(c))} · asked ${fmtDate(c.reqAt)} · coupon ends ${fmtDate(c.exp)}</p>
       <div class="row"><button class="btn ok grow" data-act="approved" data-id="${c.id}">✔ Accept</button><button class="btn no grow" data-act="rejected" data-id="${c.id}">✖ Reject</button></div></div>`).join('') : '<div class="empty card">No requests waiting. 🎉</div>'}</div>
-    ${done.length ? `<h2>Earlier</h2>${done.map(c => `<div class="card"><div class="row sp"><b>${esc(c.prize)}</b><span class="tag ${c.status}">${c.status === 'approved' ? 'Accepted' : 'Rejected'}</span></div><div class="muted">${esc(who(c))} · ${esc(c.code)}</div></div>`).join('')}` : ''}`;
-  $$('[data-act]', el).forEach(b => b.onclick = () => { const c = S.coupons.find(x => x.id === b.dataset.id); c.status = b.dataset.act; save(); toast(c.status === 'approved' ? 'Accepted ✅' : 'Rejected'); render(); });
+    ${done.length ? `<h2>Earlier</h2>${done.map(c => `<div class="card"><div class="row sp"><b>${esc(c.prize)}</b><span class="tag ${c.status}">${c.status === 'approved' ? 'Accepted · use by ' + new Date(c.useBy).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : c.status === 'rejected' ? 'Rejected' : c.late ? 'Not used in time' : 'Expired'}</span></div><div class="muted">${esc(who(c))} · ${esc(c.code)}</div></div>`).join('')}` : ''}`;
+  $$('[data-act]', el).forEach(b => b.onclick = () => { const c = S.coupons.find(x => x.id === b.dataset.id); c.status = b.dataset.act; if (c.status === 'approved') c.useBy = Date.now() + USE_HOURS * 3600e3; save(); toast(c.status === 'approved' ? 'Accepted ✅' : 'Rejected'); render(); });
 }
 
 /* invoices */
 const invTotal = d => d.lines.reduce((s, l) => s + (+l.price || 0) * (+l.qty || 0), 0);
 const newDraft = () => ({ id: null, cust: '', phone: '', lines: [] });
 function invoiceText(i) {
-  return `*${SHOP.name}*\n\nDate: ${fmtDate(i.date)}\nName: ${i.cust}\n*Amount: ${rs(i.total)}*\n\nThank you for the gelato love! 🍨\n${i.quote}`;
+  return `*${SHOP.name}*\n\nDate: ${fmtDate(i.date)}\nName: ${i.cust}\n*Amount: ${rs(i.total)}*\n\nThank you for the gelato love! 🍨\n${i.quote}\n\nSee your invoice (PDF) here:\n${invoiceLink(i)}`;
 }
+const invoiceLink = i => {
+  const data = { s: SHOP.name, sp: SHOP.phone, id: i.id, d: i.date, n: i.cust, p: i.phone, l: i.lines.map(l => [l.name, l.qty, l.price]), t: i.total, q: i.quote };
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : SHOP.live;
+  return new URL('invoice.html', base).href + '#' + b64; /* the part after # is never sent to any server */
+};
 const waUrl = i => `https://wa.me/${waNumber(i.phone)}?text=${encodeURIComponent(invoiceText(i))}`;
 function saveInvoice(d, status) {
   const lines = d.lines.filter(l => l.name.trim() && +l.price >= 0 && +l.qty > 0).map(l => ({ name: l.name.trim(), price: +l.price, qty: +l.qty }));
@@ -484,7 +575,9 @@ function oMenu(el) {
     <div class="card" id="menuEd">${S.menu.length ? S.menu.map(row).join('') : '<p class="muted">The menu is empty. Add your first flavour below.</p>'}<div class="err" id="edErr"></div></div>
     <div class="card y"><h3>➕ Add a flavour</h3><label class="f" for="nName">Name</label><input id="nName" placeholder="e.g. Pistachio"><label class="f" for="nPrice">Price (₹)</label><input id="nPrice" inputmode="numeric" placeholder="e.g. 240">
     <div class="err" id="menuErr"></div><button class="btn big" id="addItem">Add to menu</button></div>
-    <p class="note"><a href="#" id="resetDemo">Reset all demo data</a></p>`;
+    <div class="card center"><h3>Counter QR code</h3><p class="muted">Customers scan it, type name and number, and they're in.</p><img src="img/shop-qr.png" alt="QR code that opens the shop page" width="220" height="220" style="margin:0 auto 10px"><a class="btn sm yellow" href="img/shop-qr.png" download="shop-qr.png">Download to print</a></div>
+    <p class="note"><a href="#" id="giveSpin">Give today's spin back (demo)</a> · <a href="#" id="resetDemo">Reset all demo data</a></p>`;
+  $('#giveSpin').onclick = e => { e.preventDefault(); Object.values(S.users).forEach(u => u.lastSpin = null); save(); toast('Spin is back ✅'); };
   $$('[data-edit]', el).forEach(b => b.onclick = () => { menuEdit = b.dataset.edit; menuSure = null; render(); });
   $$('[data-save]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.save), box = b.closest('.mrow'), n = $('[data-f="name"]', box).value.trim(), p = +$('[data-f="price"]', box).value; if (!n || !(p > 0)) return $('#edErr').textContent = 'A flavour needs a name and a price above 0.'; m.name = n; m.price = p; menuEdit = null; save(); toast('Saved ✅'); render(); });
   $$('[data-del]', el).forEach(b => b.onclick = () => { if (menuSure === b.dataset.del) { S.menu = S.menu.filter(x => x.id !== b.dataset.del); menuSure = null; save(); toast('Deleted'); } else menuSure = b.dataset.del; render(); });
