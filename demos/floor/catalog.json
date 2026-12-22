@@ -1,11 +1,498 @@
 [
 {
+"id": "astrea-vienna-caf-oak-a281",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A281",
+"name": "Vienna Café Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-versailles-charm-oak-a283",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A283",
+"name": "Versailles Charm Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-provence-villa-oak-a284",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A284",
+"name": "Provence Villa Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-oxford-ash-oak-a285",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A285",
+"name": "Oxford Ash Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-tuscany-vintage-oak-a286",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A286",
+"name": "Tuscany Vintage Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-alpine-mist-oak-a287",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A287",
+"name": "Alpine Mist Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-baltic-slate-oak-a288",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A288",
+"name": "Baltic Slate Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-silverstone-oak-a289",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Plank (8 mm laminate, AC5)",
+"code": "#A289",
+"name": "Silverstone Oak",
+"ar": 0.94,
+"tw": 1.22
+},
+{
+"id": "astrea-hb-vienna-classic-ah181",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH181",
+"name": "Vienna Classic",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-versailles-royal-ah183",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH183",
+"name": "Versailles Royal",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-provence-charm-ah184",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH184",
+"name": "Provence Charm",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-oxford-prestige-ah185",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH185",
+"name": "Oxford Prestige",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-tuscan-estate-ah186",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH186",
+"name": "Tuscan Estate",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-alpine-lace-ah187",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH187",
+"name": "Alpine Lace",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-baltic-elegance-ah188",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH188",
+"name": "Baltic Elegance",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "astrea-hb-sterling-ah189",
+"brand": "Lamiwood",
+"collection": "Astréa 8 Herringbone (8 mm laminate)",
+"code": "#AH189",
+"name": "Sterling",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-stockholm-prestige-vh221",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH221",
+"name": "Stockholm Prestige",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-fika-heritage-vh222",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH222",
+"name": "Fika Heritage",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-danish-legacy-vh223",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH223",
+"name": "Danish Legacy",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-arctic-herringbone-vh224",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH224",
+"name": "Arctic Herringbone",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-oslo-elegance-vh225",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH225",
+"name": "Oslo Elegance",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-fjord-sand-oak-v327",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#V327",
+"name": "Fjord Sand Oak",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-nordic-noir-oak-v328",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#V328",
+"name": "Nordic Noir Oak",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "velora-nordic-noir-herringbone-vh228",
+"brand": "Lamiwood",
+"collection": "Velora 8 Herringbone (hybrid, 600 mm)",
+"code": "#VH228",
+"name": "Nordic Noir Herringbone",
+"ar": 1.064,
+"tw": 0.8
+},
+{
+"id": "fortezza-redstone-guard",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Redstone Guard",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "fortezza-hearthwood",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Hearthwood",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "fortezza-walnut-keep",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Walnut Keep",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "fortezza-ivory-bastion",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Ivory Bastion",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "fortezza-citadel-brown",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Citadel Brown",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "fortezza-oak-parapet",
+"brand": "Lamiwood",
+"collection": "Fortezza 8 Herringbone (hybrid laminate)",
+"code": "",
+"name": "Oak Parapet",
+"ar": 0.905,
+"tw": 0.8
+},
+{
+"id": "noceluxe-cocoa-estate-walnut-n631",
+"brand": "Lamiwood",
+"collection": "Noceluxe 8 (extra long planks, laminate)",
+"code": "#N631",
+"name": "Cocoa Estate Walnut",
+"ar": 1.111,
+"tw": 1.22
+},
+{
+"id": "noceluxe-champagne-walnut-n632",
+"brand": "Lamiwood",
+"collection": "Noceluxe 8 (extra long planks, laminate)",
+"code": "#N632",
+"name": "Champagne Walnut",
+"ar": 1.111,
+"tw": 1.22
+},
+{
+"id": "noceluxe-honeyvale-walnut-n633",
+"brand": "Lamiwood",
+"collection": "Noceluxe 8 (extra long planks, laminate)",
+"code": "#N633",
+"name": "Honeyvale Walnut",
+"ar": 1.111,
+"tw": 1.22
+},
+{
+"id": "noceluxe-royal-umber-walnut-n634",
+"brand": "Lamiwood",
+"collection": "Noceluxe 8 (extra long planks, laminate)",
+"code": "#N634",
+"name": "Royal Umber Walnut",
+"ar": 1.111,
+"tw": 1.22
+},
+{
+"id": "noceluxe-tuscan-amber-walnut-n635",
+"brand": "Lamiwood",
+"collection": "Noceluxe 8 (extra long planks, laminate)",
+"code": "#N635",
+"name": "Tuscan Amber Walnut",
+"ar": 1.111,
+"tw": 1.22
+},
+{
+"id": "origin-arctic-oak-or401",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR401",
+"name": "Arctic Oak",
+"ar": 1.374,
+"tw": 1.22
+},
+{
+"id": "origin-champagne-oak-or402",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR402",
+"name": "Champagne Oak",
+"ar": 1.323,
+"tw": 1.22
+},
+{
+"id": "origin-urban-ash-or403",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR403",
+"name": "Urban Ash",
+"ar": 1.374,
+"tw": 1.22
+},
+{
+"id": "origin-harvest-oak-or404",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR404",
+"name": "Harvest Oak",
+"ar": 1.374,
+"tw": 1.22
+},
+{
+"id": "origin-amber-oak-or405",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR405",
+"name": "Amber Oak",
+"ar": 1.374,
+"tw": 1.22
+},
+{
+"id": "origin-saffron-teak-or406",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR406",
+"name": "Saffron Teak",
+"ar": 1.389,
+"tw": 1.22
+},
+{
+"id": "origin-cocoa-walnut-or407",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR407",
+"name": "Cocoa Walnut",
+"ar": 1.338,
+"tw": 1.22
+},
+{
+"id": "origin-copper-teak-or408",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR408",
+"name": "Copper Teak",
+"ar": 1.389,
+"tw": 1.22
+},
+{
+"id": "origin-toffee-walnut-or409",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR409",
+"name": "Toffee Walnut",
+"ar": 1.389,
+"tw": 1.22
+},
+{
+"id": "origin-vintage-oak-or410",
+"brand": "Lamiwood",
+"collection": "Origin (8 mm laminate, straight planks)",
+"code": "#OR410",
+"name": "Vintage Oak",
+"ar": 1.389,
+"tw": 1.22
+},
+{
+"id": "alfresco-selectdeck-grooved-teak",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "SelectDeck Grooved Teak",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-selectdeck-grooved-grey-brown",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "SelectDeck Grooved Grey-Brown",
+"ar": 1.638,
+"tw": 1.0
+},
+{
+"id": "alfresco-select-embossed-walnut",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "Select Embossed Walnut",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-select-embossed-teak",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "Select Embossed Teak",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-terradeck-blue-grey",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "TerraDeck Blue-Grey",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-terradeck-charcoal",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "TerraDeck Charcoal",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-terradeck-olive-brown",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "TerraDeck Olive Brown",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-terradeck-slate-grooved",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "TerraDeck Slate Grooved",
+"ar": 1.636,
+"tw": 1.0
+},
+{
+"id": "alfresco-terradeck-teak-tan",
+"brand": "Alfresco",
+"collection": "Alfresco Decking (wood composite, outdoor)",
+"code": "",
+"name": "TerraDeck Teak Tan",
+"ar": 1.636,
+"tw": 1.0
+},
+{
 "id": "lamiwood-golden-teak-11",
 "brand": "Lamiwood",
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#11",
 "name": "Golden Teak",
-"ar": 1.733
+"ar": 1.733,
+"tw": 1.22
 },
 {
 "id": "lamiwood-antique-smoked-oak-16",
@@ -13,7 +500,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#16",
 "name": "Antique Smoked Oak",
-"ar": 1.733
+"ar": 1.733,
+"tw": 1.22
 },
 {
 "id": "lamiwood-grey-bleached-oak-31",
@@ -21,7 +509,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#31",
 "name": "Grey Bleached Oak",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-studioline-walnut-36",
@@ -29,7 +518,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#36",
 "name": "Studioline Walnut",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-santos-palisander-44",
@@ -37,7 +527,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#44",
 "name": "Santos Palisander",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-natural-halifax-oak-53",
@@ -45,7 +536,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#53",
 "name": "Natural Halifax Oak",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-oak-wheat-61",
@@ -53,7 +545,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#61",
 "name": "Oak Wheat",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-walnut-montana-limed-62",
@@ -61,7 +554,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#62",
 "name": "Walnut Montana Limed",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-borneo-merbau-69",
@@ -69,7 +563,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#69",
 "name": "Borneo Merbau",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-select-walnut-97",
@@ -77,7 +572,8 @@
 "collection": "Basic Collection (8 mm laminate)",
 "code": "#97",
 "name": "Select Walnut",
-"ar": 1.73
+"ar": 1.73,
+"tw": 1.22
 },
 {
 "id": "lamiwood-wild-walnut-781",
@@ -85,7 +581,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#781",
 "name": "Wild Walnut",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-bran-oak-782",
@@ -93,7 +590,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#782",
 "name": "Bran Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-blanche-oak-783",
@@ -101,7 +599,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#783",
 "name": "Blanche Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-gunmetal-hue-784",
@@ -109,7 +608,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#784",
 "name": "Gunmetal Hue",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-quattro-walnut-785",
@@ -117,7 +617,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#785",
 "name": "Quattro Walnut",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-stretto-walnut-786",
@@ -125,7 +626,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#786",
 "name": "Stretto Walnut",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-stripped-rosewood-787",
@@ -133,7 +635,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#787",
 "name": "Stripped Rosewood",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-ivory-oak-788",
@@ -141,7 +644,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#788",
 "name": "Ivory Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-loft-oak-789",
@@ -149,7 +653,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#789",
 "name": "Loft Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-stripped-walnut-7811",
@@ -157,7 +662,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#7811",
 "name": "Stripped Walnut",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-burlington-oak-7812",
@@ -165,7 +671,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#7812",
 "name": "Burlington Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-vita-barrel-oak-7814",
@@ -173,7 +680,8 @@
 "collection": "Majestic (8 mm laminate, AC4)",
 "code": "#7814",
 "name": "Vita Barrel Oak",
-"ar": 1.333
+"ar": 1.333,
+"tw": 1.22
 },
 {
 "id": "lamiwood-magestic-grey-07206",
@@ -181,7 +689,8 @@
 "collection": "Foundation (8 mm laminate, AC4)",
 "code": "#07206",
 "name": "Magestic Grey",
-"ar": 1.751
+"ar": 1.751,
+"tw": 1.22
 },
 {
 "id": "lamiwood-spanish-oak-2506-5",
@@ -189,7 +698,8 @@
 "collection": "Foundation (8 mm laminate, AC4)",
 "code": "#2506-5",
 "name": "Spanish Oak",
-"ar": 1.751
+"ar": 1.751,
+"tw": 1.22
 },
 {
 "id": "lamiwood-astoria-walnut-10157",
@@ -197,7 +707,8 @@
 "collection": "Foundation (8 mm laminate, AC4)",
 "code": "#10157",
 "name": "Astoria Walnut",
-"ar": 1.751
+"ar": 1.751,
+"tw": 1.22
 },
 {
 "id": "lamiwood-brazilian-cherry-26279",
@@ -205,7 +716,8 @@
 "collection": "Foundation (8 mm laminate, AC4)",
 "code": "#26279",
 "name": "Brazilian Cherry",
-"ar": 1.751
+"ar": 1.751,
+"tw": 1.22
 },
 {
 "id": "hks-beach",
@@ -213,7 +725,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Beach",
-"ar": 2.078
+"ar": 2.078,
+"tw": 1.22
 },
 {
 "id": "hks-mustang",
@@ -221,7 +734,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Mustang",
-"ar": 2.081
+"ar": 2.081,
+"tw": 1.22
 },
 {
 "id": "hks-alaska",
@@ -229,7 +743,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Alaska",
-"ar": 2.081
+"ar": 2.081,
+"tw": 1.22
 },
 {
 "id": "hks-tobacco",
@@ -237,7 +752,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Tobacco",
-"ar": 2.081
+"ar": 2.081,
+"tw": 1.22
 },
 {
 "id": "hks-sand",
@@ -245,7 +761,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Sand",
-"ar": 2.081
+"ar": 2.081,
+"tw": 1.22
 },
 {
 "id": "hks-sahara",
@@ -253,7 +770,8 @@
 "collection": "Rigid SPC click vinyl",
 "code": "",
 "name": "Sahara",
-"ar": 2.081
+"ar": 2.081,
+"tw": 1.22
 },
 {
 "id": "hks-mojito",
@@ -261,7 +779,8 @@
 "collection": "lounge (engineered oak)",
 "code": "",
 "name": "Mojito",
-"ar": 2.493
+"ar": 2.493,
+"tw": 1.22
 },
 {
 "id": "hks-gin-tonic",
@@ -269,7 +788,8 @@
 "collection": "lounge (engineered oak)",
 "code": "",
 "name": "Gin Tonic",
-"ar": 2.493
+"ar": 2.493,
+"tw": 1.22
 },
 {
 "id": "hks-white-lady",
@@ -277,7 +797,8 @@
 "collection": "lounge (engineered oak)",
 "code": "",
 "name": "White Lady",
-"ar": 2.493
+"ar": 2.493,
+"tw": 1.22
 },
 {
 "id": "hks-daiquiri",
@@ -285,7 +806,8 @@
 "collection": "lounge (engineered oak)",
 "code": "",
 "name": "Daiquiri",
-"ar": 2.493
+"ar": 2.493,
+"tw": 1.22
 },
 {
 "id": "hks-cuba-libre",
@@ -293,6 +815,7 @@
 "collection": "lounge (engineered oak)",
 "code": "",
 "name": "Cuba Libre",
-"ar": 2.488
+"ar": 2.488,
+"tw": 1.22
 }
 ]
