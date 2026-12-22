@@ -585,7 +585,7 @@ const catalog = [
  },
  {
   "name": "Gelato shop · waiting-time games, coupons and WhatsApp invoices (DEMO)",
-  "line": "Customers see the shop, its flavours and the mascot, then tap Tired of waiting? to play a quiz, a slot machine (1 in 10 wins a 3-day coupon), an endless runner and a prize wheel, earning coins. Coupons are redeemed with the owner's approval. The owner PIN screen handles redemption requests, invoices sent on WhatsApp, and the menu.",
+  "line": "Customers see the shop, its flavours and the mascot, then tap Tired of waiting? to play a slot machine (1 in 10 wins a coupon with a 3-day countdown), an endless runner, a quiz and a flavour wheel. Winners who tag the shop get coins. Coupons are redeemed with the owner's approval. The owner PIN screen handles redemption requests, invoices sent on WhatsApp, and the menu.",
   "types": [
    "food",
    "social"
