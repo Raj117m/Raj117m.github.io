@@ -1,27 +1,14 @@
 /* Gelato shop demo. Fake data only. Everything is stored in this browser under the prefix "gelato_demo_". */
 (() => {
 'use strict';
-const SHOP = { name: 'Your Gelato Shop', phone: '+91 98000 00000', tel: '919800000000', handle: '@yourgelatoshop', tagline: 'You Know You Want One.', phrase: "Your diet called. We didn't pick up.",
+const SHOP = { ...SHOP_INFO, tel: '919800000000', handle: '@yourgelatoshop', tagline: 'You Know You Want One.', phrase: "Your diet called. We didn't pick up.",
   more: ['Slow-churned. Fast gone.', 'One scoop is just the warm-up.', "Life's short. Scoop it slow.", "Sorry, we don't do just one bite."],
   live: 'https://raj117m.github.io/demos/gelato/' };
 const USE_HOURS = 2;
-const BOARD = { run: [['Riya', 420], ['Kabir', 310], ['Sana', 215], ['Dev', 140], ['Isha', 60]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
+const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
 const DAY = 864e5, COUPON_DAYS = 3;
 const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
-const QUOTES = [
-  'Life is uncertain. Eat the second scoop first.', 'You cannot buy happiness, but you just bought gelato. Close enough.', 'Some people chase dreams. You chased dessert. Respect.',
-  'Calories eaten with joy do not count. (We made that up.)', 'May your day be as smooth as our churn.', 'You looked at that menu like it was a love letter.',
-  'Warning: you are now 40% more charming.', 'Somewhere a diet is crying. Let it.', 'Adulting is hard. Gelato is not.', 'You are the cherry on our day.',
-  'Keep calm and lick before it drips.', 'Today you chose wisely. Tomorrow, choose a bigger cup.', 'Brain freeze is just happiness arriving too fast.',
-  'A balanced diet is one scoop in each hand.', 'Your taste buds just sent us a thank-you card.', 'Stress cannot survive a mouthful of this.',
-  'Legend says gelato lovers text back faster.', 'We churned it slowly. You finished it quickly. Perfect.', 'You + gelato: a love story with no plot holes.',
-  'The sun is jealous of how cool you are right now.', 'Money well spent. Ask your spoon.', 'If found smiling for no reason, blame us.',
-  'Sharing is caring. Not sharing is also fine.', 'Come back soon. Your scoop misses you already.',
-];
-const SIGNOFFS = ['Stay sweet 🍦', 'Scoop you later 👋', 'With extra love 💖', 'Melt responsibly 😄', 'See you at the counter 🍨', 'Yours, slowly churned 🤎', 'Sprinkles for you ✨'];
-/* 24 quotes x 7 sign-offs: 168 invoices before a pair repeats */
-const quoteFor = n => `"${QUOTES[(n - 1) % QUOTES.length]}"\n${SIGNOFFS[(n - 1) % SIGNOFFS.length]}`;
 const QUIZ = [
   { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
   { q: 'Compared with ice cream, gelato has…', a: ['More air', 'Less air', 'No milk at all', 'Extra butter'], c: 1, f: 'Gelato is churned slowly, so less air gets in. That is why it tastes so rich.' },
@@ -323,63 +310,101 @@ function wireInsta(root) {
   });
 }
 
-/* --- Scoop Run (like the offline dinosaur game) --- */
+/* --- Scoop Run: gets faster and brings new things as you go --- */
+const LEVELS = [
+  { at: 0, say: 'Go!' }, { at: 80, say: 'Double trouble!' }, { at: 180, say: 'Flying wafers! Low: jump. High: stay down.' },
+  { at: 300, say: 'Tall sundaes!' }, { at: 450, say: 'Rolling cherries!' }, { at: 650, say: 'Night rush! Triples!' }, { at: 900, say: 'Sugar storm!' },
+];
+const levelFor = score => LEVELS.filter(l => score >= l.at).length;
+/* kind: width, height, how high above the ground, extra speed, first level */
+const KINDS = {
+  cone: { w: 22, h: 30, y: 0, v: 0, from: 1 }, cube: { w: 22, h: 25, y: 0, v: 0, from: 1 }, choc: { w: 22, h: 27, y: 0, v: 0, from: 1 },
+  low: { w: 30, h: 18, y: 16, v: 0, from: 3 }, high: { w: 30, h: 18, y: 66, v: 0, from: 3 },
+  tall: { w: 24, h: 44, y: 0, v: 0, from: 4 }, cherry: { w: 26, h: 26, y: 0, v: 90, from: 5 },
+};
+const nextRival = score => BOARD.run.filter(([, v]) => v > score).sort((a, b) => a[1] - b[1])[0];
 function vRun(el) {
   el.innerHTML = `<a class="back" href="#games">← Games</a><h1>Scoop Run</h1>
     <div class="cv-wrap"><canvas id="cv" width="720" height="480" aria-label="Scoop Run game"></canvas>
     <div class="overlay" id="ovl"><div id="ovlMsg"><b style="font-size:19px">Whatever you do…</b></div><button class="btn" id="dont">Don't click me</button></div></div>
     <button class="jump" id="jumpBtn">⬆ JUMP</button>
-    <p class="note">Tap JUMP (or the picture, or Space) to hop over the treats.</p>`;
-  const cv = $('#cv'), ctx = cv.getContext('2d'), W = 360, H = 240, GY = 200, MX = 40, MW = 44, MH = 60, V = 560, G = 2100;
+    <p class="note">It gets faster. New things arrive as you go. Beat the leaderboard!</p>`;
+  const cv = $('#cv'), ctx = cv.getContext('2d'), W = 360, H = 240, GY = 200, MX = 40, MW = 44, MH = 60, V = 640, G = 2600;
   ctx.scale(2, 2);
   const img = new Image(); img.src = 'img/mascot-walk.png';
   let st = null, raf = 0, last = 0;
-  const reset = () => ({ mode: 'run', y: 0, vy: 0, buf: 0, squash: 0, obs: [], dust: [], speed: 210, score: 0, t: 0, dist: 0, next: W + 60 });
-  const jump = () => { if (st && st.mode === 'run') st.buf = 0.14; }; /* a tap just before landing still counts */
-  const obstacle = o => {
+  const pickKind = level => { const open = Object.keys(KINDS).filter(k => KINDS[k].from <= level), fresh = open.filter(k => KINDS[k].from === level); return fresh.length && level > 1 && Math.random() < 0.35 ? fresh[Math.floor(Math.random() * fresh.length)] : open[Math.floor(Math.random() * open.length)]; };
+  const reset = () => ({ mode: 'run', y: 0, vy: 0, buf: 0, squash: 0, obs: [], dust: [], speed: 250, score: 0, level: 1, banner: 1.2, t: 0, dist: 0, next: W * 0.6, kind: 'cone', seen: {} });
+  const jump = () => { if (st && st.mode === 'run') st.buf = 0.12; }; /* a tap just before landing still counts */
+  const box = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke(); };
+  const ball = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); };
+  const tri = (x, top, w, bottom, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + w, top); ctx.lineTo(x + w / 2, bottom); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  const obstacle = (o, t) => {
     ctx.strokeStyle = '#4A2412'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+    const K = KINDS[o.kind], base = GY - K.y;
     for (let k = 0; k < o.n; k++) {
-      const x = o.x + k * 22;
-      if (o.type === 0) { ctx.fillStyle = '#F2B866'; ctx.beginPath(); ctx.moveTo(x + 2, GY - 18); ctx.lineTo(x + 20, GY - 18); ctx.lineTo(x + 11, GY + 1); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#F6A9BC'; ctx.beginPath(); ctx.arc(x + 11, GY - 22, 10, 0, 7); ctx.fill(); ctx.stroke(); }
-      else { ctx.fillStyle = o.type === 1 ? '#BFE3F2' : '#7B4528'; ctx.beginPath(); ctx.rect(x + 1, GY - 24, 20, 25); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x + 5, GY - 20, 4, 9); }
+      const x = o.x + k * K.w;
+      if (o.kind === 'cone') { tri(x + 2, base - 18, 18, base + 1, '#F2B866'); ball(x + 11, base - 22, 9, '#F6A9BC'); }
+      else if (o.kind === 'cube' || o.kind === 'choc') { box(x + 1, base - K.h, 20, K.h, o.kind === 'cube' ? '#BFE3F2' : '#7B4528'); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x + 5, base - K.h + 4, 4, 9); }
+      else if (o.kind === 'tall') { tri(x + 2, base - 20, 20, base + 1, '#F2B866'); ball(x + 12, base - 24, 10, '#FFD96B'); ball(x + 12, base - 35, 8, '#F6A9BC'); ball(x + 12, base - 43, 3, '#D6345A'); }
+      else if (o.kind === 'cherry') { ctx.save(); ctx.translate(x + 13, base - 12); ctx.rotate(-t * 9); ball(0, 0, 11, '#D6345A'); ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(4, -20, 11, -18); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(-6, -5, 4, 4); ctx.restore(); }
+      else { const flap = Math.sin(t * 18) * 8, cy = base - 9; ctx.fillStyle = '#fff'; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(x + 15, cy - 3); ctx.quadraticCurveTo(x + 15 + d * 20, cy - 12 - flap, x + 15 + d * 17, cy + 1); ctx.closePath(); ctx.fill(); ctx.stroke(); }); box(x + 6, cy - 8, 18, 16, '#F2B866'); ctx.beginPath(); ctx.moveTo(x + 12, cy - 8); ctx.lineTo(x + 12, cy + 8); ctx.moveTo(x + 18, cy - 8); ctx.lineTo(x + 18, cy + 8); ctx.stroke(); }
     }
   };
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    const s = st || { y: 0, obs: [], dust: [], score: 0, dist: 0, t: 0, squash: 0, mode: 'idle' };
-    ctx.fillStyle = '#FFD96B'; ctx.beginPath(); ctx.arc(302, 66, 20, 0, 7); ctx.fill();
-    ctx.fillStyle = '#FBD3DD'; [[70, 62], [220, 100], [380, 48]].forEach(([x, y]) => { const cx = ((x - s.dist * 0.18) % 440 + 440) % 440 - 40; ctx.beginPath(); ctx.ellipse(cx, y, 26, 11, 0, 0, 7); ctx.ellipse(cx + 16, y - 7, 15, 11, 0, 0, 7); ctx.fill(); });
-    ctx.fillStyle = '#FBEAC0'; ctx.fillRect(0, GY, W, H - GY);
-    ctx.strokeStyle = '#4A2412'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, GY + 1); ctx.lineTo(W, GY + 1); ctx.stroke();
-    ['#E8688A', '#7B4528', '#E0A800'].forEach((col, k) => { ctx.fillStyle = col; for (let x = -((s.dist + k * 31) % 90); x < W; x += 90) ctx.fillRect(x + k * 30, GY + 10 + k * 9, 9, 3); });
-    s.obs.forEach(obstacle);
+    const s = st || { y: 0, obs: [], dust: [], score: 0, dist: 0, t: 0, squash: 0, level: 1, banner: 0, speed: 0, mode: 'idle' };
+    const night = s.level >= 6 && Math.floor((s.score - LEVELS[5].at) / 250) % 2 === 0, ink = night ? '#FFF6DD' : '#4A2412';
+    if (night) { ctx.fillStyle = '#5B3424'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#FFEFA8'; for (let k = 0; k < 18; k++) ctx.fillRect((k * 67 - s.dist * 0.05 % W + W) % W, 34 + (k * 41) % 110, 3, 3); }
+    ctx.fillStyle = night ? '#FFEFA8' : '#FFD96B'; ctx.beginPath(); ctx.arc(302, 66, 20, 0, 7); ctx.fill();
+    if (night) { ctx.fillStyle = '#5B3424'; ctx.beginPath(); ctx.arc(310, 60, 17, 0, 7); ctx.fill(); }
+    ctx.fillStyle = night ? '#7B4A38' : '#FBD3DD'; [[70, 62], [220, 100], [380, 48]].forEach(([x, y]) => { const cx = ((x - s.dist * 0.18) % 440 + 440) % 440 - 40; ctx.beginPath(); ctx.ellipse(cx, y, 26, 11, 0, 0, 7); ctx.ellipse(cx + 16, y - 7, 15, 11, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = night ? '#3A1D10' : '#FBEAC0'; ctx.fillRect(0, GY, W, H - GY);
+    ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, GY + 1); ctx.lineTo(W, GY + 1); ctx.stroke();
+    ['#E8688A', '#B07A55', '#E0A800'].forEach((col, k) => { ctx.fillStyle = col; for (let x = -((s.dist + k * 31) % 90); x < W; x += 90) ctx.fillRect(x + k * 30, GY + 10 + k * 9, 9, 3); });
+    if (s.speed > 390) { ctx.strokeStyle = ink; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const x = W - ((s.dist * 1.6 + k * 113) % (W + 60)); ctx.beginPath(); ctx.moveTo(x, 120 + k * 17); ctx.lineTo(x + 34, 120 + k * 17); ctx.stroke(); } ctx.globalAlpha = 1; }
+    s.obs.forEach(o => obstacle(o, s.t));
     ctx.fillStyle = 'rgba(74,36,18,.18)'; ctx.beginPath(); ctx.ellipse(MX + MW / 2, GY + 2, 22 - s.y * 0.12, 4, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#E9CF9A'; s.dust.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); });
-    const ground = s.y === 0, q = Math.max(0, s.squash);
-    ctx.save(); ctx.translate(MX + MW / 2, GY - s.y); ctx.rotate(s.mode === 'run' && ground ? Math.sin(s.t * 18) * 0.08 : ground ? 0 : -0.12); ctx.scale(1 + q * 1.6, 1 - q * 1.4);
-    const hop = s.mode === 'run' && ground ? Math.abs(Math.sin(s.t * 18)) * 3 : 0;
+    const ground = s.y === 0, q = Math.max(0, s.squash), beat = 14 + s.speed / 40;
+    ctx.save(); ctx.translate(MX + MW / 2, GY - s.y); ctx.rotate(s.mode === 'run' && ground ? Math.sin(s.t * beat) * 0.08 : ground ? 0 : -0.12); ctx.scale(1 + q * 1.6, 1 - q * 1.4);
+    const hop = s.mode === 'run' && ground ? Math.abs(Math.sin(s.t * beat)) * 3 : 0;
     if (img.complete && img.naturalWidth) ctx.drawImage(img, -MW / 2, -MH - hop, MW, MH);
     ctx.restore();
-    ctx.fillStyle = '#4A2412'; ctx.font = '800 15px ui-monospace,Consolas,monospace'; ctx.textAlign = 'right';
+    ctx.fillStyle = ink; ctx.font = '800 15px ui-monospace,Consolas,monospace'; ctx.textAlign = 'right';
     ctx.fillText('BEST ' + String(Math.floor(U().best)).padStart(4, '0') + '  ' + String(Math.floor(s.score)).padStart(4, '0'), W - 12, 22);
+    ctx.textAlign = 'left'; ctx.fillText('LV ' + s.level, 12, 22);
+    const rival = nextRival(s.score);
+    ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillText(rival ? `Next to beat: ${rival[0]} ${rival[1]} m` : 'You are on top! 👑', W - 12, 38);
+    if (s.banner > 0) { ctx.textAlign = 'center'; ctx.font = '900 16px system-ui,sans-serif'; ctx.globalAlpha = Math.min(1, s.banner * 2); ctx.fillText(LEVELS[s.level - 1].say, W / 2, 84, W - 20); ctx.globalAlpha = 1; }
   };
   const over = () => {
     st.mode = 'over';
     const sc = Math.floor(st.score), best = sc > U().best; if (best) { U().best = sc; save(); }
+    const rival = nextRival(U().best), rank = 1 + BOARD.run.filter(([, v]) => v > U().best).length;
     $('#ovl').hidden = false;
-    $('#ovlMsg').innerHTML = `<b style="font-size:22px">Brain freeze! 🥶</b><div id="runScore">You ran ${sc} m${best ? ' · New best!' : ''}</div>`;
+    $('#ovlMsg').innerHTML = `<b style="font-size:22px">Brain freeze! 🥶</b><div id="runScore">You ran ${sc} m · Level ${st.level}${best ? ' · New best!' : ''}</div>
+      <div id="runRank"><b>Rank #${rank}</b>${rival ? ` · ${rival[1] - Math.floor(U().best)} m more to pass ${esc(rival[0])}` : ' · Champion! 👑'}</div><a href="#board">Leaderboard →</a>`;
     $('#dont').textContent = 'Run again ↻';
   };
   const step = dt => {
-    st.t += dt; st.speed = Math.min(420, 210 + st.score * 0.7); const dx = st.speed * dt; st.dist += dx; st.score += dx / 20;
-    st.buf -= dt; st.squash = Math.max(0, st.squash - dt * 0.9);
+    st.t += dt; st.speed = Math.min(520, 250 + st.score * 0.45);
+    const dx = st.speed * dt; st.dist += dx; st.score += dx / 20;
+    const level = levelFor(st.score); if (level > st.level) { st.level = level; st.banner = 1.8; }
+    st.banner -= dt; st.buf -= dt; st.squash = Math.max(0, st.squash - dt * 0.9);
     if (st.buf > 0 && st.y === 0) { st.vy = V; st.buf = 0; st.squash = 0; }
     if (st.y > 0 || st.vy > 0) { st.y += st.vy * dt - G * dt * dt / 2; st.vy -= G * dt; if (st.y <= 0) { st.y = 0; st.vy = 0; st.squash = 0.14; for (let k = 0; k < 5; k++) st.dust.push({ x: MX + 10 + k * 7, y: GY - 2, r: 4 }); } }
     st.dust.forEach(d => { d.x -= dx * 0.6; d.r -= dt * 14; }); st.dust = st.dust.filter(d => d.r > 0);
-    st.obs.forEach(o => o.x -= dx); st.obs = st.obs.filter(o => o.x > -60);
+    st.obs.forEach(o => o.x -= dx + KINDS[o.kind].v * dt); st.obs = st.obs.filter(o => o.x > -100);
     st.next -= dx;
-    if (st.next <= 0) { st.obs.push({ x: W + 10, n: st.score > 40 && Math.random() < 0.3 ? 2 : 1, type: Math.floor(Math.random() * 3) }); st.next = st.speed * (0.9 + Math.random() * 0.8) + 110; }
-    for (const o of st.obs) if (MX + 12 < o.x + o.n * 22 - 5 && MX + MW - 12 > o.x + 5 && st.y < 24) { over(); break; }
+    if (st.next <= 0) {
+      const K = KINDS[st.kind], max = !K.y && !K.v && st.kind !== 'tall' ? (st.level >= 6 ? 3 : st.level >= 2 ? 2 : 1) : 1;
+      st.obs.push({ x: W + 10, kind: st.kind, n: 1 + (Math.random() < 0.45 ? Math.floor(Math.random() * max) : 0) }); st.seen[st.kind] = true;
+      st.kind = pickKind(st.level);
+      /* the gap always leaves room to land; it tightens a little each level; rollers need extra */
+      st.next = st.speed * (Math.max(0.55, 0.72 - st.level * 0.025) + Math.random() * 0.35) + 30 + (KINDS[st.kind].v ? st.speed * 0.2 + 90 : 0);
+    }
+    for (const o of st.obs) { const K = KINDS[o.kind]; if (MX + 12 < o.x + o.n * K.w - 4 && MX + MW - 12 > o.x + 4 && st.y < K.y + K.h - 4 && st.y + MH - 10 > K.y + 3) { over(); break; } }
   };
   const loop = ts => { const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts; if (st && st.mode === 'run') step(dt); draw(); raf = requestAnimationFrame(loop); };
   $('#dont').onclick = () => { st = reset(); $('#ovl').hidden = true; };
@@ -387,7 +412,7 @@ function vRun(el) {
   cv.addEventListener('pointerdown', press); $('#jumpBtn').addEventListener('pointerdown', press);
   const key = e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } };
   window.addEventListener('keydown', key);
-  window.__gelatoRun = { get: () => st, jump };
+  window.__gelatoRun = { get: () => st, jump, KINDS };
   raf = requestAnimationFrame(loop);
   cleanup = () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', key); delete window.__gelatoRun; };
 }
@@ -509,11 +534,14 @@ const newDraft = () => ({ id: null, cust: '', phone: '', lines: [] });
 function invoiceText(i) {
   return `*${SHOP.name}*\n\nDate: ${fmtDate(i.date)}\nName: ${i.cust}\n*Amount: ${rs(i.total)}*\n\nThank you for the gelato love! 🍨\n${i.quote}\n\nSee your invoice (PDF) here:\n${invoiceLink(i)}`;
 }
+/* short bill link: number-date-mobile-name-qtyxpricexflavour (all after #, never sent to a server) */
+const linkWord = t => encodeURIComponent(t).replace(/-/g, '%2D').replace(/%20/g, '+');
 const invoiceLink = i => {
-  const data = { s: SHOP.name, sp: SHOP.phone, id: i.id, d: i.date, n: i.cust, p: i.phone, l: i.lines.map(l => [l.name, l.qty, l.price]), t: i.total, q: i.quote };
-  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const d = new Date(i.date), two = v => String(v).padStart(2, '0');
+  const items = i.lines.map(l => { const code = FLAVOUR_CODES.indexOf(l.name) + 1; return `${l.qty}x${l.price}x${code || linkWord(l.name)}`; });
+  const tail = [+i.id.slice(4), two(d.getFullYear() % 100) + two(d.getMonth() + 1) + two(d.getDate()), i.phone, linkWord(i.cust), ...items].join('-');
   const base = location.protocol.startsWith('http') ? location.href.split('#')[0] : SHOP.live;
-  return new URL('invoice.html', base).href + '#' + b64; /* the part after # is never sent to any server */
+  return new URL('b/', base).href + '#' + tail;
 };
 const waUrl = i => `https://wa.me/${waNumber(i.phone)}?text=${encodeURIComponent(invoiceText(i))}`;
 function saveInvoice(d, status) {

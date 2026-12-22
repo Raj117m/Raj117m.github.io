@@ -6,9 +6,11 @@ const cv = $('#bill'), x = cv.getContext('2d');
 const rs = n => '₹' + Number(n).toLocaleString('en-IN');
 let d;
 try {
-  const raw = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'));
-  d = JSON.parse(new TextDecoder().decode(Uint8Array.from(raw, c => c.charCodeAt(0))));
-  if (!d.id || !Array.isArray(d.l)) throw 0;
+  const [no, day, phone, name, ...items] = location.hash.slice(1).split('-');
+  const word = t => decodeURIComponent(t.replace(/\+/g, '%20'));
+  if (!items.length || !/^\d{6}$/.test(day)) throw 0;
+  const l = items.map(it => { const [qty, price, ...rest] = it.split('x'), what = rest.join('x'); const label = /^\d+$/.test(what) ? FLAVOUR_CODES[what - 1] : word(what); if (!label || !(+qty > 0) || !(+price >= 0)) throw 0; return [label, +qty, +price]; });
+  d = { s: SHOP_INFO.name, sp: SHOP_INFO.phone, id: 'INV-' + String(+no).padStart(4, '0'), d: new Date(2000 + +day.slice(0, 2), day.slice(2, 4) - 1, +day.slice(4)), n: word(name), p: phone, l, t: l.reduce((sum, [, q, r]) => sum + q * r, 0), q: quoteFor(+no) };
 } catch { cv.hidden = true; $('#err').textContent = 'This invoice link is not complete. Please ask the shop to send it again.'; return; }
 
 const text = (t, px, py, size, weight = 500, color = '#4A2412', align = 'left', max = 860) => { x.font = `${weight} ${size}px system-ui,"Segoe UI",sans-serif`; x.fillStyle = color; x.textAlign = align; x.fillText(String(t), px, py, max); };
@@ -54,7 +56,7 @@ function pdfBlob() {
 
 const logo = new Image();
 const ready = () => { draw(logo.naturalWidth ? logo : null); const a = $('#dl'); try { a.href = URL.createObjectURL(pdfBlob()); a.download = d.id + '.pdf'; a.hidden = false; } catch { /* opened from a file: the drawing still shows */ } window.__pdf = pdfBlob; };
-logo.onload = ready; logo.onerror = ready; logo.src = 'img/mascot-walk.png';
+logo.onload = ready; logo.onerror = ready; logo.src = '../img/mascot-walk.png';
 document.title = 'Invoice ' + d.id + ' · ' + d.s;
 addEventListener('hashchange', () => location.reload());
 })();
