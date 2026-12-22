@@ -29,6 +29,17 @@ Jacket, Gilet and Overshirt
  These products also ask for a trial date and can go to Alterations at the end.
 
 Fabric awaited, washing and Alterations are used only when needed.
+The Send to Alterations button works from any stage until the piece is closed. An alteration asked for
+before stitching goes back to the stage it came from.
+
+STAGE BOX
+Under the four boxes, the Stage box lists every stage with its order count, plus two groups
+(Cutting, At the workshop). Pick one to see every order with a piece there.
+
+CUSTOMER LINK
+Shows a few big steps (Preparing, Cutting, Stitching, Finishing, Ready, Delivered; jackets add Trial),
+the status now and the due date. It updates by itself in the same browser. Updating other phones live needs
+the database.
 The owner can mark every stage, edit orders, jump to any stage and change Settings.
 
 REMINDERS
