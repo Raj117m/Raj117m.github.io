@@ -32,9 +32,12 @@ Fabric awaited, washing and Alterations are used only when needed.
 The Send to Alterations button works from any stage until the piece is closed. An alteration asked for
 before stitching goes back to the stage it came from.
 
-STAGE BOX
-Under the four boxes, the Stage box lists every stage with its order count, plus two groups
-(Cutting, At the workshop). Pick one to see every order with a piece there.
+BOXES AND STAGE FILTER
+Top row: Stage, Current. Second row: Due today, Urgent.
+The Stage box lists every stage with its order count, plus two groups (Cutting, At the workshop).
+Pick one to see every order with a piece there. Each order then shows only its pieces at that stage
+("1 of 10 pieces"); open it and choose Show all to see the rest.
+Next, Undo and Jump sit under every piece, so they show without opening the piece.
 
 CUSTOMER LINK
 Shows a few big steps (Preparing, Cutting, Stitching, Finishing, Ready, Delivered; jackets add Trial),

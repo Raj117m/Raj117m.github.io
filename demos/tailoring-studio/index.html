@@ -399,6 +399,11 @@ header{background:#fff}
 .steps .can button{background:#fff;border-color:#9b9b9b;color:var(--ink)}
 .steps [aria-disabled]{cursor:default}
 .steps .next button:hover,.steps .can button:hover{background:#ececec}
+.unit>.tools{padding:2px 16px 12px;gap:6px}
+.unit>.tools .nextBtn{min-width:96px;justify-content:center}
+.jumpBox:not(:empty){padding:0 16px 14px}
+.onlyNote{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:9px 12px;border-radius:8px;background:#fff;border:1px solid #c9c9c9;font-size:14px}
+.onlyNote button{font-weight:700;text-decoration:underline;min-height:32px;padding:0 4px}
 .tools .nextBtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:7px;background:var(--ink);color:#fff;font-weight:700;border:1px solid var(--ink)}
 .tools .nextBtn:disabled{background:#e4e4e4;color:#777;border-color:#e4e4e4;cursor:not-allowed}
 .tools .nextBtn:not(:disabled):hover{background:#333}
@@ -424,7 +429,7 @@ header{background:#fff}
 #reminder h2{font-size:25px;line-height:1.18;margin:12px 0 6px;letter-spacing:0;font-weight:700}
 #reminder p{margin:0 0 20px;color:#585858}
 /* Stage box */
-.workspace .metrics .stageTile{grid-column:1/-1;position:relative;cursor:pointer;min-height:84px}
+.workspace .metrics .stageTile{position:relative;cursor:pointer}
 .stageTile select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;background:transparent}
 .workspace .stageTile.on{color:#fff;background:#181818;border-color:#181818}
 .stageTile:focus-within{outline:2px solid #111;outline-offset:2px}
@@ -452,6 +457,7 @@ header{background:#fff}
 .custNames{display:flex;justify-content:space-between;margin-top:5px;font-size:12px;color:#686868}
 .status .cust.bump{animation:bump 1.4s ease-out}
 @keyframes bump{0%{background:#e3f3e8;box-shadow:0 0 0 3px #1c7a4555}100%{background:#fff;box-shadow:0 0 0 0 #1c7a4500}}
+@media(max-width:420px){.unit>.tools{padding:2px 10px 10px}.jumpBox:not(:empty){padding:0 10px 12px}}
 @media(prefers-reduced-motion:reduce){.livePill i,.phaseLine i.now,.status .cust.bump{animation:none}}
 .remindMark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto;border-radius:50%;background:#efefef}
   </style>
@@ -1043,20 +1049,21 @@ const badge=()=>`<span class="priority">${icon('flag',13)}Urgent</span>`;
 const active=o=>pieces(o).some(p=>![9,10].includes(p.stage));
 const groups=()=>[
  ['Current','layers',active],
- ['Waiting to cut','cut',o=>pieces(o).some(p=>p.stage===1)],
  ['Due today','calendar',o=>active(o)&&o.date===Book.day()],
  ['Urgent','flag',o=>o.priority&&active(o)]
 ];
 // Quick groups for the Stage box. 15 and 16 count with 5 and 6.
 const stageGroups={cutting:['Cutting',[2,3]],workshop:['At the workshop',[3,4,12,5,6,13,14]]};
 const stageSet=v=>v===''?null:v[0]==='g'?stageGroups[v.slice(1)][1]:[+v];
+const stageName=()=>stage===''?'':stage[0]==='g'?stageGroups[stage.slice(1)][0]:label(+stage);
+// With a stage chosen, an order shows only its pieces at that stage.
+const shown=o=>{const set=stageSet(stage),all=pieces(o);return set?all.filter(p=>set.includes(Book.base(p.stage))):all;};
 function overview(){
  const all=orders();
- $('#main').innerHTML=`<div class="workspace"><aside><section aria-label="Quick filters" class="metrics">${groups().map(([name,symbol,test])=>{
+ $('#main').innerHTML=`<div class="workspace"><aside><section aria-label="Quick filters" class="metrics">${stageTile(all)}${groups().map(([name,symbol,test])=>{
    const total=all.filter(test).length;
-   const warn=name==='Waiting to cut'&&total>db.limit;
-   return btn('filter',`<span>${icon(symbol,18)}${name}</span><div>${total}${warn?`<small>${icon('alert',14)} ${total-db.limit} over limit</small>`:''}</div>`,'metric'+(name==='Urgent'?' green':''),`data-val="${name}" aria-pressed="${filter===name&&!stage}"`);
- }).join('')}${stageTile(all)}</section>
+   return btn('filter',`<span>${icon(symbol,18)}${name}</span><div>${total}</div>`,'metric'+(name==='Urgent'?' green':''),`data-val="${name}" aria-pressed="${filter===name&&!stage}"`);
+ }).join('')}</section>
  <div class="options" id="options" ${sort!=='Priority'?'':'hidden'}>
  <label class="pick">${icon('sort',16)}<select id="sort" aria-label="Sort orders">${options(['Priority','Delivery date','Newest','Last updated','Customer'],sort)}</select>${icon('down',16)}</label></div>
  </aside>
@@ -1073,7 +1080,7 @@ function stageTile(all){
  const count=set=>all.filter(o=>pieces(o).some(p=>set.includes(Book.base(p.stage)))).length;
  const names=Book.order.filter(k=>Book.base(k)===k);
  const set=stageSet(stage);
- const name=stage===''?'':stage[0]==='g'?stageGroups[stage.slice(1)][0]:label(+stage);
+ const name=stageName();
  return `<label class="metric stageTile${stage!==''?' on':''}"><span>${icon('layers',18)}Stage</span><div>${set?count(set):'All'}<small>${set?name:'Choose a stage'}</small></div>
  <select id="stage" aria-label="Show orders at a stage"><option value="">All stages</option>
  <optgroup label="Groups">${Object.entries(stageGroups).map(([k,[n,s]])=>`<option value="g${k}" ${stage==='g'+k?'selected':''}>${n} · ${count(s)}</option>`).join('')}</optgroup>
@@ -1107,22 +1114,23 @@ function productsText(a){
  for(const p of a)counts.set(p.name,(counts.get(p.name)||0)+1);
  return [...counts].map(([name,n])=>esc(name)+(n>1?' ×'+n:'')).join(' · ');
 }
-function phaseText(a){
+function phaseText(a,total=a.length){
  const stages=new Set(a.map(p=>p.stage));
  const n=a.filter(Book.ready).length;
- if(stages.size===1)return label(a[0].stage);
- return n?`${n} of ${a.length} ready`:`${a.length} pieces in progress`;
+ const part=a.length<total?` · ${a.length} of ${total} pieces`:'';
+ if(stages.size===1)return label(a[0].stage)+part;
+ return (n?`${n} of ${a.length} ready`:`${a.length} pieces in progress`)+part;
 }
 function summaryBar(o,a){
  return `<span class="railGroup">${a.map(p=>`<span class="trackPiece" title="${esc(pieceName(o,p))} · ${label(p.stage)}">${bar(p)}</span>`).join('')}</span>`;
 }
 function orderCard(o,mode){
- const a=pieces(o),day=Book.day(),late=o.date<day;
+ const a=shown(o),day=Book.day(),late=o.date<day;
  const date=o.date===day?'Today':pretty(o.date);
  return `<button class="item ${mode}${o.priority?' urgent':''}" type="button" data-id="${o.id}" data-act="open">
  <span class="person">${swatch(o)}<span class="who"><b>${esc(o.name)}</b><span class="meta">#${o.id} ${o.priority?badge():''}</span></span></span>
  <span class="goods">${art(a[0].name)}<span>${productsText(a)}</span></span>
- <span class="progressInfo"><span>${phaseText(a)}</span>${summaryBar(o,a)}</span>
+ <span class="progressInfo"><span>${phaseText(a,pieces(o).length)}</span>${summaryBar(o,a)}</span>
  <span class="when">${date}${late?'<small>Overdue</small>':''}</span>
  </button>`;
 }
@@ -1169,10 +1177,7 @@ function showRecords(){
  }).join('')||'<p class="empty">No matching orders</p>';
 }
 function settings(){
- $('#main').innerHTML=`<form id="settings"><div><h2>Cutting queue</h2>
- <p>Show a reminder when the number of orders waiting to be cut passes this limit.</p>
- <label>Warning limit<input type="number" required min="0" max="9999" name="limit" value="${db.limit}"></label>
- <h2>Product steps</h2><p>Choose the steps for new pieces. Fabric awaited and washing can also be chosen on each order.</p>
+ $('#main').innerHTML=`<form id="settings"><div><h2>Product steps</h2><p>Choose the steps for new pieces. Fabric awaited and washing can also be chosen on each order.</p>
  <label class="choose"><select id="routeName" aria-label="Product to configure">${options(Book.products,'Shirt')}</select>${icon('down')}</label>
  ${db.routes.map((r,i)=>`<section class="route" ${i?'hidden':''}>${Book.allowed(Book.products[i]).map(k=>`<label class="tick"><input type="checkbox" name="r${i}-${k}" ${r.includes(k)?'checked':''} ${[1,4,7,9,10,12,13,14,17].includes(k)?'disabled':''}><span data-stage="${Book.base(k)}">${label(k)}</span></label>`).join('')}</section>`).join('')}
  </div><div><h2>Stage names</h2><p>Rename any stage. Past activity keeps its original wording. Stages that repeat after a trial share one name.</p>
@@ -1218,24 +1223,26 @@ function unit(o,p){
  <button type="button" class="piece" data-act="toggle" aria-expanded="false" aria-controls="more-${p.id}">
  ${art(p.name)}<span class="pieceInfo"><span class="pieceCaption"><b>${esc(pieceName(o,p))}</b><span class="phase" aria-live="polite">${label(p.stage)}</span></span>${bar(p)}${p.trial?`<small class="trialNote">${icon('calendar',13)} Trial · ${pretty(p.trial)}</small>`:''}</span>
  ${icon('down',19)}</button>
- <div class="more" id="more-${p.id}" hidden><div class="routeSteps">${steps(p)}</div><div class="alterSlot">${alterButton(p)}</div><div class="tools">${tools(p)}</div>
- <div class="jumpBox"></div></div></section>`;
+ <div class="more" id="more-${p.id}" hidden><div class="routeSteps">${steps(p)}</div><div class="alterSlot">${alterButton(p)}</div></div>
+ <div class="tools">${tools(p)}</div>
+ <div class="jumpBox"></div></section>`;
 }
 function openUnit(el,expand){
  el.querySelector('.piece').setAttribute('aria-expanded',String(expand));
  el.querySelector('.more').hidden=!expand;
  el.classList.toggle('expanded',expand);
- if(!expand)el.querySelector('.jumpBox').replaceChildren();
  const all=$('#expand');
  if(all)all.textContent=$('.unit:not(.expanded)')?'Expand all':'Collapse all';
 }
+let fullView=false;
 function detail(o,pid){
  current=o.id;
- const items=pieces(o);
+ const every=pieces(o),set=stageSet(stage),items=set&&!fullView?every.filter(p=>set.includes(Book.base(p.stage))):every;
  sheet('Order #'+o.id,`<div class="client">${swatch(o)}<div><h2>${esc(o.name)}</h2>
  <small>Delivery · ${pretty(o.date,true)}</small></div>
  ${staff()?btn('edit',icon('pencil',16)+' Edit','text'):''}</div>
  <div class="pieceHead"><strong id="ready">${summary(o)}</strong>${o.priority?badge():''}${btn('all','Expand all','text','id="expand"')}</div>
+ ${items.length<every.length?`<div class="onlyNote"><span>Showing ${items.length} of ${every.length} pieces at ${esc(stageName())}</span>${btn('showAll','Show all','text')}</div>`:''}
  <div class="units">${items.map(p=>unit(o,p)).join('')}</div>
  ${desk()?`<div class="below">${btn('share',icon('link')+' Customer tracking link','text')}</div>`:''}
  <details class="log"><summary>Order history ${icon('down')}</summary><div class="history"></div></details>`);
@@ -1425,7 +1432,7 @@ document.addEventListener('submit',e=>{
     move(order(current),f.closest('.unit'),'Jump',data);
   }else if(f.id==='settings'&&role==='Owner'){
     const routes=$$('.route').map(el=>$$('input',el).flatMap(x=>x.checked?[Number(x.name.split('-')[1])]:[]));
-    commit(()=>Book.configure(db,role,db.stages.map((_,i)=>data['stage'+i]),Number(data.limit),routes));
+    commit(()=>Book.configure(db,role,db.stages.map((_,i)=>data['stage'+i]),db.limit,routes));
     $('#error').replaceChildren();say('Settings saved');
   }
  }catch(err){problem(err);}
@@ -1494,7 +1501,8 @@ document.addEventListener('click',async e=>{
     }
     case 'filter':case 'clear':reset();filter=val||'Current';overview();motion?.rows();return;
     case 'view':if(view!==val){view=val;overview();motion?.rows();}return;
-    case 'open':case 'back':if(o){detail(o,pid);motion?.wave(panel.querySelector('.swatch'));}return;
+    case 'showAll':fullView=true;if(o)detail(o);return;
+    case 'open':case 'back':if(o){if(act==='open')fullView=!row;detail(o,pid);motion?.wave(panel.querySelector('.swatch'));}return;
     case 'return':panel.close();return;
     case 'toggle':openUnit(el,!el.classList.contains('expanded'));return;
     case 'all':{const expand=!!$('.unit:not(.expanded)');$$('.unit').forEach(x=>openUnit(x,expand));return;}
