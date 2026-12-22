@@ -1,6 +1,6 @@
 /* storageAdapter: the only module that touches localStorage. The live version swaps this file for a server API. */
 (function (root) {
-  var PREFIX = 'demo_v1_mc_';
+  var PREFIX = 'demo_v3_mc_', OLD = /^demo_v[12]_mc_/;
   var cache = {};
   var B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   function ulid(now) {
@@ -53,6 +53,8 @@
       cache = {};
     }
   };
+  /* Earlier versions of this demo left their own keys behind. */
+  try { Object.keys(root.localStorage).forEach(function (k) { if (OLD.test(k)) root.localStorage.removeItem(k); }); } catch (e) { /* storage blocked */ }
   root.ulid = ulid;
   root.storageAdapter = storageAdapter;
 })(typeof window !== 'undefined' ? window : globalThis);

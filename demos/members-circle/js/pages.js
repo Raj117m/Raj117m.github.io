@@ -1,47 +1,36 @@
 (function () {
-  var h = ui.h;
+  var h = ui.h, R = logic.RULES;
   var FEATURES = [
-    ['Earn points', ['Every activity gives points', 'Posts and reviews checked first', 'Daily petal game, small prizes', 'Friends earn you bonus points']],
-    ['Redeem', ['Pick points, see rupees off', 'One-use code, held 30 minutes', 'Never more than 30% off']],
-    ['Refill reminders', ['Learns each woman’s own pace', 'Same bottle, different days', 'Warm note on her day']],
-    ['Weekly bloom', ['One petal opens each day', 'Rest days never punish you']],
-    ['Public rewards page', ['Anyone can see how it works', 'Join with a mobile number']],
-    ['Guests and walk-ins', ['Owner registers guests in seconds', 'One-time buyers earn points too']],
-    ['Owner: today', ['Three warm things to do', 'Waiting posts and refills at glance', 'Top three guests on podium']],
-    ['Owner: counter and review', ['Add points, redeem, apply codes', 'Approve posts once, never twice']]
+    ['Runs on WhatsApp', ['No app and no password', 'Points and offers arrive as messages', 'One tap opens her wallet']],
+    ['Wallet', ['Points and their rupee value', 'What expires, and when', 'Every change on record']],
+    ['Earning', ['Bills, friends, posts, reviews, photos', 'One scratch card a day', 'You approve posts before points land']],
+    ['Using points', ['She sees what she will pay', 'A code that works for 30 minutes', 'Never more than 30% of a bill']],
+    ['Refill reminders', ['Learns how long her bottle lasts', 'Reminds her on her own day', 'Bonus for refilling on time']],
+    ['Your control room', ['Offers to everyone or one tier', 'Counter for bills and walk-ins', 'Milestones you set yourself']]
   ];
   ui.views.inside = function () {
-    return h('div', { class: 'inside' },
-      h('h1', {}, 'What’s inside'),
-      h('div', { class: 'features' }, FEATURES.map(function (f) {
-        return h('section', {}, h('h2', {}, f[0]), h('ul', {}, f[1].map(function (b) { return h('li', {}, b); })));
-      })),
-      h('a', { class: 'bx bx-slide', href: '#member' }, 'Open the Member View'));
+    return h('div', { class: 'page' }, h('h1', {}, 'What’s inside'),
+      h('div', { class: 'features' }, FEATURES.map(function (f) { return h('section', {}, h('h2', {}, f[0]), h('ul', {}, f[1].map(function (b) { return h('li', {}, b); }))); })),
+      h('div', { class: 'acts' }, h('a', { class: 'btn', href: '#member' }, 'Open her wallet'), h('a', { class: 'btn quiet', href: '#owner' }, 'Open your control room')),
+      h('p', { class: 'soft' }, 'Prepared by ATOMZ. Every person and figure is made up. This is not an official Monisha Sarage release.'));
   };
 
-  /* The page anyone can open, signed in or not. */
+  /* Anyone can read this one: how the points work, before joining. */
   ui.views.rewards = function () {
-    var groups = [['Shop', 'Shop'], ['You', 'About you'], ['Play', 'Play'], ['Community', 'Community'], ['Create', 'Create']];
-    return h('div', { class: 'inside rewards' },
-      h('div', { class: 'head' }, h('div', {}, h('h1', {}, 'MS Rewards'), h('p', { class: 'voice' }, 'Shop. Share. Influence. Earn.')),
-        h('a', { class: 'bx bx-slide', href: '#member' }, 'Join and get 500 points')),
-      h('p', { class: 'lead' }, 'Everything you do with us is a little reward. 1 point is worth ₹0.50 of shopping credit. First-time buyers, walk-ins and regulars all earn the same way.'),
-      h('div', { class: 'two' },
-        h('section', { class: 'panel' }, h('h2', {}, 'Welcome'),
-          h('ul', { class: 'rates' },
-            h('li', {}, h('span', {}, 'Join with your mobile number'), h('strong', {}, '+500')),
-            h('li', {}, h('span', {}, 'A friend joins with your code'), h('strong', {}, '+50')),
-            h('li', {}, h('span', {}, 'That friend’s first purchase above ₹999'), h('strong', {}, '+400')),
-            h('li', {}, h('span', {}, 'Three friends have shopped'), h('strong', {}, '+500 bonus')))),
-        h('section', { class: 'panel' }, h('h2', {}, 'Spend'),
-          h('ul', { class: 'rates' }, logic.LADDER.map(function (x) { return h('li', {}, h('span', {}, ui.num(x) + ' points'), h('strong', {}, ui.rupees(logic.creditPaise(x)))); })),
-          h('p', { class: 'muted' }, 'Use at least 200 points, up to 30% of a bill. Points last 180 days. No cash out.'))),
-      h('div', { class: 'two' }, groups.map(function (g) {
-        return h('section', { class: 'panel' }, h('h2', {}, g[1]),
-          logic.EARN.filter(function (a) { return a.group === g[0]; }).map(function (a) {
-            return h('article', { class: 'act' }, h('div', {}, h('h3', {}, a.title), h('p', { class: 'muted' }, a.how)), h('span', { class: 'pts' }, typeof a.pts === 'number' ? '+' + a.pts : a.pts));
-          }));
-      })),
-      h('p', { class: 'muted' }, 'Likes and follows alone do not earn points, because a tap is not proof. Posts, reviews and photos that our team checks do.'));
+    var ways = logic.EARN.filter(function (a) { return a.slug !== 'purchase'; }).sort(function (a, b) { return (+b.pts || 0) - (+a.pts || 0); });
+    return h('div', { class: 'public' },
+      h('section', { class: 'band' }, h('img', { class: 'band-pic', src: 'img/hero-wide.webp', alt: '', width: 1500, height: 760, fetchpriority: 'high' }),
+        h('div', { class: 'band-in' }, h('h1', {}, 'Your care gives something back'),
+          h('p', {}, 'Join MS Rewards and start with ' + R.welcome + ' points, worth ' + ui.rupees(logic.creditPaise(R.welcome)) + '.'),
+          h('a', { class: 'btn gold', href: ui.wa('Hello, I would like to join MS Rewards. (Demo message)'), target: '_blank', rel: 'noopener' }, 'Join on WhatsApp'))),
+      h('div', { class: 'page' },
+        h('div', { class: 'cols' },
+          h('section', {}, h('h2', {}, 'When you shop'), h('p', {}, R.pointsPer100 + ' points for every ₹100, at the salon or online.'),
+            h('ul', { class: 'pairs' }, [50000, 100000, 250000, 500000].map(function (b) { return h('li', {}, h('span', {}, 'Spend ' + ui.rupees(b)), h('b', {}, '+' + ui.num(logic.purchasePoints(b)))); })),
+            h('h2', {}, 'When you use them'), h('p', {}, 'From ' + R.minRedeem + ' points, for up to ' + R.maxRedeemPct + '% of a bill.'),
+            h('ul', { class: 'pairs' }, logic.LADDER.map(function (x) { return h('li', {}, h('span', {}, ui.num(x) + ' points'), h('b', {}, ui.rupees(logic.creditPaise(x)))); }))),
+          h('section', {}, h('h2', {}, 'More ways to earn'), h('p', {}, 'A friend who joins and shops brings you ' + (R.referralReg + R.referralBuy) + ' points.'),
+            h('ul', { class: 'pairs' }, ways.map(function (a) { return h('li', {}, h('span', {}, a.title), h('b', {}, typeof a.pts === 'number' ? '+' + a.pts : a.pts)); })))),
+        h('p', { class: 'soft' }, 'Points last ' + R.expiryDays + ' days and are not paid out as cash. Likes and follows do not earn points. This is a concept demo, not an official programme.')));
   };
 })();

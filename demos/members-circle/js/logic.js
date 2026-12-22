@@ -6,8 +6,7 @@
     { name: 'Black', spendPaise: 7500000, visits: 20 }
   ];
   /* MS Rewards numbers, taken from the developer specification v2.0. 1 point = 50 paise of shopping credit. */
-  var RULES = { pointsPer100: 10, paisePerPoint: 50, minRedeem: 200, maxRedeemPct: 30, expiryDays: 180, welcome: 500, referralReg: 50, referralBuy: 400, referralMinPaise: 99900,
-    checkinCoins: 5, monthlyCap: 150, weekGoal: 5, monthlyVisitGoal: 40, refillLead: 5, refillBonus: 50, refillWindow: [-10, 14] };
+  var RULES = { pointsPer100: 10, paisePerPoint: 50, minRedeem: 200, maxRedeemPct: 30, expiryDays: 180, welcome: 500, referralReg: 50, referralBuy: 400, referralMinPaise: 99900, refillLead: 5, refillBonus: 50, refillWindow: [-10, 14] };
   var LADDER = [200, 500, 1000, 2000, 5000, 10000];
   var MILESTONES = [[3, 500], [5, 1000], [10, 2000], [25, 5000], [50, 10000]];
   /* Each activity is one editable rule. kind: auto (the system adds it), instant (one tap), review (the team approves it first). */
@@ -17,8 +16,8 @@
     { slug: 'profile', group: 'You', title: 'Complete your beauty profile', pts: 50, kind: 'instant', once: true, how: 'Skin type, hair type and one concern. Nothing about health.' },
     { slug: 'newsletter', group: 'You', title: 'Join the newsletter', pts: 50, kind: 'instant', once: true, how: 'One gentle email a month. Leave any time.' },
     { slug: 'birthday', group: 'You', title: 'Birthday gift', pts: 200, kind: 'auto', how: 'Added in your birthday month, once a year.' },
-    { slug: 'game', group: 'Play', title: 'Petal pick', pts: '5 to 25', kind: 'instant', per: 'day', limit: 1, how: 'Open one petal a day and see what it holds.' },
-    { slug: 'challenge', group: 'Play', title: 'Show us your night ritual', pts: 200, kind: 'review', once: true, proof: 'photo', how: 'This week’s challenge. Post a photo of your evening routine.' },
+    { slug: 'game', group: 'Play', title: 'Daily scratch card', pts: '5 to 25', kind: 'instant', per: 'day', limit: 1, how: 'One card a day.' },
+    { slug: 'challenge', group: 'Create', title: 'Show us your night ritual', pts: 200, kind: 'review', once: true, proof: 'photo', how: 'This week’s challenge. Post a photo of your evening routine.' },
     { slug: 'whatsapp', group: 'Community', title: 'Join the WhatsApp community', pts: 50, kind: 'review', once: true, proof: 'none', how: 'The team confirms you have joined, then adds the points.' },
     { slug: 'google', group: 'Community', title: 'Review us on Google', pts: 100, kind: 'review', once: true, proof: 'link', how: 'Paste the link to your review. The team checks it, then adds the points.' },
     { slug: 'tag', group: 'Community', title: 'Tag us in your post', pts: 100, kind: 'review', per: 'month', limit: 4, proof: 'link', how: 'Paste the link to your post or story that tags us. Approved posts earn once.' },
@@ -69,41 +68,6 @@
   function dayKey(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function monday(d) {
-    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-    return x;
-  }
-  function week(days, start) {
-    var out = [];
-    for (var i = 0; i < 7; i++) {
-      var d = new Date(start); d.setDate(d.getDate() + i);
-      out.push({ day: dayKey(d), date: d, done: days.has(dayKey(d)) });
-    }
-    return out;
-  }
-  /* Weeks in a row with 5 of 7 days. The running week never breaks the streak. */
-  function streak(dayKeys, now) {
-    var days = new Set(dayKeys), start = monday(now);
-    var current = week(days, start), count = current.filter(function (d) { return d.done; }).length;
-    var weeks = count >= RULES.weekGoal ? 1 : 0;
-    for (var i = 1; i < 520; i++) {
-      var s = new Date(start); s.setDate(s.getDate() - 7 * i);
-      if (week(days, s).filter(function (d) { return d.done; }).length < RULES.weekGoal) break;
-      weeks++;
-    }
-    return { weeks: weeks, thisWeek: count, days: current };
-  }
-  function monthCheckinCoins(entries, now) {
-    var month = dayKey(now).slice(0, 7);
-    return entries.reduce(function (sum, e) {
-      return sum + (e.kind === 'checkin' && dayKey(new Date(e.at)).slice(0, 7) === month ? e.coins : 0);
-    }, 0);
-  }
-  function checkinAward(entries, now) {
-    return Math.max(0, Math.min(RULES.checkinCoins, RULES.monthlyCap - monthCheckinCoins(entries, now)));
-  }
-
   function normaliseReceipt(id) { return String(id || '').trim().toUpperCase().replace(/\s+/g, ''); }
   function receiptError(id, ledger) {
     var r = normaliseReceipt(id);
@@ -166,15 +130,16 @@
     };
   }
 
-  /* What the owner's day looks like: who to reach out to, and how far the salon has come. */
-  function circle(members, sums, ledger, checkins, now) {
-    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, visits30 = 0, spend = 0, black = 0;
+  /* The owner's numbers, and who is worth a message today. */
+  function circle(members, sums, ledger, now) {
+    var time = now.getTime(), DAY = 86400000, last = new Map(), given = 0, redeemed = 0, redemptions = 0, spend = 0, black = 0;
     ledger.forEach(function (e) {
-      if (e.coins > 0) given += e.coins; else redeemed -= e.coins;
+      if (e.kind === 'restore') redeemed -= e.coins;
+      else if (e.coins > 0) given += e.coins;
+      else redeemed -= e.coins;
       if (e.kind === 'redeem') redemptions++;
       if (e.kind !== 'purchase') return;
       var at = new Date(e.at).getTime();
-      if (time - at <= 30 * DAY) visits30++;
       if (!(last.get(e.memberId) > at)) last.set(e.memberId, at);
     });
     var welcome = [], near = [], away = [];
@@ -186,16 +151,7 @@
       else if (tier.next && (tier.visitsLeft <= 1 || tier.paiseLeft <= 500000)) near.push(m);
       if (seen !== undefined && time - seen > 45 * DAY) away.push(m);
     });
-    var from = monday(now).getTime();
-    var weekRituals = checkins.filter(function (c) { return new Date(c.at).getTime() >= from - DAY / 2; }).length;
-    return { given: given, redeemed: redeemed, visits30: visits30, welcome: welcome, near: near, away: away, weekRituals: weekRituals,
-      milestones: [
-        { title: 'First points redeemed', have: redemptions, need: 1 },
-        { title: '50 women in the Circle', have: members.length, need: 50 },
-        { title: '25 home rituals in a week', have: weekRituals, need: 25 },
-        { title: '5 Black members', have: black, need: 5 },
-        { title: '10 lakh rupees of loyalty', have: Math.floor(spend / 100), need: 1000000 }
-      ] };
+    return { given: given, redeemed: redeemed, live: given - redeemed, redemptions: redemptions, black: black, spendRupees: Math.floor(spend / 100), welcome: welcome, near: near, away: away };
   }
 
   /* Points a bill earns: 10 for every full 100 rupees, no fractions. */
@@ -247,8 +203,8 @@
     if (used + pending < cap) return { state: 'open', left: cap - used - pending };
     return { state: pending && used < cap ? 'pending' : (act.once ? 'done' : 'limit'), left: 0 };
   }
-  /* Today's petal. The same member and day always give the same prize, so a refresh cannot re-roll it. */
-  function petalPrize(memberId, day) {
+  /* Today's scratch card. The same member and day always give the same prize, so a refresh cannot re-roll it. */
+  function dailyPrize(memberId, day) {
     var s = memberId + day, x = 0;
     for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) >>> 0;
     return [5, 10, 10, 15, 15, 25][x % 6];
@@ -298,8 +254,7 @@
   }
 
   var logic = { TIERS: TIERS, EARN: EARN, PRODUCTS: PRODUCTS, LADDER: LADDER, MILESTONES: MILESTONES, purchasePoints: purchasePoints, creditPaise: creditPaise,
-    maxRedeem: maxRedeem, referrals: referrals, referralEntries: referralEntries, earnState: earnState, petalPrize: petalPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
-    monday: monday, streak: streak, monthCheckinCoins: monthCheckinCoins, checkinAward: checkinAward,
+    maxRedeem: maxRedeem, referrals: referrals, referralEntries: referralEntries, earnState: earnState, dailyPrize: dailyPrize, nextExpiry: nextExpiry, refills: refills, RULES: RULES, tierFor: tierFor, totals: totals, summarise: summarise, dayKey: dayKey,
     normaliseReceipt: normaliseReceipt, receiptError: receiptError, parseRupees: parseRupees,
     escapeCell: escapeCell, parseCsv: parseCsv, phoneDigits: phoneDigits, checkImport: checkImport, circle: circle };
   root.logic = logic;

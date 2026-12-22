@@ -1,43 +1,25 @@
 (function () {
   var main = document.getElementById('main');
-  function route() { var r = location.hash.slice(1); return ui.views[r] ? r : 'member'; }
-  function render() {
-    var r = route(), y = window.scrollY, focused = document.activeElement && document.activeElement.id;
-    document.querySelectorAll('.roles a, .inside-btn').forEach(function (a) {
-      if (a.getAttribute('href') === '#' + r) a.setAttribute('aria-current', 'page');
+  /* #member, #owner, #rewards, #inside. A second part opens a tab: #owner/refills. */
+  function show() {
+    var parts = location.hash.slice(1).split('/'), name = ui.views[parts[0]] ? parts[0] : 'member';
+    document.querySelectorAll('.demo a').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    try { main.replaceChildren(ui.views[r](render)); }
+    document.body.dataset.view = name;
+    try { main.replaceChildren(ui.views[name](parts[1])); }
     catch (e) { console.error(e); ui.toast(e.message); }
-    window.scrollTo(0, y);
-    if (focused && document.getElementById(focused)) document.getElementById(focused).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', function () {
-    if (location.hash === '#main') return;
-    render(); window.scrollTo(0, 0);
-  });
-
-  /* Two taps instead of a popup: the first arms the button, the second acts. */
-  var reset = document.getElementById('reset'), armed;
-  reset.addEventListener('click', function () {
-    if (!armed) {
-      reset.firstChild.textContent = 'Tap again to reset';
-      armed = setTimeout(function () { armed = 0; reset.firstChild.textContent = 'Reset demo'; }, 4000);
-      return;
-    }
-    clearTimeout(armed);
-    storageAdapter.reset();
-    location.reload();
-  });
-  document.getElementById('bulk').addEventListener('click', function () {
-    try {
-      var n = seed.bulk();
-      ui.toast(n ? ui.num(n) + ' fictional members added.' : 'The 2,500 test members are already here.');
-      if (n) render();
-    } catch (e) { ui.toast(e.message); }
-  });
-
+  window.addEventListener('hashchange', function () { if (location.hash !== '#main') show(); });
   try { seed.base(); }
   catch (e) { ui.toast('This browser is blocking storage, so the demo cannot keep data.'); }
-  render();
+  show();
+  /* Fetch the refill pictures once the first screen is up, so that tab opens at once. */
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      ['shampoo', 'elixir'].forEach(function (s) { ['', '-empty'].forEach(function (x) { new Image().src = 'img/' + s + x + '.webp'; }); });
+    }, 600);
+  });
 })();

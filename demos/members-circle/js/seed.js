@@ -16,7 +16,7 @@
     var members = [], ledger = [];
     for (var i = 0; i < count; i++) {
       var n = from + i;
-      var m = member(n, FIRST[(n * 7) % FIRST.length] + ' ' + LAST[(n * 5 + Math.floor(n / 36)) % LAST.length], ((n * 937) % 61) * 1000, (n * 3) % 7, now);
+      var m = member(n, FIRST[(n * 7) % FIRST.length] + ' ' + LAST[(n * 5 + Math.floor(n / 36)) % LAST.length], ((n * 937) % 61) * 550, (n * 3) % 7, now);
       var bill = (800 + (n * 347) % 6200) * 100;
       members.push(m);
       ledger.push(entry(m, 'purchase', logic.purchasePoints(bill), now - (n % 90) * DAY - HOUR, { amountPaise: bill, receiptId: 'SEED-' + n, note: 'Salon purchase' }));
@@ -41,10 +41,10 @@
   }
 
   function seedBase() {
-    if (storageAdapter.list('members').length) return;
+    if (storageAdapter.list('settings').length) return;
     var now = Date.now();
     var meera = member(1, 'Meera Kulkarni', 11000, 0, now);
-    var black = member(2, 'Lakshmi Priyadarshini Venkataraghavan-Iyer', 92000, 24, now);
+    var black = member(2, 'Lakshmi Venkataraghavan', 92000, 24, now);
     var fresh = member(3, 'Riya Sawant', 0, 0, now);
     var rest = people(4, 45, now);
     var ledger = rest.ledger.concat([
@@ -73,27 +73,17 @@
         return { id: ulid(at), memberId: m.id, act: c[1], proof: c[2], status: 'pending', at: new Date(at).toISOString() };
       });
     claims.push({ id: ulid(now - 2 * HOUR), memberId: meera.id, act: 'google', proof: 'Review link: g.page/demo-meera', status: 'pending', at: new Date(now - 2 * HOUR).toISOString() });
-    var checkins = [], monday = logic.monday(new Date(now)).getTime();
-    var today = logic.dayKey(new Date(now));
-    function check(m, at) {
-      var day = logic.dayKey(new Date(at));
-      if (at > now || day === today) return;
-      checkins.push({ id: ulid(at), memberId: m.id, day: day, slot: 'am', at: new Date(at).toISOString() });
-      ledger.push(entry(m, 'checkin', 5, at, { note: 'Morning routine' }));
-    }
-    for (var w = 1; w <= 2; w++) [0, 1, 2, 4, 5].forEach(function (d) { check(meera, monday - w * 7 * DAY + d * DAY); });
-    [0, 1, 2].forEach(function (d) { check(meera, monday + d * DAY); });
     ledger.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
 
-    function tenAm(days) { var d = new Date(now + days * DAY); d.setHours(10, 0, 0, 0); return d.toISOString(); }
     storageAdapter.upsert('members', [meera, black, fresh].concat(rest.members));
     storageAdapter.upsert('ledger', ledger);
-    storageAdapter.upsert('checkins', checkins);
     storageAdapter.upsert('claims', claims);
-    storageAdapter.upsert('drops', [
-      { id: ulid(now), title: 'Rosemary Scalp Elixir', detail: 'A small first batch of the winter scalp oil.', communityAt: tenAm(1) },
-      { id: ulid(now + 1), title: 'Saffron Night Balm', detail: 'Overnight balm for dry, cool weather.', communityAt: tenAm(6) }
+    storageAdapter.upsert('offers', [
+      { id: ulid(now), title: '₹500 off a hair spa ritual', detail: 'This week only. Show this message at the salon.', audience: 'all', createdAt: new Date(now - 3 * DAY).toISOString(), sentAt: new Date(now - 2 * DAY).toISOString(), reach: 2500 },
+      { id: ulid(now + 1), title: 'Free 15-minute hair consultation', detail: 'Book any ritual and add a consultation at no cost.', audience: 'all', createdAt: new Date(now - DAY).toISOString(), sentAt: '', reach: 0 },
+      { id: ulid(now + 2), title: 'A full-size scalp serum for Gold and Black', detail: 'Yours with your next visit.', audience: 'Gold', createdAt: new Date(now - HOUR).toISOString(), sentAt: '', reach: 0 }
     ]);
+    storageAdapter.upsert('settings', { id: 'config', whatsappMembers: 2500, milestones: { redeemed: 10, given: 50000, black: 5, spendRupees: 1500000 } });
   }
 
   var BULK = 2500, BULK_FROM = 100000;

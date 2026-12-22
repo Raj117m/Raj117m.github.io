@@ -22,7 +22,7 @@ const catalog = [
  },
  {
   "name": "Members' Circle · skin and hair salon loyalty (DEMO)",
-  "line": "A points and rewards system for the salon's WhatsApp community: every action earns points (purchases, reviews, photos, games, referrals), members redeem with a reward code, and each woman gets her own refill reminder based on how fast she finishes a bottle. The owner's dashboard handles the counter, claims and reminders.",
+  "line": "A rewards wallet that opens from a WhatsApp message, with no app and no login. Members earn points (purchases, reviews, photos, games, referrals), use them with a reward code, and see how much is left in their own bottle before it runs out. The owner sends offers, adds points at the counter, approves posts and sees who needs a refill.",
   "types": [
    "social",
    "data"
