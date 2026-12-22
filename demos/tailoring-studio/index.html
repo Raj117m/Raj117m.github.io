@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#eeeeee">
   <title>The Tailoring Studio</title>
   <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="css/studio.css?v=6">
-  <link rel="stylesheet" href="css/motion.css?v=6">
+  <link rel="stylesheet" href="css/studio.css?v=7">
+  <link rel="stylesheet" href="css/motion.css?v=7">
   <!-- Workroom layout -->
   <style>
 
@@ -413,8 +413,7 @@ const Book = (() => {
   const people = {
     Owner:   {name:'Mira Shah', pin:'1111'},
     Manager: {name:'Dev Rao', pin:'2222'},
-    Studio:  {name:'Isha Rao', pin:'4444'},
-    Tailor:  {name:'Kabir Ali', pin:'3333'}
+    Studio:  {name:'Isha Rao', pin:'4444'}
   };
   const staff = role => role === 'Owner' || role === 'Manager';
   // The studio desk sees every order, takes new ones and moves pieces outside the workshop.
@@ -464,7 +463,7 @@ const Book = (() => {
   }
   const path=(db,name,wash,awaited)=>db.routes[type(name)].filter(k=>k!==0&&k!==AWAITED).concat(wash?[0]:[],awaited?[AWAITED]:[]).sort(bySeq);
   const ready=p=>[7,9,10].includes(p.stage);
-  const visible=(p,role)=>desk(role)||role==='Tailor'&&[3,4,5].includes(p.stage);
+  const visible=(p,role)=>desk(role);
   function next(p,role){
     if(!visible(p,role)||p.stage===10||role==='Studio'&&[3,4,5].includes(p.stage))return [];
     if(p.stage===8)return [7,4];
@@ -602,7 +601,7 @@ const Book = (() => {
       const p=piece(db,o,product,stage===0||stage===AWAITED||i===6,'Manager',stage===AWAITED);
       p.stage=null;p.log=[];
       for(const k of p.path.filter(k=>seq(k)<=seq(stage)&&(k!==8||stage===8))){
-        record(db,p,[4,5,6].includes(k)?'Tailor':(i+k)%2?'Owner':'Manager',k,k===p.path[0]?'Created':'Forward','',o.updated-(stage-k)*3600000);
+        record(db,p,(i+k)%2?'Owner':'Manager',k,k===p.path[0]?'Created':'Forward','',o.updated-(stage-k)*3600000);
       }
       o.pieces=[p];samples(db,o,i);db.orders.push(o);
     });

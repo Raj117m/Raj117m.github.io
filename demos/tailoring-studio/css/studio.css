@@ -52,7 +52,7 @@ input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 .entry-side{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:64px 10%}
 .entry-side>form,.status{width:100%;max-width:380px}
 .entry h1{margin-bottom:12px;font-size:clamp(48px,4vw,68px)}
-.roles{margin:38px 0 30px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;background:#f2f2f2;padding:4px}
+.roles{margin:38px 0 30px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:8px;background:#f2f2f2;padding:4px}
 .roles button{min-height:41px;color:#606060;font-size:14px;border-radius:5px}
 .roles [aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #0002;color:var(--ink);font-weight:700}
 .pin{display:grid;grid-template-columns:repeat(4,1fr);position:relative;gap:12px;margin:10px 0 24px}

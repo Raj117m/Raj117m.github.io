@@ -10,7 +10,6 @@ DEMO ACCESS
 Owner     Mira Shah    1111
 Manager   Dev Rao      2222
 Studio    Isha Rao     4444
-Tailor    Kabir Ali    3333
 
 Select a role, type its PIN or choose Fill PIN, then select Sign in.
 To switch people, open the initials menu and select Sign out.
@@ -24,9 +23,8 @@ TRY IT
   you choose delivery or send the garment for adjustments.
 • Select Payment due and open #1028. Record a payment or try closing
   with a written exception. An unpaid exception stays on the due list.
-• Create an order, assign Kabir Ali and check his view. Only his assigned
-  orders appear. The tailor can advance work from the three workshop stages
-  Cutting at workshop, Stitching and QC.
+• Sign in as Studio to create an order and move pieces outside the workshop.
+  The owner or manager moves Cutting at workshop, Stitching and QC.
 • Open a staff order and choose Customer tracking link to copy or preview.
   When testing, use a hosted link for anyone on another device.
 
