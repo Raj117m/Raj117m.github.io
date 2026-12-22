@@ -4,11 +4,12 @@
   var ONLY = { member: ['member', 'rewards', 'help'], owner: ['owner', 'help'] }[document.body.dataset.app];
   /* #member, #owner, #rewards, #help, #inside. A second part opens a tab: #owner/refills. */
   function show() {
-    var parts = location.hash.slice(1).split('/'), name = ui.views[parts[0]] && (!ONLY || ONLY.indexOf(parts[0]) >= 0) ? parts[0] : ONLY ? ONLY[0] : 'member';
+    var parts = location.hash.slice(1).split('/'), name = ui.views[parts[0]] && (!ONLY || ONLY.indexOf(parts[0]) >= 0) ? parts[0] : ONLY ? ONLY[0] : 'rewards';
     document.querySelectorAll('.demo a').forEach(function (a) {
       if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    if(name !== 'help') ui.lastPage = parts[0]===name ? location.hash : '#' + name;
     document.body.dataset.view = name;
     try { main.replaceChildren(ui.views[name](parts[1], parts[2])); }
     catch (e) { console.error(e); ui.toast(e.message); }

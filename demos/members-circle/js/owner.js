@@ -57,7 +57,7 @@
     /* ---- Home: what to do, three numbers, who leads ---- */
     function today() {
       var c = logic.circle(d.members, d.sums, d.ledger, d.now), jobs = todo(), top = logic.board(d.members, d.sums, state.by).slice(0, 3);
-      return [h('section', { class: 'band' }, h('img', { class: 'band-pic', src: 'img/hero-wide.webp', alt: '', width: 1500, height: 760 }),
+      return [h('section', { class: 'band' }, h('img', { class: 'band-pic', src: 'img/bloom.svg', alt: '', width: 1500, height: 760 }),
           h('div', { class: 'band-in' }, h('h1', {}, ui.greeting(d.now)), h('p', {}, jobs.length ? 'You have ' + jobs.length + (jobs.length === 1 ? ' thing' : ' things') + ' to look at.' : 'Nothing is waiting for you.'))),
         h('div', { class: 'cols' },
           h('section', {}, h('h2', {}, 'To do'), jobs.length ? h('ul', { class: 'go' }, jobs.map(function (j) {

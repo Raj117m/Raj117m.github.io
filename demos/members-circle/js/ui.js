@@ -31,6 +31,16 @@
     review: 'm5 12.500 4.500 4.500L19 7.500', refills: 'M10 3h4v3h-4zM9 6h6v2c2 1 3 2 3 4v8a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-8c0-2 1-3 3-4zM6 14h12', back: 'm15 5-7 7 7 7',
     next: 'm9 5 7 7-7 7', check: 'm5 12.500 4.500 4.500L19 7.500', plus: 'M12 5v14M5 12h14'
   };
+  Object.assign(ICONS,{
+    home:'M3 10 12 3l9 7v9q0 2-2 2h-4v-6a3 3 0 0 0-6 0v6H5q-2 0-2-2zM11 9h2',
+    league:'M4 18 2 6l6 5 4-8 4 8 6-5-2 12zM5 21h14',
+    earn:'M2 9h20v4H2z M4 13v8h16v-8M12 9v12M12 9c-12 0-6-12.5 0 0Zm0 0c12 0 6-12.5 0 0Z',
+    redeem:'M2 6h20v4a2 2 0 1 0 0 4v4H2v-4a2 2 0 1 0 0-4zM16 6v2m0 3v2m0 3v2M9 9q0 3-3 3 3 0 3 3 0-3 3-3-3 0-3-3Z',
+    refill:'M10 2h4v5h-4zM8 7h8l2 4v9q0 2-2 2H8q-2 0-2-2v-9zM12 12q-4 6 0 6t0-6Z',
+    today:'M3 6h7v15H3zM14 3h7v8h-7zM14 15h7v6h-7z',
+    board:'M16 21v-2a6 6 0 0 0-12 0v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 5q5 3 0 6M18 14q4 1 4 6',
+    messages:'M3 5h18v14H3ZM3 6l9 7 9-7'
+  });
   function icon(name) {
     var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
     s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'icon'); s.setAttribute('aria-hidden', 'true');

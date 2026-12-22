@@ -39,9 +39,9 @@
     /* ---- the wallet ---- */
     var points = h('span', { class: 'points' }), worth = h('p', { class: 'worth' }), note = h('p', { class: 'wallet-note' }), who = h('span', { class: 'wallet-who' });
     var wallet = h('section', { class: 'wallet', 'aria-label': 'Your wallet' },
-      h('img', { class: 'wallet-pic', src: 'img/hero.webp', alt: '', width: 860, height: 1000, fetchpriority: 'high' }),
+      h('img', { class: 'wallet-pic', src: 'img/bloom.svg', alt: '', width: 860, height: 1000, fetchpriority: 'high' }),
       h('div', { class: 'wallet-in' },
-        h('div', { class: 'wallet-top' }, h('span', { class: 'mark' }, 'Monisha Sarage'), who),
+        h('div', { class: 'wallet-top' }, h('span', { class: 'mark' }, ui.insignia('lotus'), 'MS Rewards'), who),
         h('p', { class: 'balance' }, points, h('span', { class: 'unit' }, ' points')),
         worth, note,
         h('button', { type: 'button', class: 'btn gold', onclick: function () { go('redeem'); } }, 'Use my points')));
