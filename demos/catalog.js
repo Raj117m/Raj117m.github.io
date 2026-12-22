@@ -582,5 +582,22 @@ const catalog = [
   "extra": [],
   "note": "Concept demo. Test data only. Nothing was sent and Rs 0 was spent.",
   "id": 45
+ },
+ {
+  "name": "Gelato shop · waiting-time games, coupons and WhatsApp invoices (DEMO)",
+  "line": "Customers see the shop, its flavours and the mascot, then tap Tired of waiting? to play a quiz, a slot machine (1 in 10 wins a 3-day coupon), an endless runner and a prize wheel, earning coins. Coupons are redeemed with the owner's approval. The owner PIN screen handles redemption requests, invoices sent on WhatsApp, and the menu.",
+  "types": [
+   "food",
+   "social"
+  ],
+  "url": "https://raj117m.github.io/demos/gelato/",
+  "extra": [
+   [
+    "Owner view",
+    "https://raj117m.github.io/demos/gelato/#owner"
+   ]
+  ],
+  "note": "Concept demo with made-up customers, flavours and prices. Owner PIN 1234. Nothing is posted or sent for you.",
+  "id": 46
  }
 ];
