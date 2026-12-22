@@ -14,7 +14,7 @@
 .signature{display:flex;flex-direction:column;align-items:center;max-width:100%;text-shadow:0 2px 24px #0007}
 .signature img{filter:brightness(0) invert(1);width:clamp(54px,5.8vw,98px);height:auto;margin:0 auto 23px}
 .word{font:400 clamp(54px,5.8vw,128px)/.94 var(--display);letter-spacing:-.045em;text-transform:none;padding:0;max-width:6em;text-wrap:balance}
-.word span{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:15px;text-transform:uppercase;letter-spacing:.36em;font:700 11px/1 DM,sans-serif;padding-left:.36em}
+.word span{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:15px;text-transform:uppercase;letter-spacing:.36em;font:700 11px/1 Calibri,Carlito,sans-serif;padding-left:.36em}
 .word span::before,.word span::after{content:'';width:36px;height:1px;background:#fffa}
 .word span::after{margin-left:-.36em}
 .brand{font:700 clamp(21px,1.9vw,31px)/1 var(--display);letter-spacing:-.04em;text-transform:none;gap:10px;white-space:nowrap}

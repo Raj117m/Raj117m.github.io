@@ -2,64 +2,44 @@ THE TAILORING STUDIO
 Order book
 
 OPEN
-Extract the ZIP before opening index.html. Keep the folders together.
-For an online demo, upload the extracted contents to any static host.
-A subfolder works. There is no build, installation, API or external font request.
+Keep the folders together. Upload the contents to any static host. A subfolder works.
+There is no build, installation, API or external font request.
 
 DEMO ACCESS
-Owner     Mira Shah    1111
-Manager   Dev Rao      2222
-Studio    Isha Rao     4444
+Owner      Mira Shah    1111
+Workshop   Dev Rao      2222
+Studio     Isha Rao     4444
 
-Select a role, type its PIN or choose Fill PIN, then select Sign in.
-To switch people, open the initials menu and select Sign out.
+HOW STAGES WORK
+Open an order and tap a stage. One tap marks it. Undo reverses the last tap.
+Each small line in the progress bar is one stage.
 
-TRY IT
-• Select Waiting to cut to see 12 orders. The reminder appears above 10.
-  The owner can change the limit or rename stages in Settings.
-• Search for #1050. Next advances the order one step. Select the customer
-  to see the destination first. Undo move reverses the latest movement.
-• Open #1046 to try both routes out of Alterations. Ready at studio lets
-  you choose delivery or send the garment for adjustments.
-• Select Payment due and open #1028. Record a payment or try closing
-  with a written exception. An unpaid exception stays on the due list.
-• Sign in as Studio to create an order and move pieces outside the workshop.
-  The owner or manager moves Cutting at workshop, Stitching and QC.
-• Open a staff order and choose Customer tracking link to copy or preview.
-  When testing, use a hosted link for anyone on another device.
+Normal products
+ 1 Sent for washing   2 Fabric at store   3 Cutting done   4 Cutting at workshop
+ 5 Stitching   6 QC   7 Ready at workshop   8 Ready at studio   9 Alterations
+ 10 Delivered   11 Closed
+ Studio marks 1 to 4 and 8 to 11. Workshop marks 5 to 7.
 
-HOW THIS DEMO WORKS
-All examples are fictional. Use demo data only. This is a front-end
-simulation. PINs and role-based views do not secure browser storage.
-Do not use it for real customer or payment information.
+Jacket, Gilet and Overshirt
+ 1 Sent for washing   2 Fabric at store   3 Cutting done   4 Cutting at workshop
+ 5 Stitching   6 Trial ready   7 QC   8 Ready at workshop   9 Ready at studio
+ 10 Sent to workshop   11 Trial to finish   12 QC   13 Ready at workshop
+ 14 Ready at studio   15 Delivered   16 Closed
+ Studio marks 1 to 4, 9 to 10 and 14 to 16. Workshop marks 5 to 8 and 11 to 13.
+ These products also ask for a trial date and can go to Alterations at the end.
 
-Prices are in Indian rupees. Balance equals price minus advance and
-subsequent payments. Recording a payment only changes the demo ledger.
-New orders start at Sent for washing. Stage names can change while their
-functions remain in the same positions. The activity log keeps the names
-that were in use at each move. Alterations are optional at the studio.
+Fabric awaited, washing and Alterations are used only when needed.
+The owner can mark every stage, edit orders, jump to any stage and change Settings.
 
-Changes stay in localStorage under tailorstudio-selvedge-v1, scoped to
-this browser profile and origin. Use the same browser and URL to keep
-your work. Different devices do not share data. Some browsers restrict
-storage for local files. If needed, use a static web host.
+REMINDERS
+Once a day the app asks "Have you entered the fields for today?".
+Workshop from 7 PM, Studio from 8 PM. It appears while the app is open or at sign in.
 
-Customer links carry a status snapshot in the URL fragment. The page
-uses the latest local record when the same browser has it. For another
-browser, copy and send a new link after changes. The link contains no
-name, phone number, price, measurements or staff notes.
+FONT
+Calibri from the device. Devices without it show Carlito, an open font (SIL OFL) with the
+same letter widths.
 
-MOTION
-Try moving Vihaan Doshi (#1047) through cutting to stitching. The button
-and arrow stay in place as the progress bar fills. Hover over a customer
-row, tap a swatch or focus a name with the keyboard to see the weave
-ripple inside its fixed edges. Phone cards switch to compact
-rows on unfolded devices and tablets, then to a full table on laptops.
-Open orders and unsaved form fields stay in place when resizing.
-
-The pinstripe cloth is a still image. Reduced motion skips transitions.
-The original storage key
-is retained so that updating the files at the same origin keeps orders.
-
-The fonts in fonts/ are bundled under their accompanying SIL Open Font
-Licenses. Artwork, icons and patterns are included locally.
+ABOUT THIS DEMO
+All examples are fictional. Use demo data only. PINs and roles do not secure browser storage.
+Changes stay in this browser under tailorstudio-pieces-v1. Devices do not share data.
+A customer link shows the order number, product names, stage and delivery date.

@@ -532,13 +532,13 @@ const catalog = [
  },
  {
   "name": "Tailoring Studio · fabric store order tracker (DEMO)",
-  "line": "Track every garment from washing to delivery in 12 stages, with owner, manager and studio logins. Works on phones, the Galaxy Z Fold and desktop.",
+  "line": "Track every garment from washing to delivery with one tap per stage, a trial round for jackets, and owner, workshop and studio logins. Works on phones, the Galaxy Z Fold and desktop.",
   "types": [
    "staff",
    "tools"
   ],
   "url": "https://raj117m.github.io/demos/tailoring-studio/",
-  "note": "Concept demo with made-up orders. Sign-in is a front-end demo, not real security. Demo PINs: Owner 1111, Manager 2222, Studio 4444.",
+  "note": "Concept demo with made-up orders. Sign-in is a front-end demo, not real security. Demo PINs: Owner 1111, Workshop 2222, Studio 4444.",
   "id": 42
   },
  {
