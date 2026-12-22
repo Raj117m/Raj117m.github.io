@@ -125,13 +125,13 @@ const catalog = [
  },
  {
   "name": "Floor Visualiser · 3D room (client preview)",
-  "line": "Pick a flooring from catalogue swatches (Lamiwood, HKS) and the 3D room floor changes instantly. Orbit, zoom, before/after slider, living room or bedroom, day or evening.",
+  "line": "Pick a flooring from 11 catalogues (Lamiwood Astréa, Velora, Fortezza, Origin, Noceluxe, HKS and more) and the 3D Indian-style hall changes instantly. Rectangle, square or L-shaped hall, before/after slider, day or evening.",
   "types": [
    "creative",
    "tools"
   ],
   "url": "https://raj117m.github.io/demos/floor/",
-  "note": "Preview for client review, not public marketing. Catalogue images belong to Lamiwood and HKS",
+  "note": "Preview for client review, not public marketing. Catalogue images belong to Lamiwood, HKS and Alfresco",
   "id": 7
  },
  {
