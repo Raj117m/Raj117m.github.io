@@ -7,7 +7,7 @@ const SHOP = { ...SHOP_INFO, tel: '919800000000', handle: '@yourgelatoshop', tag
 const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
-const DAY = 864e5, COUPON_DAYS = 3;
+const DAY = 864e5, COUPON_DAYS = 3, DEMO_CODE = 'SCOOPDEMO'; /* demo coupon: unlimited spins on this phone */
 const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
 const QUIZ = [
   { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
@@ -250,7 +250,7 @@ function slotRoll(rand = Math.random) {
 }
 function vSlot(el) {
   let busy = false, tm;
-  const used = () => U().lastSpin === today();
+  const demo = () => !!U().demo, used = () => !demo() && U().lastSpin === today();
   const usedText = () => { const n = new Date(); n.setHours(24, 0, 0, 0); const m = Math.ceil((n - Date.now()) / 60000); return `Today's spin is used. Come back tomorrow (${Math.floor(m / 60)}h ${m % 60}m).`; };
   const cell = s => `<div class="sym" data-s="${s}">${ART[s]}</div>`;
   el.innerHTML = `<a class="back" href="#games">← Games</a>
@@ -258,16 +258,22 @@ function vSlot(el) {
     <div class="machine"><div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
     <div class="arm" id="arm" role="button" tabindex="0" aria-label="Pull the lever"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="base"></div><span>PULL</span></div></div>
     <div class="lights">${squares()}</div></div>
-    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note">One spin a day. Match 3 to win (about 1 in 10).</p><div id="winBox"></div>`;
+    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note" id="slotRule">${demo() ? 'Demo coupon on: unlimited spins.' : 'One spin a day.'} Match 3 to win (about 1 in 10).</p>
+    ${demo() ? '' : '<form class="row" id="demoForm" style="margin-top:10px"><input id="demoCode" placeholder="Demo coupon code" aria-label="Demo coupon code" autocapitalize="characters" autocomplete="off"><button class="btn">Apply</button></form>'}<div id="winBox"></div>`;
   const strips = $$('.strip', el), arm = $('#arm');
   arm.classList.toggle('off', used());
   let y0 = null, p = 0;
+  $('#demoForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('#demoCode').value.trim().toUpperCase() !== DEMO_CODE) return toast('That code is not valid');
+    U().demo = true; save(); toast('Unlimited spins unlocked 🎉'); render();
+  });
   const draw = v => { p = v; $('#ball').style.transform = `translateY(${v * 92}px) scale(${1 + v * .18})`; $('#stk').style.transform = `scaleY(${1 - v * .9})`; };
   const buzz = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
   const spin = () => {
     if (busy) return;
     if (used()) { $('#slotMsg').textContent = usedText(); return; }
-    busy = true; U().lastSpin = today(); save(); arm.classList.add('off');
+    busy = true; U().lastSpin = today(); save(); arm.classList.add('off'); $('#cab').classList.remove('win');
     $('#winBox').innerHTML = ''; $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
     const out = slotRoll(), coupon = out.win ? newCoupon() : null; /* saved now, so leaving the page cannot lose a win */
     strips.forEach((st, k) => {
@@ -277,7 +283,7 @@ function vSlot(el) {
       const h = st.firstElementChild.offsetHeight; st.getBoundingClientRect();
       st.style.transition = `transform ${1.1 + k * 0.45}s cubic-bezier(.2,.7,.25,1.06)`; st.style.transform = `translateY(-${(list.length - 1) * h}px)`;
     });
-    tm = setTimeout(() => { busy = false; $('#cab').classList.remove('spinning'); finish(out, coupon); }, 2150);
+    tm = setTimeout(() => { busy = false; $('#cab').classList.remove('spinning'); arm.classList.toggle('off', used()); finish(out, coupon); }, 2150);
   };
   const release = () => { if (y0 === null) return; y0 = null; arm.classList.remove('drag'); const full = p >= .8; draw(0); if (full) spin(); else if (!used()) $('#slotMsg').textContent = 'Pull it all the way down!'; };
   arm.onpointerdown = e => { if (busy) return; if (used()) { $('#slotMsg').textContent = usedText(); return; } y0 = e.clientY; arm.classList.add('drag'); try { arm.setPointerCapture(e.pointerId); } catch {} };
@@ -285,7 +291,7 @@ function vSlot(el) {
   arm.onpointerup = release; arm.onpointercancel = () => { y0 = null; arm.classList.remove('drag'); draw(0); };
   arm.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spin(); } };
   const finish = (out, c) => {
-    if (!out.win) { $('#slotMsg').textContent = (out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close!' : 'Not today.') + ' Come back tomorrow for another spin.'; return; }
+    if (!out.win) { $('#slotMsg').textContent = (out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close!' : 'Not today.') + (demo() ? ' Pull again.' : ' Come back tomorrow for another spin.'); return; }
     buzz([30, 40, 60]); $('#cab').classList.add('win'); confetti();
     $('#slotMsg').textContent = '🎉 JACKPOT! You won a coupon!';
     $('#winBox').innerHTML = `<div id="winCoupon" class="pop-in">${couponHtml(c)}</div>${instaHtml(c)}`;
