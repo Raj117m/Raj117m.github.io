@@ -6,7 +6,7 @@ Keep the folders together. Upload the contents to any static host. A subfolder w
 There is no build, installation, API or external font request.
 
 DEMO ACCESS
-Owner      Mira Shah    1111
+Admin      Mira Shah    1111
 Workshop   Dev Rao      2222
 Studio     Isha Rao     4444
 
@@ -43,7 +43,7 @@ CUSTOMER LINK
 Shows a few big steps (Preparing, Cutting, Stitching, Finishing, Ready, Delivered; jackets add Trial),
 the status now and the due date. It updates by itself in the same browser. Updating other phones live needs
 the database.
-The owner can mark every stage, edit orders, jump to any stage and change Settings.
+The admin can mark every stage, edit orders, jump to any stage and change Settings.
 
 REMINDERS
 Once a day the app asks "Have you entered the fields for today?".
