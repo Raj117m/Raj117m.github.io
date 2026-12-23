@@ -8,6 +8,7 @@ const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
 const DAY = 864e5, COUPON_DAYS = 3, DEMO_CODE = 'SCOOPDEMO'; /* demo coupon: unlimited spins on this phone */
+const NO_LIMITS = true; /* for now everyone gets unlimited spins; set false to bring back one a day */
 const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
 const QUIZ = [
   { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
@@ -250,7 +251,7 @@ function slotRoll(rand = Math.random) {
 }
 function vSlot(el) {
   let busy = false, tm;
-  const demo = () => !!U().demo, used = () => !demo() && U().lastSpin === today();
+  const demo = () => NO_LIMITS || !!U().demo, used = () => !demo() && U().lastSpin === today();
   const usedText = () => { const n = new Date(); n.setHours(24, 0, 0, 0); const m = Math.ceil((n - Date.now()) / 60000); return `Today's spin is used. Come back tomorrow (${Math.floor(m / 60)}h ${m % 60}m).`; };
   const cell = s => `<div class="sym" data-s="${s}">${ART[s]}</div>`;
   el.innerHTML = `<a class="back" href="#games">← Games</a>
@@ -258,7 +259,7 @@ function vSlot(el) {
     <div class="machine"><div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
     <div class="arm" id="arm" role="button" tabindex="0" aria-label="Pull the lever"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="base"></div><span>PULL</span></div></div>
     <div class="lights">${squares()}</div></div>
-    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note" id="slotRule">${demo() ? 'Demo coupon on: unlimited spins.' : 'One spin a day.'} Match 3 to win (about 1 in 10).</p>
+    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note" id="slotRule">${demo() ? 'Unlimited spins.' : 'One spin a day.'} Match 3 to win (about 1 in 10).</p>
     ${demo() ? '' : '<form class="row" id="demoForm" style="margin-top:10px"><input id="demoCode" placeholder="Demo coupon code" aria-label="Demo coupon code" autocapitalize="characters" autocomplete="off"><button class="btn">Apply</button></form>'}<div id="winBox"></div>`;
   const strips = $$('.strip', el), arm = $('#arm');
   arm.classList.toggle('off', used());
