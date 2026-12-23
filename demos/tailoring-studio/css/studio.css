@@ -43,7 +43,7 @@ input:focus,select:focus,textarea:focus,.pick:focus-within,.search:focus-within{
 input[type=search]::-webkit-search-cancel-button{filter:grayscale(1)}
 #error:not(:empty){margin:12px 0;font-size:14px;color:var(--ink);padding:9px 12px;border-left:2px solid;background:#eee}
 .entry{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:51% 49%}
-.textile{background:linear-gradient(#0001,#0003),#171717 url(../assets/pinstripe.webp) center/cover;display:grid;place-items:center;color:white;text-align:center;user-select:none}
+.textile{background:#121212;display:grid;place-items:center;color:white;text-align:center;user-select:none}
 .textile img{filter:brightness(0) invert(1);margin:0 auto 24px;width:clamp(48px,4.5vw,80px);height:auto}
 .word,.brand{font:400 clamp(52px,5.65vw,104px)/1.08 var(--display);text-transform:uppercase;letter-spacing:.125em;padding-left:.125em}
 .subbrand,.eyebrow,.columns{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
