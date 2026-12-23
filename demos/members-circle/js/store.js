@@ -46,7 +46,20 @@
       });
       try { save(table); }
       catch (e) { delete cache[table]; throw new Error('Browser storage is full. Reset the demo and try again.'); }
+      if (storageAdapter.onSave) storageAdapter.onSave(table, records);
       return record;
+    },
+    /* A record that arrived from the shared database. Says whether anything changed. */
+    apply: function (table, r) {
+      var t = load(table), i = t.index.get(r.id);
+      if (i === undefined) { t.index.set(r.id, t.rows.length); t.rows.push(r); }
+      else if (JSON.stringify(t.rows[i]) === JSON.stringify(r)) return false;
+      else t.rows[i] = r;
+      try { save(table); } catch (e) { /* storage full */ }
+      return true;
+    },
+    tables: function () {
+      return Object.keys(root.localStorage).filter(function (k) { return k.indexOf(PREFIX) === 0; }).map(function (k) { return k.slice(PREFIX.length); });
     },
     reset: function () {
       Object.keys(root.localStorage).filter(function (k) { return k.indexOf(PREFIX) === 0; })
