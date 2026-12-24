@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808"><meta name="robots" content="noindex,nofollow">
+<title>AtomZ — Explore your business</title>
+<link rel="icon" href="../art/brand.svg">
+<style>
+@font-face{font-family:Az;src:url(../art/display.woff)}
+@font-face{font-family:Inst;src:url(../art/regular.woff2)}
+@font-face{font-family:Inst;src:url(../art/bold.woff2);font-weight:700}
+:root{color-scheme:dark;--o:#ff681f;--line:#ffffff28;background:#070707;color:#faf9f7;font:16px Inst,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,p{margin:0}
+body{height:100dvh;overflow:clip;background:radial-gradient(ellipse at 50% 55%,#ac350150,transparent 62%) #070707;user-select:none;-webkit-user-select:none}
+button,a{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+section{height:100%;display:flex;flex-direction:column;align-items:center;gap:1.5vmin;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));text-align:center}
+section:focus{outline:none}
+.bar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:48px;padding:0 24px;border-radius:99px;border:1px solid var(--line);background:#ffffff0d;font-size:1.1rem}
+.primary{background:var(--o);color:#120b07;border-color:transparent}
+h1{font:clamp(28px,8vmin,66px)/1.15 Az,Inst,sans-serif;text-transform:uppercase}h1 em{font-style:normal;color:var(--o)}
+/* whole picture */
+#scene{flex:1;min-height:0;width:100%;max-width:1200px;perspective:1100px;display:flex;padding:4px 5% 16px}
+#board{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:14px 12px;transform:rotateX(18deg)}
+@media(orientation:landscape){#board{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}h1{font-size:clamp(24px,7.5vmin,60px)}h1 br{display:none}}
+.slot{position:relative;border:2px dashed #ffffff30;border-radius:18px;min-height:0}
+.piece{position:absolute;inset:-2px;width:calc(100% + 4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vmin;border-radius:18px;background:linear-gradient(160deg,#453c37,#221e1c);box-shadow:inset 0 1px #ffffff35,0 9px 0 #100c0b,0 18px 20px #000a;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform .45s cubic-bezier(.2,1.5,.4,1);animation:bob 3.6s ease-in-out infinite;animation-delay:var(--d)}
+.piece svg{height:44%;max-height:110px;aspect-ratio:1;color:#ffb185;filter:drop-shadow(0 7px 3px #0009)}
+.piece span{font-size:clamp(19px,4.6vmin,34px);line-height:1.05}
+@keyframes bob{50%{translate:0 -6px}}
+.piece.on{--x:0px;--y:0px;--r:0deg;animation:none;background:linear-gradient(160deg,#ff9551,#ec540e);color:#160b04;box-shadow:0 5px 0 #7a2b08}
+.piece.on svg{color:#160b04;filter:none}
+.slot:has(.on){border-color:var(--o)}
+/* one idea per screen */
+#focus,#end{cursor:pointer;touch-action:none}
+#focus{animation:zoom .28s ease-out}
+@keyframes zoom{from{opacity:0;transform:scale(.6)}}
+.idea{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vmin;width:100%;max-width:1000px}
+.idea svg{width:30vmin;height:30vmin;color:var(--o);filter:drop-shadow(0 12px 6px #000c);flex:none;animation:bob 3.6s ease-in-out infinite}
+.label{color:var(--o);font-weight:700;font-size:clamp(20px,5vmin,36px)}
+.big{font-weight:700;font-size:clamp(34px,10vmin,84px);line-height:1.08;text-wrap:balance}
+.step2 svg,.step3 svg{width:18vmin;height:18vmin}.step3 .big{font-size:clamp(28px,7.5vmin,64px)}
+.small{color:#bab5b1;font-size:clamp(16px,3.6vmin,24px)}
+@media(orientation:landscape){.idea svg{width:20vmin;height:20vmin}.step2 svg{width:14vmin;height:14vmin}.step3 svg{display:none}.idea{gap:1.8vmin}.big{font-size:clamp(28px,10vmin,76px)}.step3 .big{font-size:clamp(22px,7.5vmin,56px)}}
+.dots{display:flex;gap:10px}.dots i{width:12px;height:12px;border-radius:9px;background:#ffffff30}.dots i.on{background:var(--o);width:34px}
+#jump{display:flex;width:100%;max-width:800px;justify-content:space-between}
+#jump button{flex:1;min-width:0;height:46px;display:grid;place-items:center;border-radius:12px;color:#8f8884}
+#jump svg{width:24px;height:24px}#jump .on{color:var(--o)}#jump [aria-current]{background:#ffffff1c;color:#fff}
+/* presenter */
+#dot{width:44px;height:44px;color:#77706c;font-size:1.3rem}
+dialog{color:#faf9f7;background:#131211;border:1px solid #ffffff25;border-radius:22px;width:min(560px,96vw);max-height:94dvh;padding:16px;overflow:auto}
+dialog::backdrop{background:#000d}
+h2{margin:0;font-size:1.1rem}h3{margin:14px 0 6px;font-size:.85rem;font-weight:400;color:#afa9a4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line)}
+.chips [aria-pressed=true],.chips #copy{background:var(--o);color:#120b07;border-color:transparent}
+textarea{width:100%;font:inherit;color:inherit;background:#ffffff09;border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical;user-select:text;-webkit-user-select:text}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.links>*{min-height:44px;display:inline-flex;align-items:center;font-size:.9rem;font-weight:400;color:#c9c3bf;text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<section id="home">
+<div class="bar"><a class="pill" href="../" aria-label="Back to all demos">&#8592;</a><button id="dot" aria-label="Presenter notes">&#8943;</button></div>
+<h1>Which piece<br> is <em>loose</em>?</h1>
+<main id="scene"><div id="board" role="group" aria-label="Parts of your business"></div></main>
+<button class="pill" id="toend">So, how? &#8594;</button>
+</section>
+
+<section id="focus" hidden tabindex="-1">
+<div class="bar"><button class="pill" id="whole">&#9638; All pieces</button><button class="pill" id="mine" aria-pressed="false"></button></div>
+<div class="idea" id="idea" aria-live="polite"></div>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav id="jump" aria-label="Jump to a piece"></nav>
+</section>
+
+<section id="end" hidden tabindex="-1">
+<div class="bar"><button class="pill" id="whole2">&#9638; All pieces</button></div>
+<div class="idea"><p class="big">Your idea of how<br>it should run<br><span style="color:var(--o)">solves it.</span></p><p class="big">We build it.</p></div>
+</section>
+
+<dialog id="notes" aria-label="Presenter notes">
+<div class="bar"><h2>Visit notes <small id="when"></small></h2><button class="pill" id="close">Close</button></div>
+<h3>Reacted to</h3><div class="chips" id="reacted"></div>
+<h3>Next step</h3><div class="chips" id="next"></div>
+<h3>Note (stays on this device)</h3><textarea id="note" rows="2"></textarea>
+<div class="chips" style="margin-top:10px"><button id="copy">Copy as text</button><button id="fresh">Save, start new visit</button></div>
+<div class="links"><button id="old">Copy all visits</button><a id="wa" target="_blank" rel="noopener noreferrer">WhatsApp (optional)</a></div>
+<p role="status" id="msg"></p>
+</dialog>
+
+<script>
+'use strict';
+// [name, everyday sentence, what software can do, closest demo we built, link ('' = no public link), icon path]
+const parts=[
+['Enquiries','Someone asked. Did we reply?','Keep every enquiry in one list.','A clinic booking assistant','../physio-desk/','M4 5h16v11H9l-5 4z M8 9h8 M8 12h5'],
+['Orders','Which order is late?','Show where every order has reached.','A garment order tracker','../tailoring-studio/','M5 8h14l-1 12H6z M9 10V6a3 3 0 0 1 6 0v4'],
+['Daily run','If I’m away, things slow down.','Put today on one screen.','A daily screen for two kitchens','','M4 20h16 M6 20v-7 M11 20V5 M16 20v-10'],
+['Work steps','Everyone does it their own way.','Show the steps, and who learnt them.','Step-by-step staff lessons','../restaurant-crew/','M4 4h6v6H4z M14 14h6v6h-6z M10 7h7v7'],
+['Staff','Who came in? What do I pay?','Mark attendance. Work out pay.','Phone attendance and payroll','','M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8 M4 21c0-4 4-6 8-6s8 2 8 6'],
+['Stock','It finished. Nobody told me.','Show what is left, and what to buy.','A restaurant stock register','../veg-sizzle/','M12 3l8 4v10l-8 4-8-4V7z M4 7l8 4 8-4 M12 11v10'],
+['Money','Who still has to pay me?','Keep who paid. Draft a gentle reminder.','A school fee ledger','../school-ledger/','M7 5h10 M7 9h10 M7 5c8 0 8 9 0 9l8 6'],
+['Follow-up','They never came back.','List who to message, and when.','Reminder lists for a clinic','../physio-desk/','M19 8a8 8 0 1 0 1 6 M20 3v6h-6'],
+['Records','It’s in a notebook somewhere.','Type a name. See the history.','Patient history for a clinic','../physio-desk/','M3 6h7l2 3h9v11H3z M7 14h9'],
+['Your way','Mine works differently.','Follow the way you want it to run.','','','M12 3v18 M3 12h18']];
+const steps=['Meet','Process shown','Advance'];
+const $=q=>document.querySelector(q), el=(t,text,cls)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p[5]}"/></svg>`;
+const STORE='atomz-explore-visits', blank=()=>({at:new Date().toISOString(),marks:[],next:'',note:''});
+let data;try{data=JSON.parse(localStorage.getItem(STORE))}catch{}
+if(!data||!data.cur)data={cur:blank(),past:[]};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(data));return true}catch{return false}};
+let now=0,step=0;
+const tiles=parts.map((p,i)=>{
+ const slot=el('div',null,'slot'),b=el('button',null,'piece');
+ b.style.cssText=`--x:${[5,-4,3,-5,4][i%5]}px;--y:${[-4,3,4,-3][i%4]}px;--r:${[-3,3,-2,2.5,-3.5][i%5]}deg;--d:-${i*.4}s`;
+ b.innerHTML=icon(p)+`<span>${p[0]}</span>`;b.onclick=()=>open(i);slot.append(b);$('#board').append(slot);
+ const j=el('button');j.innerHTML=icon(p);j.setAttribute('aria-label',p[0]);j.onclick=()=>open(i);$('#jump').append(j);
+ return b});
+function paint(){
+ const m=data.cur.marks;
+ tiles.forEach((b,i)=>{const on=m.includes(i);b.classList.toggle('on',on);b.setAttribute('aria-label',parts[i][0]+(on?', picked':''));$('#jump').children[i].classList.toggle('on',on)});
+ const on=m.includes(now);$('#mine').textContent=on?'✓ That’s us':'That’s us?';$('#mine').setAttribute('aria-pressed',on);$('#mine').classList.toggle('primary',on)}
+function view(id){for(const s of ['home','focus','end'])$('#'+s).hidden=s!==id;if(id!=='home')$('#'+id).focus()}
+function home(){view('home');paint();tiles[now].focus({preventScroll:true,focusVisible:false})}
+function render(){
+ const p=parts[now],box=$('#idea');
+ box.className='idea step'+(step+1);box.innerHTML=icon(p);
+ box.append(el('p',p[0],'label'));
+ if(step===0)box.append(el('p',p[1],'big'));
+ if(step===1)box.append(el('p','Software can','small'),el('p',p[2],'big'));
+ if(step===2){
+  box.append(el('p',p[3]?'Closest we’ve built':'Nothing close yet','small'),el('p',p[3]||'We would build it new.','big'));
+  if(p[3])box.append(el('p','A demo. We adapt it to yours.','small'));
+  if(p[4]){const a=el('a','See it','pill primary');a.href=p[4];a.target='_blank';a.rel='noopener noreferrer';
+   a.onclick=ev=>{if(!navigator.onLine){ev.preventDefault();a.textContent='Needs signal'}};box.append(a)}}
+ document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===step));
+ [...$('#jump').children].forEach((b,i)=>i===now?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ paint()}
+function open(i){now=i;step=0;view('focus');render()}
+function move(d){
+ if(!$('#end').hidden)return home();
+ if(!$('#home').hidden){if(d>0)view('end');return}
+ step+=d;if(step<0||step>2)home();else render()}
+$('#mine').onclick=()=>{const m=data.cur.marks,k=m.indexOf(now);k<0?m.push(now):m.splice(k,1);save();paint()};
+$('#whole').onclick=$('#whole2').onclick=home;
+$('#toend').onclick=()=>view('end');
+// one tap or swipe anywhere moves on
+let from=null,swiped=false;
+addEventListener('pointerdown',ev=>{from=[ev.clientX,ev.clientY];swiped=false});
+addEventListener('pointerup',ev=>{if(!from||$('#notes').open)return;const dx=ev.clientX-from[0],dy=ev.clientY-from[1];from=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){swiped=true;move(dx<0?1:-1)}});
+addEventListener('click',ev=>{if(swiped){swiped=false;ev.preventDefault();ev.stopPropagation()}},true);
+for(const s of ['focus','end'])$('#'+s).onclick=ev=>{if(!ev.target.closest('button,a'))move(1)};
+addEventListener('keydown',ev=>{if($('#notes').open)return;const k=ev.key;
+ if(k==='ArrowRight'||k==='PageDown')move(1);else if(k==='ArrowLeft'||k==='PageUp')move(-1);else if(k==='Escape')home()});
+// presenter notes, kept on this device only
+const text=v=>['AtomZ visit '+new Date(v.at).toLocaleString(),'Reacted to: '+(v.marks.map(i=>parts[i][0]).join(', ')||'none marked'),'Next step: '+(v.next||'not set'),...(v.note.trim()?['Note: '+v.note.trim()]:[])].join('\n');
+function chip(label,on,fn){const b=el('button',label);b.setAttribute('aria-pressed',on);b.onclick=()=>{fn();save();notes();paint();
+ [...document.querySelectorAll('#notes .chips button')].find(x=>x.textContent===label)?.focus()};return b}
+function notes(){
+ const v=data.cur;$('#when').textContent=new Date(v.at).toLocaleDateString();
+ $('#reacted').replaceChildren(...parts.map((p,i)=>chip(p[0],v.marks.includes(i),()=>{const k=v.marks.indexOf(i);k<0?v.marks.push(i):v.marks.splice(k,1)})));
+ $('#next').replaceChildren(...steps.map(s=>chip(s,v.next===s,()=>v.next=v.next===s?'':s)));
+ $('#note').value=v.note;wa()}
+// no number: the person picks the chat and presses send; the private note and next step are left out
+function wa(){const m=data.cur.marks.map(i=>parts[i][0]).join(', ');
+ $('#wa').href='https://wa.me/?text='+encodeURIComponent('AtomZ: pieces we talked about: '+(m||'the whole picture')+'.')}
+async function copy(s){try{await navigator.clipboard.writeText(s);$('#msg').textContent='Copied'}catch{prompt('Copy this',s)}}
+$('#dot').onclick=()=>{$('#msg').textContent='';notes();$('#notes').showModal()};
+$('#close').onclick=()=>$('#notes').close();
+$('#note').oninput=ev=>{data.cur.note=ev.target.value;if(!save())$('#msg').textContent='Could not save on this device'};
+$('#copy').onclick=()=>copy(text(data.cur));
+$('#old').onclick=()=>copy([...data.past,data.cur].map(text).join('\n\n'));
+$('#fresh').onclick=()=>{const v=data.cur;if(v.marks.length||v.next||v.note.trim())data.past.push(v);data.cur=blank();const ok=save();notes();paint();$('#msg').textContent=ok?'Saved. New visit.':'Could not save on this device'};
+paint();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>

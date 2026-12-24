@@ -90,7 +90,8 @@ canvas{width:150%;left:-25%}dialog{margin:auto auto 1.5svh;padding:18px}
 h1{letter-spacing:.01em}em{font:inherit;background:linear-gradient(135deg,#ff9c59,#ff5d10 78%);background-clip:text}
 @media(max-width:600px){canvas{width:100%;left:0}#filters{mask-image:linear-gradient(90deg,transparent,black 4%,black 93%,transparent)}}
 
-#mode{align-self:center;margin-top:10px;height:36px;min-height:36px;padding:0 18px;font-size:.88rem;z-index:3}
+#modes{display:flex;justify-content:center;gap:8px;margin-top:10px;position:relative;z-index:3}
+#mode,#explore{height:36px;min-height:36px;padding:0 18px;font-size:.88rem}
 #stack{display:none}
 .stacked main{height:auto;min-height:0;overflow:visible}
 .stacked #stage,.stacked #detail,.stacked #transport{display:none}
