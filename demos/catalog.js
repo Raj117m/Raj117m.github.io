@@ -603,5 +603,16 @@ const catalog = [
   ],
   "note": "Concept demo with made-up customers, flavours and prices. Owner PIN 1234. Nothing is posted or sent for you.",
   "id": 46
- }
+ },
+{
+ "name": "Exercise Chart · physiotherapy home plans (DEMO)",
+ "line": "For a physiotherapist. Keep your own exercise list, pick some for a patient, set sets, reps and hold time, and send a clinic-branded chart with a moving jointed figure on WhatsApp.",
+ "types": [
+  "data",
+  "social"
+ ],
+ "url": "https://raj117m.github.io/demos/exercise-chart/",
+ "note": "Concept demo with made-up patients. You press send yourself. Data stays on the phone.",
+ "id": 47
+}
 ];
