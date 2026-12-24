@@ -69,18 +69,33 @@ const Rig = (() => {
     const mat = p => M[p] || (M[p] = (PARENT[p] ? mat(PARENT[p]) : root).multiply(about(pose[p], piv[p] || hip)));
     PARTS.forEach(mat);
     let low = -1e9, seat = [hip[0], hip[1]];
-    const touch = (p, x, y, r) => { low = Math.max(low, M[p].transformPoint({ x, y }).y + r * u); };
+    const box = [1e9, -1e9, 1e9]; // left, right, top
+    const touch = (p, x, y, r) => {
+      const q = M[p].transformPoint({ x, y }), big = p.startsWith('hand') ? 55 : r;
+      low = Math.max(low, q.y + r * u);
+      box[0] = Math.min(box[0], q.x - big * u); box[1] = Math.max(box[1], q.x + big * u); box[2] = Math.min(box[2], q.y - big * u);
+    };
     for (const p in piv) touch(p, piv[p][0], piv[p][1], p[0] === 'f' && p[2] === 'o' ? 10 : 20);
     for (const s of ['l', 'r']) if (piv['foot_' + s]) touch('foot_' + s, piv['foot_' + s][0] + 34 * u, piv['foot_' + s][1] + 18 * u, 10);
     if (piv.head) touch('head', piv.head[0], piv.head[1] - 40 * u, 36);
     const floor = vb[1] + vb[3] - 20 * u;
     const s = M.pelvis.transformPoint({ x: seat[0], y: seat[1] });
-    return { M, dy: floor - low, floor, u, hip, seat: s };
+    return { M, dy: floor - low, floor, u, hip, seat: s, box: [box[0], box[1], box[2] + floor - low] };
   }
 
   const full = (ex, pose) => Object.assign({}, BASE[ex.base] || {}, pose);
   const mix = (a, b, t) => { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = (a[k] || 0) + ((b[k] || 0) - (a[k] || 0)) * t; return o; };
-  const viewBox = art => { const [, y, , h] = art.vb, hip = art.piv.pelvis || [200, 292]; return `${hip[0] - h * .55} ${y} ${h * 1.1} ${h}`; };
+  /* One steady picture frame per exercise, just big enough for the whole movement. */
+  function frame(ex) {
+    const art = load(ex.view), a = full(ex, ex.a), b = full(ex, ex.b);
+    const all = [0, .5, 1].map(t => solve(art, mix(a, b, t)));
+    const u = all[0].u, floor = all[0].floor + 24 * u;
+    const left = Math.min(...all.map(r => r.box[0])) - (ex.base === 'sit' ? 40 * u : 0);
+    const right = Math.max(...all.map(r => r.box[1]));
+    const top = Math.min(...all.map(r => r.box[2])) - 8 * u;
+    const w = Math.max(right - left, (floor - top) * 1.1), h = w / 1.1;
+    return [(left + right - w) / 2, floor - h, w, h];
+  }
 
   /* Static SVG text: floor, chair, optional faded start pose, figure. */
   function svg(ex, t, ghost, size) {
@@ -98,7 +113,7 @@ const Rig = (() => {
       return { r, box, out: `<g ${attrs || ''}>${box.innerHTML}</g>` };
     };
     const main = figure(mix(a, b, t));
-    const { r } = main, [x, , w] = viewBox(art).split(' ').map(Number);
+    const { r } = main, view = frame(ex), [x, , w] = view;
     let extra = `<path d="M${x + 20} ${r.floor}H${x + w - 20}" stroke="#CDBFA8" stroke-width="6" stroke-linecap="round"/>`;
     if (ex.base === 'sit') {
       const sx = r.seat.x, sy = r.seat.y + r.dy + 26 * r.u, k = r.u;
@@ -106,7 +121,7 @@ const Rig = (() => {
     }
     const old = ghost ? figure(a, 'opacity=".22"').out : '';
     const dim = size ? `width="${size}" height="${Math.round(size / 1.1)}"` : '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(art)}" ${dim}>${extra}${old}${main.out.replace('<g ', '<g class="fig" ')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(' ')}" ${dim}>${extra}${old}${main.out.replace('<g ', '<g class="fig" ')}</svg>`;
   }
 
   function move(el, ex, t) {
