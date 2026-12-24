@@ -7,8 +7,7 @@ const SHOP = { ...SHOP_INFO, tel: '919800000000', handle: '@yourgelatoshop', tag
 const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
-const DAY = 864e5, COUPON_DAYS = 3, DEMO_CODE = 'SCOOPDEMO'; /* demo coupon: unlimited spins on this phone */
-const NO_LIMITS = true; /* for now everyone gets unlimited spins; set false to bring back one a day */
+const DAY = 864e5, COUPON_DAYS = 3;
 const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
 const QUIZ = [
   { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
@@ -92,6 +91,7 @@ let shown = null;
 function render() {
   const changed = shown !== route(); shown = route();
   cleanup(); cleanup = () => {};
+  $('.modal')?.remove();
   load(); sweepExpired();
   const r = route(), app = $('#app');
   window.scrollTo(0, 0);
@@ -140,9 +140,10 @@ function vJoin(app) {
     <form class="card" id="join" novalidate><h2 style="margin-top:0">Hi there! Who's scooping today?</h2>
       <label class="f" for="jName">Your name</label><input id="jName" autocomplete="name" placeholder="Name" maxlength="30">
       <label class="f" for="jPhone">Mobile number</label><input id="jPhone" inputmode="numeric" autocomplete="tel" placeholder="10-digit number" maxlength="14">
-      <div class="err" id="jErr"></div><button class="btn big pink pulse" type="submit">Let's go! →</button>
+      <div class="back-hi" id="jBack"></div><div class="err" id="jErr"></div><button class="btn big pink pulse" type="submit">Let's go! →</button>
       <p class="note">For your coupons and bill. In this demo it stays on this phone.</p></form>
     <p class="center"><a class="btn sm yellow" href="#owner">I'm the owner</a></p></main>`;
+  $('#jPhone').oninput = e => { const c = S.customers.find(x => x.phone === digits(e.target.value).slice(-10)); $('#jErr').textContent = ''; $('#jBack').textContent = c ? `Welcome back, ${c.name}! 👋` : ''; if (c && !$('#jName').value.trim()) $('#jName').value = c.name; };
   $('#join').onsubmit = e => {
     e.preventDefault();
     const name = $('#jName').value.trim(), phone = digits($('#jPhone').value).slice(-10);
@@ -182,7 +183,7 @@ function vHome(el) {
     <div class="card"><ul class="menu" id="menuList">${S.menu.length ? S.menu.map(m => `<li><span class="fl">${scoopArt(flavourColor(m.name))}${esc(m.name)}</span><span class="price">${rs(m.price)}</span></li>`).join('') : '<li>Menu coming soon</li>'}</ul></div>
     <p class="note">Sample menu and prices for this demo.</p>
     <p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>
-    <p class="note">Hi ${esc(U().name)}! <a href="#" id="switch">Not you?</a></p>`;
+    <p class="note">Hi ${esc(U().name)}! ${billsOf(S.me).length ? `<a href="#coupons" id="myBills">See your bills (${billsOf(S.me).length})</a> · ` : ''}<a href="#" id="switch">Not you?</a></p>`;
   const lines = [SHOP.phrase, ...SHOP.more]; let k = 0;
   const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = esc(lines[k]).replace('. ', '.<br>'); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
   cleanup = () => clearInterval(t);
@@ -251,7 +252,7 @@ function slotRoll(rand = Math.random) {
 }
 function vSlot(el) {
   let busy = false, tm;
-  const demo = () => NO_LIMITS || !!U().demo, used = () => !demo() && U().lastSpin === today();
+  const used = () => U().lastSpin === today();
   const usedText = () => { const n = new Date(); n.setHours(24, 0, 0, 0); const m = Math.ceil((n - Date.now()) / 60000); return `Today's spin is used. Come back tomorrow (${Math.floor(m / 60)}h ${m % 60}m).`; };
   const cell = s => `<div class="sym" data-s="${s}">${ART[s]}</div>`;
   el.innerHTML = `<a class="back" href="#games">← Games</a>
@@ -259,22 +260,16 @@ function vSlot(el) {
     <div class="machine"><div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
     <div class="arm" id="arm" role="button" tabindex="0" aria-label="Pull the lever"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="base"></div><span>PULL</span></div></div>
     <div class="lights">${squares()}</div></div>
-    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note" id="slotRule">${demo() ? 'Unlimited spins.' : 'One spin a day.'} Match 3 to win (about 1 in 10).</p>
-    ${demo() ? '' : '<form class="row" id="demoForm" style="margin-top:10px"><input id="demoCode" placeholder="Demo coupon code" aria-label="Demo coupon code" autocapitalize="characters" autocomplete="off"><button class="btn">Apply</button></form>'}<div id="winBox"></div>`;
+    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note">One spin a day. Match 3 to win (about 1 in 10).</p><div id="winBox"></div>`;
   const strips = $$('.strip', el), arm = $('#arm');
   arm.classList.toggle('off', used());
   let y0 = null, p = 0;
-  $('#demoForm')?.addEventListener('submit', e => {
-    e.preventDefault();
-    if ($('#demoCode').value.trim().toUpperCase() !== DEMO_CODE) return toast('That code is not valid');
-    U().demo = true; save(); toast('Unlimited spins unlocked 🎉'); render();
-  });
   const draw = v => { p = v; $('#ball').style.transform = `translateY(${v * 92}px) scale(${1 + v * .18})`; $('#stk').style.transform = `scaleY(${1 - v * .9})`; };
   const buzz = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
   const spin = () => {
     if (busy) return;
     if (used()) { $('#slotMsg').textContent = usedText(); return; }
-    busy = true; U().lastSpin = today(); save(); arm.classList.add('off'); $('#cab').classList.remove('win');
+    busy = true; U().lastSpin = today(); save(); arm.classList.add('off');
     $('#winBox').innerHTML = ''; $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
     const out = slotRoll(), coupon = out.win ? newCoupon() : null; /* saved now, so leaving the page cannot lose a win */
     strips.forEach((st, k) => {
@@ -284,7 +279,7 @@ function vSlot(el) {
       const h = st.firstElementChild.offsetHeight; st.getBoundingClientRect();
       st.style.transition = `transform ${1.1 + k * 0.45}s cubic-bezier(.2,.7,.25,1.06)`; st.style.transform = `translateY(-${(list.length - 1) * h}px)`;
     });
-    tm = setTimeout(() => { busy = false; $('#cab').classList.remove('spinning'); arm.classList.toggle('off', used()); finish(out, coupon); }, 2150);
+    tm = setTimeout(() => { busy = false; $('#cab').classList.remove('spinning'); finish(out, coupon); }, 2150);
   };
   const release = () => { if (y0 === null) return; y0 = null; arm.classList.remove('drag'); const full = p >= .8; draw(0); if (full) spin(); else if (!used()) $('#slotMsg').textContent = 'Pull it all the way down!'; };
   arm.onpointerdown = e => { if (busy) return; if (used()) { $('#slotMsg').textContent = usedText(); return; } y0 = e.clientY; arm.classList.add('drag'); try { arm.setPointerCapture(e.pointerId); } catch {} };
@@ -292,7 +287,7 @@ function vSlot(el) {
   arm.onpointerup = release; arm.onpointercancel = () => { y0 = null; arm.classList.remove('drag'); draw(0); };
   arm.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spin(); } };
   const finish = (out, c) => {
-    if (!out.win) { $('#slotMsg').textContent = (out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close!' : 'Not today.') + (demo() ? ' Pull again.' : ' Come back tomorrow for another spin.'); return; }
+    if (!out.win) { $('#slotMsg').textContent = (out.reels[0] === out.reels[1] || out.reels[1] === out.reels[2] ? 'Ooh, so close!' : 'Not today.') + ' Come back tomorrow for another spin.'; return; }
     buzz([30, 40, 60]); $('#cab').classList.add('win'); confetti();
     $('#slotMsg').textContent = '🎉 JACKPOT! You won a coupon!';
     $('#winBox').innerHTML = `<div id="winCoupon" class="pop-in">${couponHtml(c)}</div>${instaHtml(c)}`;
@@ -470,7 +465,8 @@ function vWheel(el) {
 function vCoupons(el) {
   const list = myCoupons();
   el.innerHTML = `<h1>My coupons 🎟</h1><p class="muted">Coupons last 3 days. Tap Redeem and the owner approves it.</p>
-    <div id="cpList">${list.length ? list.map(c => couponHtml(c) + (c.status === 'expired' || c.status === 'rejected' ? '' : instaHtml(c))).join('') : '<div class="empty card">No coupons yet.<br><br><a class="btn pink" href="#slot">Play Lucky Scoops</a></div>'}</div>`;
+    <div id="cpList">${list.length ? list.map(c => couponHtml(c) + (c.status === 'expired' || c.status === 'rejected' ? '' : instaHtml(c))).join('') : '<div class="empty card">No coupons yet.<br><br><a class="btn pink" href="#slot">Play Lucky Scoops</a></div>'}</div>
+    ${billsOf(S.me).length ? `<h2>My bills 🧾</h2><div id="myBillList">${billsOf(S.me).map(i => `<div class="card y row sp"><div><b>${rs(i.total)}</b><div class="muted">${fmtDate(i.date)} · ${i.id}</div></div><a class="btn sm yellow" href="${esc(invoiceLink(i))}" target="_blank" rel="noopener">View bill</a></div>`).join('')}</div>` : ''}`;
   wireCoupons(el);
 }
 function wireCoupons(root) {
@@ -565,9 +561,37 @@ function saveInvoice(d, status) {
   if (!S.customers.some(c => digits(c.phone) === rec.phone)) S.customers.push({ name: /^\d+$/.test(rec.cust) ? 'Customer ' + rec.phone.slice(-4) : rec.cust, phone: rec.phone });
   save(); return { rec };
 }
-function matchCustomer(q) {
-  const t = q.trim().toLowerCase(), d = digits(q); if (!t) return null;
-  return S.customers.find(c => c.name.toLowerCase() === t) || (d.length >= 4 && S.customers.find(c => digits(c.phone).endsWith(d))) || S.customers.find(c => c.name.toLowerCase().includes(t)) || null;
+function findCustomers(q) {
+  const t = q.trim().toLowerCase(), d = digits(q);
+  if (/^[\d\s+]+$/.test(t)) return d.length >= 4 ? S.customers.filter(c => c.phone.includes(d.slice(-10))) : [];
+  if (t.length < 3) return [];
+  const exact = S.customers.filter(c => c.name.toLowerCase() === t);
+  return exact.length ? exact : S.customers.filter(c => c.name.toLowerCase().startsWith(t) || c.name.toLowerCase().split(' ').some(w => w.startsWith(t)));
+}
+const matchCustomer = q => findCustomers(q)[0] || null;
+const billsOf = phone => S.invoices.filter(i => i.phone === phone).sort((a, b) => b.date - a.date);
+const knownHtml = c => { const bills = billsOf(c.phone); return `<div class="known pop-in"><b>✅ ${esc(c.name)} is already a customer</b><span>${fmtPhone(c.phone)}${bills.length ? ` · ${bills.length} earlier bill${bills.length > 1 ? 's' : ''}, last ${rs(bills[0].total)} on ${fmtDate(bills[0].date)}` : ' · no bills yet'}</span></div>`; };
+
+/* popup: a new customer needs a mobile number */
+function askNumber(typed, done) {
+  $('.modal')?.remove();
+  const isNum = /^[\d\s+]+$/.test(typed.trim()), m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<form class="card pop-in" novalidate><h3>New customer 👋</h3><p class="muted">Add the mobile number once. Next time we remember.</p>
+    <label class="f" for="pName">Name</label><input id="pName" value="${isNum ? '' : esc(typed.trim())}" maxlength="30">
+    <label class="f" for="pPhone">Mobile number</label><input id="pPhone" inputmode="numeric" placeholder="10-digit number" value="${isNum ? esc(digits(typed).slice(-10)) : ''}" maxlength="14">
+    <div class="err" id="pErr"></div><button class="btn big pink" type="submit">Save customer</button><button class="btn big ghost" type="button" id="pNo">Cancel</button></form>`;
+  document.body.appendChild(m);
+  $('#pNo').onclick = () => m.remove();
+  $('form', m).onsubmit = e => {
+    e.preventDefault();
+    const name = $('#pName').value.trim(), phone = digits($('#pPhone').value).slice(-10);
+    if (!name) return $('#pErr').textContent = 'Type the name.';
+    if (phone.length !== 10) return $('#pErr').textContent = 'Type a 10-digit mobile number.';
+    let c = S.customers.find(x => x.phone === phone);
+    if (c) toast(`This number is already ${c.name}`); else { c = { name, phone }; S.customers.push(c); save(); toast('Customer saved ✅'); }
+    m.remove(); done(c);
+  };
+  $(isNum ? '#pName' : '#pPhone').focus();
 }
 function oInvoices(el) {
   if (!inv) { const list = S.invoices; el.innerHTML = `<h1>Invoices</h1><button class="btn big" id="newInv">➕ New invoice</button>
@@ -583,15 +607,26 @@ function oInvoices(el) {
   el.innerHTML = `<a class="back" href="#" id="cancelInv">← All invoices</a><h1>${d.id ? 'Edit ' + d.id : 'New invoice'}</h1>
     <label class="f" for="iCust">Customer (name or number)</label><input id="iCust" list="custList" autocomplete="off" placeholder="e.g. Aarav or 9800000001" value="${esc(d.cust)}">
     <datalist id="custList">${S.customers.map(c => `<option value="${esc(c.name)}">${fmtPhone(c.phone)}</option><option value="${esc(c.phone)}">${esc(c.name)}</option>`).join('')}</datalist>
-    <label class="f" for="iPhone">WhatsApp number</label><input id="iPhone" inputmode="tel" placeholder="10-digit number" value="${esc(d.phone)}"><div class="muted small" id="matched"></div>
+    <label class="f" for="iPhone">WhatsApp number</label><input id="iPhone" inputmode="tel" placeholder="10-digit number" value="${esc(d.phone)}"><div id="matched"></div>
     <label class="f">Items</label><div id="lines">${d.lines.map((l, k) => `<div class="line" data-k="${k}"><input data-f="name" aria-label="Item name" value="${esc(l.name)}"><input data-f="price" aria-label="Price" inputmode="decimal" value="${l.price}"><input data-f="qty" aria-label="Quantity" inputmode="numeric" value="${l.qty}"><button class="x" data-del="${k}" aria-label="Remove item">✕</button></div>`).join('') || '<p class="muted">Tap a flavour below to add it.</p>'}</div>
     <div class="row" style="flex-wrap:wrap;margin:8px 0">${S.menu.map(m => `<button class="btn sm yellow" data-add="${m.id}">+ ${esc(m.name)}</button>`).join('')}<button class="btn sm ghost" id="addCustom">+ Other item</button></div>
     <div class="total"><span>Total</span><span id="invTotal">${rs(invTotal(d))}</span></div><div class="quote" id="invQuote">Goes at the bottom of this invoice:<br><b>${esc(quoteFor(d.id ? +d.id.slice(4) : S.nextInv)).replace('\n', '<br>')}</b></div><div class="err" id="invErr"></div>
     <div class="row" style="margin-top:10px"><button class="btn grow" id="saveInv">Save</button><button class="btn ok grow" id="sendInv">Send on WhatsApp</button></div>`;
   const upTotal = () => { $('#invTotal').textContent = rs(invTotal(d)); };
   $('#cancelInv').onclick = e => { e.preventDefault(); inv = null; render(); };
-  $('#iCust').oninput = e => { d.cust = e.target.value; const m = matchCustomer(d.cust); if (m) { d.phone = m.phone; $('#iPhone').value = m.phone; $('#matched').textContent = `Found: ${m.name} · ${fmtPhone(m.phone)}`; } else { $('#matched').textContent = digits(d.cust).length >= 10 ? 'New customer number' : ''; if (digits(d.cust).length >= 10) { d.phone = digits(d.cust).slice(-10); $('#iPhone').value = d.phone; } } };
-  $('#iPhone').oninput = e => { d.phone = e.target.value; };
+  const pickCustomer = c => { d.cust = c.name; d.phone = c.phone; d.auto = true; $('#iCust').value = c.name; $('#iPhone').value = c.phone; $('#matched').innerHTML = knownHtml(c); };
+  const lookUp = () => {
+    const found = findCustomers(d.cust), box = $('#matched');
+    if (found.length === 1) { const c = found[0]; d.phone = c.phone; d.auto = true; $('#iPhone').value = c.phone; box.innerHTML = knownHtml(c); return; }
+    /* never leave another person's number behind */
+    if (d.auto) { d.phone = ''; d.auto = false; $('#iPhone').value = ''; }
+    box.innerHTML = found.length ? `<div class="known"><b>Which one?</b>${found.slice(0, 5).map(c => `<button class="btn sm yellow" data-pick="${c.phone}">${esc(c.name)} · ${fmtPhone(c.phone)}</button>`).join('')}</div>` : '';
+    $$('[data-pick]', box).forEach(b => b.onclick = () => pickCustomer(S.customers.find(c => c.phone === b.dataset.pick)));
+  };
+  $('#iCust').oninput = e => { d.cust = e.target.value; lookUp(); };
+  $('#iCust').onchange = () => { if (d.cust.trim() && !findCustomers(d.cust).length && digits(d.phone).length < 10) askNumber(d.cust, pickCustomer); };
+  if (d.cust) { const c = S.customers.find(x => x.phone === digits(d.phone).slice(-10)); if (c) $('#matched').innerHTML = knownHtml(c); }
+  $('#iPhone').oninput = e => { d.phone = e.target.value; d.auto = false; const c = S.customers.find(x => x.phone === digits(d.phone).slice(-10)); $('#matched').innerHTML = c ? knownHtml(c) : ''; };
   $$('.line input', el).forEach(i => i.oninput = e => { const row = e.target.closest('.line'); d.lines[+row.dataset.k][e.target.dataset.f] = e.target.value; upTotal(); });
   $$('[data-del]', el).forEach(b => b.onclick = () => { d.lines.splice(+b.dataset.del, 1); render(); });
   $$('[data-add]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.add), ex = d.lines.find(l => l.name === m.name && +l.price === m.price); if (ex) ex.qty = (+ex.qty || 0) + 1; else d.lines.push({ name: m.name, price: m.price, qty: 1 }); render(); });

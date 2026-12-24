@@ -235,3 +235,10 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .board span{flex:1;font-weight:800}
 .okbox{background:#E4F6EA;border:2px solid var(--ok);border-radius:18px;padding:12px}
 .okbox p{margin:8px 0}
+/* returning customer and new-number popup */
+.known{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#E4F6EA;border:2px solid var(--ok);border-radius:16px;padding:10px 12px;margin-top:8px}
+.known span{font-size:14px}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(74,36,18,.6);display:grid;place-items:center;padding:18px}
+.modal form{width:min(100%,380px);margin:0;max-height:100%;overflow:auto}
+.back-hi{font-weight:900;color:var(--ok);margin-top:8px;min-height:0}
+.modal .btn.ghost{margin-top:10px}
