@@ -314,17 +314,58 @@ function wireInsta(root) {
   });
 }
 
-/* --- Scoop Run: gets faster and brings new things as you go --- */
+/* --- Scoop Run: gets faster, brings new things, and turns into night --- */
 const LEVELS = [
-  { at: 0, say: 'Go!' }, { at: 80, say: 'Double trouble!' }, { at: 180, say: 'Flying wafers! Low: jump. High: stay down.' },
-  { at: 300, say: 'Tall sundaes!' }, { at: 450, say: 'Rolling cherries!' }, { at: 650, say: 'Night rush! Triples!' }, { at: 900, say: 'Sugar storm!' },
+  { at: 0, say: 'Go!' }, { at: 80, say: 'Double trouble!' }, { at: 180, say: 'Flyers! Low: jump. High: stay down.' },
+  { at: 300, say: 'Tall ones!' }, { at: 450, say: 'Rolling things!' }, { at: 650, say: 'Triples!' }, { at: 900, say: 'Sugar storm!' },
 ];
+const NIGHT_EVERY = 250; /* metres of day, then the same of night */
 const levelFor = score => LEVELS.filter(l => score >= l.at).length;
-/* kind: width, height, how high above the ground, extra speed, first level */
+const isNight = score => Math.floor(score / NIGHT_EVERY) % 2 === 1;
+
+const INK = '#4A2412';
+const paint = (c, fill, path) => { c.fillStyle = fill; c.beginPath(); path(); c.fill(); c.stroke(); };
+const rect = (c, x, y, w, h, fill) => paint(c, fill, () => c.rect(x, y, w, h));
+const dot = (c, x, y, r, fill) => paint(c, fill, () => c.arc(x, y, r, 0, 7));
+const poly = (c, fill, ...pts) => paint(c, fill, () => { pts.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); });
+const eyes = (c, x, y, gap, col = INK) => { c.fillStyle = col; [0, gap].forEach(d => { c.beginPath(); c.arc(x + d, y, 1.6, 0, 7); c.fill(); }); };
+const spinning = (c, x, y, t, draw) => { c.save(); c.translate(x, y); c.rotate(-t * 9); draw(); c.restore(); };
+const wings = (c, x, y, t, fill, span) => [-1, 1].forEach(d => { const flap = Math.sin(t * 18) * 7; paint(c, fill, () => { c.moveTo(x, y - 2); c.quadraticCurveTo(x + d * span, y - 13 - flap, x + d * (span - 2), y + 2); c.closePath(); }); });
+const bee = (c, x, b, t) => { wings(c, x + 15, b - 14, t, '#fff', 19); paint(c, '#FFD96B', () => c.ellipse(x + 15, b - 8, 12, 8, 0, 0, 7)); c.fillStyle = INK; c.fillRect(x + 13, b - 16, 4, 15); c.fillRect(x + 21, b - 14, 3, 12); eyes(c, x + 7, b - 10, 4); };
+const bat = (c, x, b, t) => { wings(c, x + 15, b - 9, t, '#8E6BC4', 18); dot(c, x + 15, b - 8, 7, '#6B4A9E'); poly(c, '#6B4A9E', [x + 10, b - 13], [x + 11, b - 20], [x + 15, b - 15]); poly(c, '#6B4A9E', [x + 20, b - 13], [x + 19, b - 20], [x + 15, b - 15]); eyes(c, x + 12, b - 9, 6, '#FFEFA8'); };
+
+/* kind: width, height, height above ground, own speed, first level, night or day, can it come in rows, drawing (x = left, b = bottom) */
+const thing = (w, h, from, draw, more = {}) => ({ w, h, y: 0, v: 0, from, night: false, row: false, draw, ...more });
+const dark = { night: true };
 const KINDS = {
-  cone: { w: 22, h: 30, y: 0, v: 0, from: 1 }, cube: { w: 22, h: 25, y: 0, v: 0, from: 1 }, choc: { w: 22, h: 27, y: 0, v: 0, from: 1 },
-  low: { w: 30, h: 18, y: 16, v: 0, from: 3 }, high: { w: 30, h: 18, y: 66, v: 0, from: 3 },
-  tall: { w: 24, h: 44, y: 0, v: 0, from: 4 }, cherry: { w: 26, h: 26, y: 0, v: 90, from: 5 },
+  /* day: sweets and fruit */
+  cone: thing(22, 30, 1, (c, x, b) => { poly(c, '#F2B866', [x + 2, b - 18], [x + 20, b - 18], [x + 11, b]); dot(c, x + 11, b - 22, 9, '#F6A9BC'); }, { row: true }),
+  cube: thing(22, 25, 1, (c, x, b) => { rect(c, x + 1, b - 25, 20, 25, '#BFE3F2'); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x + 5, b - 21, 4, 9); }, { row: true }),
+  choc: thing(22, 27, 1, (c, x, b) => { rect(c, x + 2, b - 27, 18, 27, '#7B4528'); rect(c, x + 2, b - 11, 18, 11, '#FFD96B'); }, { row: true }),
+  strawberry: thing(22, 26, 1, (c, x, b) => { paint(c, '#E8486F', () => { c.moveTo(x + 11, b); c.bezierCurveTo(x - 4, b - 10, x, b - 26, x + 11, b - 21); c.bezierCurveTo(x + 22, b - 26, x + 26, b - 10, x + 11, b); }); poly(c, '#6BAF5A', [x + 4, b - 22], [x + 11, b - 27], [x + 18, b - 22], [x + 11, b - 18]); eyes(c, x + 8, b - 11, 6, '#FFEFA8'); }, { row: true }),
+  apple: thing(22, 25, 1, (c, x, b) => { dot(c, x + 11, b - 11, 10.5, '#D9463E'); c.beginPath(); c.moveTo(x + 11, b - 20); c.lineTo(x + 13, b - 27); c.stroke(); paint(c, '#6BAF5A', () => c.ellipse(x + 17, b - 24, 5, 3, -0.5, 0, 7)); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x + 5, b - 15, 3, 6); }, { row: true }),
+  banana: thing(32, 20, 2, (c, x, b) => { paint(c, '#FFD93B', () => { c.moveTo(x + 2, b - 20); c.quadraticCurveTo(x + 8, b + 4, x + 31, b - 7); c.quadraticCurveTo(x + 14, b - 7, x + 9, b - 20); c.closePath(); }); c.fillStyle = INK; c.fillRect(x + 1, b - 22, 8, 4); }),
+  watermelon: thing(34, 22, 2, (c, x, b) => { paint(c, '#4E9F54', () => { c.arc(x + 17, b - 17, 17, 0, Math.PI); c.closePath(); }); paint(c, '#F0536B', () => { c.arc(x + 17, b - 17, 12.5, 0, Math.PI); c.closePath(); }); eyes(c, x + 12, b - 12, 10); }),
+  cherries: thing(26, 30, 2, (c, x, b) => { c.beginPath(); c.moveTo(x + 7, b - 14); c.quadraticCurveTo(x + 9, b - 28, x + 18, b - 30); c.moveTo(x + 19, b - 14); c.lineTo(x + 18, b - 30); c.stroke(); dot(c, x + 7, b - 8, 7.5, '#D6345A'); dot(c, x + 19, b - 8, 7.5, '#D6345A'); }),
+  grapes: thing(26, 30, 3, (c, x, b) => { [[5, -19], [13, -19], [21, -19], [9, -12], [17, -12], [13, -5]].forEach(([dx, dy]) => dot(c, x + dx, b + dy, 5, '#9B5C9E')); c.beginPath(); c.moveTo(x + 13, b - 24); c.lineTo(x + 16, b - 31); c.stroke(); }),
+  beeLow: thing(30, 18, 3, bee, { y: 16 }),
+  beeHigh: thing(30, 18, 3, bee, { y: 66 }),
+  pineapple: thing(24, 44, 4, (c, x, b) => { paint(c, '#F5B52E', () => c.ellipse(x + 12, b - 16, 11, 16, 0, 0, 7)); c.beginPath(); for (let k = -1; k <= 1; k++) { c.moveTo(x + 3, b - 16 + k * 9 - 5); c.lineTo(x + 21, b - 16 + k * 9 + 5); c.moveTo(x + 21, b - 16 + k * 9 - 5); c.lineTo(x + 3, b - 16 + k * 9 + 5); } c.stroke(); poly(c, '#4E9F54', [x + 5, b - 31], [x + 3, b - 44], [x + 9, b - 38], [x + 12, b - 46], [x + 15, b - 38], [x + 21, b - 44], [x + 19, b - 31]); }),
+  sundae: thing(24, 44, 4, (c, x, b) => { poly(c, '#F2B866', [x + 2, b - 20], [x + 22, b - 20], [x + 12, b]); dot(c, x + 12, b - 24, 10, '#FFD96B'); dot(c, x + 12, b - 35, 8, '#F6A9BC'); dot(c, x + 12, b - 43, 3, '#D6345A'); }),
+  popsicle: thing(20, 42, 4, (c, x, b) => { rect(c, x + 8, b - 12, 4, 12, '#F2B866'); paint(c, '#FF9F43', () => { c.moveTo(x + 2, b - 11); c.lineTo(x + 2, b - 34); c.arc(x + 10, b - 34, 8, Math.PI, 0); c.lineTo(x + 18, b - 11); c.closePath(); }); eyes(c, x + 7, b - 28, 6); }),
+  donut: thing(26, 26, 5, (c, x, b, t) => spinning(c, x + 13, b - 12, t, () => { dot(c, 0, 0, 11.5, '#F6A9BC'); dot(c, 0, 0, 4, '#FFF6DD'); c.fillStyle = '#7B4528'; [[-7, -3], [2, -8], [6, 4], [-3, 7]].forEach(([dx, dy]) => c.fillRect(dx, dy, 3, 2)); }), { v: 90 }),
+  orange: thing(26, 26, 5, (c, x, b, t) => spinning(c, x + 13, b - 12, t, () => { dot(c, 0, 0, 11.5, '#FF9F43'); c.beginPath(); for (let k = 0; k < 3; k++) { c.moveTo(Math.cos(k) * -8, Math.sin(k) * -8); c.lineTo(Math.cos(k) * 8, Math.sin(k) * 8); } c.stroke(); }), { v: 90 }),
+  cherry: thing(26, 26, 5, (c, x, b, t) => spinning(c, x + 13, b - 12, t, () => { dot(c, 0, 0, 11, '#D6345A'); c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(4, -20, 11, -18); c.stroke(); c.fillStyle = '#fff'; c.fillRect(-6, -5, 4, 4); }), { v: 90 }),
+  /* night: winter things */
+  cocoa: thing(24, 26, 1, (c, x, b, t) => { rect(c, x + 2, b - 20, 16, 20, '#E8486F'); c.beginPath(); c.arc(x + 19, b - 10, 5, -1.4, 1.4); c.stroke(); c.save(); c.strokeStyle = '#FFF6DD'; c.beginPath(); c.moveTo(x + 7, b - 23); c.quadraticCurveTo(x + 4 + Math.sin(t * 6) * 3, b - 29, x + 9, b - 33); c.stroke(); c.restore(); }, { ...dark, row: true }),
+  candle: thing(18, 30, 1, (c, x, b, t) => { rect(c, x + 4, b - 20, 10, 20, '#FFF6DD'); paint(c, '#FFB13B', () => c.ellipse(x + 9, b - 26, 4, 6 + Math.sin(t * 20), 0, 0, 7)); }, { ...dark, row: true }),
+  gift: thing(24, 26, 1, (c, x, b) => { rect(c, x + 2, b - 20, 20, 20, '#5BB8A5'); c.fillStyle = '#FFD96B'; c.fillRect(x + 10, b - 19, 4, 18); dot(c, x + 8, b - 23, 4, '#FFD96B'); dot(c, x + 16, b - 23, 4, '#FFD96B'); }, { ...dark, row: true }),
+  snowman: thing(26, 44, 3, (c, x, b) => { dot(c, x + 13, b - 12, 12, '#fff'); dot(c, x + 13, b - 30, 9, '#fff'); rect(c, x + 6, b - 46, 14, 9, '#4A2412'); poly(c, '#FF9F43', [x + 9, b - 29], [x + 1, b - 27], [x + 9, b - 25]); eyes(c, x + 10, b - 33, 7); }, dark),
+  penguin: thing(24, 34, 3, (c, x, b, t) => { c.save(); c.translate(x + 12, b); c.rotate(Math.sin(t * 10) * 0.12); paint(c, '#3A3F6B', () => c.ellipse(0, -17, 11, 16, 0, 0, 7)); paint(c, '#fff', () => c.ellipse(-2, -13, 6.5, 10, 0, 0, 7)); poly(c, '#FF9F43', [-7, -24], [-16, -21], [-7, -19]); eyes(c, -6, -27, 6, '#fff'); c.restore(); }, { ...dark, v: 40 }),
+  batLow: thing(30, 18, 3, bat, { ...dark, y: 16 }),
+  batHigh: thing(30, 18, 3, bat, { ...dark, y: 66 }),
+  snowball: thing(28, 28, 5, (c, x, b, t) => spinning(c, x + 14, b - 13, t, () => { dot(c, 0, 0, 12.5, '#fff'); c.fillStyle = '#BFE3F2'; [[-6, -4], [3, 2], [-2, 6], [5, -6]].forEach(([dx, dy]) => c.fillRect(dx, dy, 3, 3)); }), { ...dark, v: 90 }),
+  star: thing(28, 20, 5, (c, x, b, t) => { c.fillStyle = 'rgba(255,239,168,.55)'; c.beginPath(); c.moveTo(x + 10, b - 16); c.lineTo(x + 44, b - 10); c.lineTo(x + 10, b - 4); c.fill(); poly(c, '#FFD96B', ...Array.from({ length: 10 }, (_, k) => { const a = k * Math.PI / 5 - t * 6, r = k % 2 ? 4.5 : 10; return [x + 11 + r * Math.cos(a), b - 10 + r * Math.sin(a)]; })); }, { ...dark, y: 66, v: 120 }),
 };
 const nextRival = score => BOARD.run.filter(([, v]) => v > score).sort((a, b) => a[1] - b[1])[0];
 function vRun(el) {
@@ -332,55 +373,53 @@ function vRun(el) {
     <div class="cv-wrap"><canvas id="cv" width="720" height="480" aria-label="Scoop Run game"></canvas>
     <div class="overlay" id="ovl"><div id="ovlMsg"><b style="font-size:19px">Whatever you do…</b></div><button class="btn" id="dont">Don't click me</button></div></div>
     <button class="jump" id="jumpBtn">⬆ JUMP</button>
-    <p class="note">It gets faster. New things arrive as you go. Beat the leaderboard!</p>`;
+    <p class="note">It gets faster. Every ${NIGHT_EVERY} m day turns to night. Beat the leaderboard!</p>`;
   const cv = $('#cv'), ctx = cv.getContext('2d'), W = 360, H = 240, GY = 200, MX = 40, MW = 44, MH = 60, V = 640, G = 2600;
   ctx.scale(2, 2);
-  const img = new Image(); img.src = 'img/mascot-walk.png';
+  const img = new Image(), coat = new Image(); img.src = 'img/mascot-walk.png'; coat.src = 'img/mascot-night.png';
   let st = null, raf = 0, last = 0;
-  const pickKind = level => { const open = Object.keys(KINDS).filter(k => KINDS[k].from <= level), fresh = open.filter(k => KINDS[k].from === level); return fresh.length && level > 1 && Math.random() < 0.35 ? fresh[Math.floor(Math.random() * fresh.length)] : open[Math.floor(Math.random() * open.length)]; };
-  const reset = () => ({ mode: 'run', y: 0, vy: 0, buf: 0, squash: 0, obs: [], dust: [], speed: 250, score: 0, level: 1, banner: 1.2, t: 0, dist: 0, next: W * 0.6, kind: 'cone', seen: {} });
+  const pickKind = (level, night) => { const open = Object.keys(KINDS).filter(k => KINDS[k].night === night && KINDS[k].from <= level), unseen = open.filter(k => !st.seen[k]); const from = unseen.length && Math.random() < 0.6 ? unseen : open; return from[Math.floor(Math.random() * from.length)]; };
+  const reset = () => ({ mode: 'run', y: 0, vy: 0, buf: 0, squash: 0, obs: [], dust: [], speed: 250, score: 0, level: 1, banner: 1.2, say: LEVELS[0].say, night: false, nights: 0, t: 0, dist: 0, next: W * 0.6, kind: 'cone', seen: {} });
   const jump = () => { if (st && st.mode === 'run') st.buf = 0.12; }; /* a tap just before landing still counts */
-  const box = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke(); };
-  const ball = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); };
-  const tri = (x, top, w, bottom, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + w, top); ctx.lineTo(x + w / 2, bottom); ctx.closePath(); ctx.fill(); ctx.stroke(); };
-  const obstacle = (o, t) => {
-    ctx.strokeStyle = '#4A2412'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-    const K = KINDS[o.kind], base = GY - K.y;
-    for (let k = 0; k < o.n; k++) {
-      const x = o.x + k * K.w;
-      if (o.kind === 'cone') { tri(x + 2, base - 18, 18, base + 1, '#F2B866'); ball(x + 11, base - 22, 9, '#F6A9BC'); }
-      else if (o.kind === 'cube' || o.kind === 'choc') { box(x + 1, base - K.h, 20, K.h, o.kind === 'cube' ? '#BFE3F2' : '#7B4528'); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x + 5, base - K.h + 4, 4, 9); }
-      else if (o.kind === 'tall') { tri(x + 2, base - 20, 20, base + 1, '#F2B866'); ball(x + 12, base - 24, 10, '#FFD96B'); ball(x + 12, base - 35, 8, '#F6A9BC'); ball(x + 12, base - 43, 3, '#D6345A'); }
-      else if (o.kind === 'cherry') { ctx.save(); ctx.translate(x + 13, base - 12); ctx.rotate(-t * 9); ball(0, 0, 11, '#D6345A'); ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(4, -20, 11, -18); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillRect(-6, -5, 4, 4); ctx.restore(); }
-      else { const flap = Math.sin(t * 18) * 8, cy = base - 9; ctx.fillStyle = '#fff'; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(x + 15, cy - 3); ctx.quadraticCurveTo(x + 15 + d * 20, cy - 12 - flap, x + 15 + d * 17, cy + 1); ctx.closePath(); ctx.fill(); ctx.stroke(); }); box(x + 6, cy - 8, 18, 16, '#F2B866'); ctx.beginPath(); ctx.moveTo(x + 12, cy - 8); ctx.lineTo(x + 12, cy + 8); ctx.moveTo(x + 18, cy - 8); ctx.lineTo(x + 18, cy + 8); ctx.stroke(); }
+
+  const scenery = s => {
+    const night = s.night, wrap = (v, span) => ((v % span) + span) % span;
+    ctx.fillStyle = night ? '#2B2A5A' : '#FFFCF1'; ctx.fillRect(0, 0, W, H);
+    if (night) {
+      ctx.fillStyle = '#FFEFA8'; for (let k = 0; k < 22; k++) ctx.fillRect(wrap(k * 67 - s.dist * 0.04, W), 46 + (k * 41) % 96, k % 4 ? 2 : 3, k % 4 ? 2 : 3);
+      ctx.beginPath(); ctx.arc(302, 70, 18, 0, 7); ctx.fill(); ctx.fillStyle = '#2B2A5A'; ctx.beginPath(); ctx.arc(311, 64, 16, 0, 7); ctx.fill();
+      for (let k = 0; k < 7; k++) { const x = wrap(k * 72 - s.dist * 0.22, 504) - 72, h = 38 + (k * 29) % 34; ctx.fillStyle = '#1F1E45'; ctx.fillRect(x, GY - h, 46, h); ctx.fillStyle = '#FFD96B'; for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) if ((k + r + q) % 3) ctx.fillRect(x + 9 + q * 20, GY - h + 8 + r * 15, 8, 8); }
+      ctx.fillStyle = '#fff'; for (let k = 0; k < 24; k++) ctx.fillRect(wrap(k * 53 - s.dist * 0.3 + Math.sin(s.t + k) * 8, W), wrap(k * 37 + s.t * (26 + k % 5 * 6), GY), 2, 2);
+    } else {
+      ctx.fillStyle = '#FFD96B'; ctx.beginPath(); ctx.arc(302, 68, 20, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FBD3DD'; [[70, 64], [220, 100], [380, 52]].forEach(([x, y]) => { const cx = wrap(x - s.dist * 0.18, 440) - 40; ctx.beginPath(); ctx.ellipse(cx, y, 26, 11, 0, 0, 7); ctx.ellipse(cx + 16, y - 7, 15, 11, 0, 0, 7); ctx.fill(); });
+      for (let k = 0; k < 5; k++) { const x = wrap(k * 110 - s.dist * 0.22, 550) - 80; ctx.fillStyle = k % 2 ? '#FBEAC0' : '#FBD3DD'; ctx.beginPath(); ctx.ellipse(x, GY, 66, 34 + k % 3 * 8, 0, Math.PI, 0); ctx.fill(); }
     }
+    ctx.fillStyle = night ? '#D9D6F2' : '#FBEAC0'; ctx.fillRect(0, GY, W, H - GY);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, GY + 1); ctx.lineTo(W, GY + 1); ctx.stroke();
+    (night ? ['#fff', '#A9A4D6', '#fff'] : ['#E8688A', '#B07A55', '#E0A800']).forEach((col, k) => { ctx.fillStyle = col; for (let x = -((s.dist + k * 31) % 90); x < W; x += 90) ctx.fillRect(x + k * 30, GY + 10 + k * 9, 9, 3); });
   };
   const draw = () => {
     ctx.clearRect(0, 0, W, H);
-    const s = st || { y: 0, obs: [], dust: [], score: 0, dist: 0, t: 0, squash: 0, level: 1, banner: 0, speed: 0, mode: 'idle' };
-    const night = s.level >= 6 && Math.floor((s.score - LEVELS[5].at) / 250) % 2 === 0, ink = night ? '#FFF6DD' : '#4A2412';
-    if (night) { ctx.fillStyle = '#5B3424'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#FFEFA8'; for (let k = 0; k < 18; k++) ctx.fillRect((k * 67 - s.dist * 0.05 % W + W) % W, 34 + (k * 41) % 110, 3, 3); }
-    ctx.fillStyle = night ? '#FFEFA8' : '#FFD96B'; ctx.beginPath(); ctx.arc(302, 66, 20, 0, 7); ctx.fill();
-    if (night) { ctx.fillStyle = '#5B3424'; ctx.beginPath(); ctx.arc(310, 60, 17, 0, 7); ctx.fill(); }
-    ctx.fillStyle = night ? '#7B4A38' : '#FBD3DD'; [[70, 62], [220, 100], [380, 48]].forEach(([x, y]) => { const cx = ((x - s.dist * 0.18) % 440 + 440) % 440 - 40; ctx.beginPath(); ctx.ellipse(cx, y, 26, 11, 0, 0, 7); ctx.ellipse(cx + 16, y - 7, 15, 11, 0, 0, 7); ctx.fill(); });
-    ctx.fillStyle = night ? '#3A1D10' : '#FBEAC0'; ctx.fillRect(0, GY, W, H - GY);
-    ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, GY + 1); ctx.lineTo(W, GY + 1); ctx.stroke();
-    ['#E8688A', '#B07A55', '#E0A800'].forEach((col, k) => { ctx.fillStyle = col; for (let x = -((s.dist + k * 31) % 90); x < W; x += 90) ctx.fillRect(x + k * 30, GY + 10 + k * 9, 9, 3); });
+    const s = st || { y: 0, obs: [], dust: [], score: 0, dist: 0, t: 0, squash: 0, level: 1, banner: 0, speed: 0, night: false, mode: 'idle' };
+    const ink = s.night ? '#FFF6DD' : INK;
+    scenery(s);
     if (s.speed > 390) { ctx.strokeStyle = ink; ctx.globalAlpha = 0.25; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const x = W - ((s.dist * 1.6 + k * 113) % (W + 60)); ctx.beginPath(); ctx.moveTo(x, 120 + k * 17); ctx.lineTo(x + 34, 120 + k * 17); ctx.stroke(); } ctx.globalAlpha = 1; }
-    s.obs.forEach(o => obstacle(o, s.t));
+    s.obs.forEach(o => { const k = KINDS[o.kind]; for (let n = 0; n < o.n; n++) { ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; k.draw(ctx, o.x + n * k.w, GY - k.y, s.t); } });
     ctx.fillStyle = 'rgba(74,36,18,.18)'; ctx.beginPath(); ctx.ellipse(MX + MW / 2, GY + 2, 22 - s.y * 0.12, 4, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#E9CF9A'; s.dust.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); });
-    const ground = s.y === 0, q = Math.max(0, s.squash), beat = 14 + s.speed / 40;
+    ctx.fillStyle = s.night ? '#fff' : '#E9CF9A'; s.dust.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); });
+    const ground = s.y === 0, q = Math.max(0, s.squash), beat = 14 + s.speed / 40, me = s.night && coat.complete && coat.naturalWidth ? coat : img;
     ctx.save(); ctx.translate(MX + MW / 2, GY - s.y); ctx.rotate(s.mode === 'run' && ground ? Math.sin(s.t * beat) * 0.08 : ground ? 0 : -0.12); ctx.scale(-(1 + q * 1.6), 1 - q * 1.4); /* the drawing faces left, so mirror it to run forward */
     const hop = s.mode === 'run' && ground ? Math.abs(Math.sin(s.t * beat)) * 3 : 0;
-    if (img.complete && img.naturalWidth) ctx.drawImage(img, -MW / 2, -MH - hop, MW, MH);
+    if (s.night) { ctx.shadowColor = '#FFF6DD'; ctx.shadowBlur = 9; }
+    if (me.complete && me.naturalWidth) ctx.drawImage(me, -MW / 2, -MH - hop, MW, MH);
     ctx.restore();
     ctx.fillStyle = ink; ctx.font = '800 15px ui-monospace,Consolas,monospace'; ctx.textAlign = 'right';
     ctx.fillText('BEST ' + String(Math.floor(U().best)).padStart(4, '0') + '  ' + String(Math.floor(s.score)).padStart(4, '0'), W - 12, 22);
-    ctx.textAlign = 'left'; ctx.fillText('LV ' + s.level, 12, 22);
+    ctx.textAlign = 'left'; ctx.fillText((s.night ? '🌙' : '☀️') + ' LV ' + s.level, 12, 22);
     const rival = nextRival(s.score);
     ctx.font = '700 11px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.fillText(rival ? `Next to beat: ${rival[0]} ${rival[1]} m` : 'You are on top! 👑', W - 12, 38);
-    if (s.banner > 0) { ctx.textAlign = 'center'; ctx.font = '900 16px system-ui,sans-serif'; ctx.globalAlpha = Math.min(1, s.banner * 2); ctx.fillText(LEVELS[s.level - 1].say, W / 2, 84, W - 20); ctx.globalAlpha = 1; }
+    if (s.banner > 0) { ctx.textAlign = 'center'; ctx.font = '900 16px system-ui,sans-serif'; ctx.globalAlpha = Math.min(1, s.banner * 2); ctx.fillText(s.say, W / 2, 84, W - 20); ctx.globalAlpha = 1; }
   };
   const over = () => {
     st.mode = 'over';
@@ -394,7 +433,8 @@ function vRun(el) {
   const step = dt => {
     st.t += dt; st.speed = Math.min(520, 250 + st.score * 0.45);
     const dx = st.speed * dt; st.dist += dx; st.score += dx / 20;
-    const level = levelFor(st.score); if (level > st.level) { st.level = level; st.banner = 1.8; }
+    const level = levelFor(st.score); if (level > st.level) { st.level = level; st.banner = 1.8; st.say = LEVELS[level - 1].say; }
+    if (isNight(st.score) !== st.night) { st.night = !st.night; st.nights += st.night ? 1 : 0; st.banner = 2; st.say = st.night ? 'Night falls! Coat on 🧥' : 'Good morning! ☀️'; st.next += 140; }
     st.banner -= dt; st.buf -= dt; st.squash = Math.max(0, st.squash - dt * 0.9);
     if (st.buf > 0 && st.y === 0) { st.vy = V; st.buf = 0; st.squash = 0; }
     if (st.y > 0 || st.vy > 0) { st.y += st.vy * dt - G * dt * dt / 2; st.vy -= G * dt; if (st.y <= 0) { st.y = 0; st.vy = 0; st.squash = 0.14; for (let k = 0; k < 5; k++) st.dust.push({ x: MX + 10 + k * 7, y: GY - 2, r: 4 }); } }
@@ -402,13 +442,16 @@ function vRun(el) {
     st.obs.forEach(o => o.x -= dx + KINDS[o.kind].v * dt); st.obs = st.obs.filter(o => o.x > -100);
     st.next -= dx;
     if (st.next <= 0) {
-      const K = KINDS[st.kind], max = !K.y && !K.v && st.kind !== 'tall' ? (st.level >= 6 ? 3 : st.level >= 2 ? 2 : 1) : 1;
+      /* the queued thing may belong to the other half of the day */
+      if (KINDS[st.kind].night !== st.night) st.kind = st.night ? 'gift' : 'cone';
+      const k = KINDS[st.kind], max = k.row ? (st.level >= 6 ? 3 : st.level >= 2 ? 2 : 1) : 1;
       st.obs.push({ x: W + 10, kind: st.kind, n: 1 + (Math.random() < 0.45 ? Math.floor(Math.random() * max) : 0) }); st.seen[st.kind] = true;
-      st.kind = pickKind(st.level);
-      /* the gap always leaves room to land; it tightens a little each level; rollers need extra */
-      st.next = st.speed * (Math.max(0.55, 0.72 - st.level * 0.025) + Math.random() * 0.35) + 30 + (KINDS[st.kind].v ? st.speed * 0.2 + 90 : 0);
+      st.kind = pickKind(st.level, st.night);
+      /* the gap always leaves room to land; it tightens a little each level; moving things need extra */
+      const v = KINDS[st.kind].v;
+      st.next = st.speed * (Math.max(0.55, 0.72 - st.level * 0.025) + Math.random() * 0.35) + 30 + (v ? st.speed * 0.2 + v : 0);
     }
-    for (const o of st.obs) { const K = KINDS[o.kind]; if (MX + 12 < o.x + o.n * K.w - 4 && MX + MW - 12 > o.x + 4 && st.y < K.y + K.h - 4 && st.y + MH - 10 > K.y + 3) { over(); break; } }
+    for (const o of st.obs) { const k = KINDS[o.kind]; if (MX + 12 < o.x + o.n * k.w - 4 && MX + MW - 12 > o.x + 4 && st.y < k.y + k.h - 4 && st.y + MH - 10 > k.y + 3) { over(); break; } }
   };
   const loop = ts => { const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts; if (st && st.mode === 'run') step(dt); draw(); raf = requestAnimationFrame(loop); };
   $('#dont').onclick = () => { st = reset(); $('#ovl').hidden = true; };
