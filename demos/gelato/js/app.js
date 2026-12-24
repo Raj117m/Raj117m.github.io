@@ -8,7 +8,8 @@ const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
 const DAY = 864e5, COUPON_DAYS = 3;
-const PRIZES = ['Free scoop of Mulberry', '₹50 off any cup', 'Free sprinkle topping', 'Free mini scoop with any cup'];
+/* sample offers: three of a picture wins that picture's offer */
+const OFFERS = { cone: 'Free waffle cone', cup: 'Free scoop of any flavour', berry: 'Buy 1 get 1 mini scoop', choc: 'Free chocolate drizzle', lemon: '₹50 off Orange Sorbet', cherry: 'Free sprinkle topping' };
 const QUIZ = [
   { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
   { q: 'Compared with ice cream, gelato has…', a: ['More air', 'Less air', 'No milk at all', 'Extra butter'], c: 1, f: 'Gelato is churned slowly, so less air gets in. That is why it tastes so rich.' },
@@ -55,9 +56,9 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const addCoins = (n, why) => { U().coins += n; save(); const c = $('#coinN'); if (c) c.textContent = U().coins; toast(`+${n} 🪙 ${why || ''}`.trim()); };
 
 /* coupons */
-const newCoupon = () => {
+const newCoupon = prize => {
   const t = Date.now(), code = 'GEL-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  const c = { id: 'c' + (S.nextCp++), code, prize: PRIZES[Math.floor(Math.random() * PRIZES.length)], holder: U().name, phone: S.me, created: t, exp: t + COUPON_DAYS * DAY, status: 'active' };
+  const c = { id: 'c' + (S.nextCp++), code, prize, holder: U().name, phone: S.me, created: t, exp: t + COUPON_DAYS * DAY, status: 'active' };
   S.coupons.unshift(c); save(); return c;
 };
 const redeem = id => { const c = S.coupons.find(x => x.id === id); if (!c || c.status !== 'active' || c.exp <= Date.now()) return false; c.status = 'pending'; c.reqAt = Date.now(); save(); return true; };
@@ -260,7 +261,8 @@ function vSlot(el) {
     <div class="machine"><div class="reels" id="reels">${['cone', 'cup', 'berry'].map(s => `<div class="reel"><div class="strip">${cell(s)}</div></div>`).join('')}</div>
     <div class="arm" id="arm" role="button" tabindex="0" aria-label="Pull the lever"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="base"></div><span>PULL</span></div></div>
     <div class="lights">${squares()}</div></div>
-    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note">One spin a day. Match 3 to win (about 1 in 10).</p><div id="winBox"></div>`;
+    <p class="result" id="slotMsg">${used() ? usedText() : 'Pull the lever all the way down.'}</p><p class="note">One spin a day. Match 3 to win (about 1 in 10).</p><div id="winBox"></div>
+    <h2>Match 3 and get</h2><ul class="offers" id="offers">${SYM.map(k => `<li><i>${ART[k]}</i><span>${esc(OFFERS[k])}</span></li>`).join('')}</ul>`;
   const strips = $$('.strip', el), arm = $('#arm');
   arm.classList.toggle('off', used());
   let y0 = null, p = 0;
@@ -271,7 +273,7 @@ function vSlot(el) {
     if (used()) { $('#slotMsg').textContent = usedText(); return; }
     busy = true; U().lastSpin = today(); save(); arm.classList.add('off');
     $('#winBox').innerHTML = ''; $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
-    const out = slotRoll(), coupon = out.win ? newCoupon() : null; /* saved now, so leaving the page cannot lose a win */
+    const out = slotRoll(), coupon = out.win ? newCoupon(OFFERS[out.reels[0]]) : null; /* saved now, so leaving the page cannot lose a win */
     strips.forEach((st, k) => {
       const now = st.lastElementChild.dataset.s;
       const list = [now, ...Array.from({ length: 14 + k * 6 }, (_, n) => SYM[(n * 5 + k) % SYM.length]), out.reels[k]];
@@ -369,7 +371,7 @@ function vRun(el) {
     ctx.fillStyle = 'rgba(74,36,18,.18)'; ctx.beginPath(); ctx.ellipse(MX + MW / 2, GY + 2, 22 - s.y * 0.12, 4, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#E9CF9A'; s.dust.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); });
     const ground = s.y === 0, q = Math.max(0, s.squash), beat = 14 + s.speed / 40;
-    ctx.save(); ctx.translate(MX + MW / 2, GY - s.y); ctx.rotate(s.mode === 'run' && ground ? Math.sin(s.t * beat) * 0.08 : ground ? 0 : -0.12); ctx.scale(1 + q * 1.6, 1 - q * 1.4);
+    ctx.save(); ctx.translate(MX + MW / 2, GY - s.y); ctx.rotate(s.mode === 'run' && ground ? Math.sin(s.t * beat) * 0.08 : ground ? 0 : -0.12); ctx.scale(-(1 + q * 1.6), 1 - q * 1.4); /* the drawing faces left, so mirror it to run forward */
     const hop = s.mode === 'run' && ground ? Math.abs(Math.sin(s.t * beat)) * 3 : 0;
     if (img.complete && img.naturalWidth) ctx.drawImage(img, -MW / 2, -MH - hop, MW, MH);
     ctx.restore();
@@ -533,7 +535,7 @@ function oRequests(el) {
 
 /* invoices */
 const invTotal = d => d.lines.reduce((s, l) => s + (+l.price || 0) * (+l.qty || 0), 0);
-const newDraft = () => ({ id: null, cust: '', phone: '', lines: [] });
+const newDraft = () => ({ id: null, cust: '', phone: '', lines: [], noPhone: false });
 function invoiceText(i) {
   return `*${SHOP.name}*\n\nDate: ${fmtDate(i.date)}\nName: ${i.cust}\n*Amount: ${rs(i.total)}*\n\nThank you for the gelato love! 🍨\n${i.quote}\n\nSee your invoice (PDF) here:\n${invoiceLink(i)}`;
 }
@@ -549,16 +551,16 @@ const invoiceLink = i => {
 const waUrl = i => `https://wa.me/${waNumber(i.phone)}?text=${encodeURIComponent(invoiceText(i))}`;
 function saveInvoice(d, status) {
   const lines = d.lines.filter(l => l.name.trim() && +l.price >= 0 && +l.qty > 0).map(l => ({ name: l.name.trim(), price: +l.price, qty: +l.qty }));
-  if (!d.cust.trim()) return { err: 'Add a customer name or number.' };
+  if (!d.noPhone && !d.cust.trim()) return { err: 'Add a customer name or number.' };
   if (!lines.length) return { err: 'Add at least one item.' };
-  if (digits(d.phone).length < 10) return { err: 'Add the customer\'s 10-digit WhatsApp number.' };
-  const rec = { id: d.id || 'INV-' + String(S.nextInv++).padStart(4, '0'), cust: d.cust.trim(), phone: digits(d.phone).slice(-10), lines, total: 0, date: Date.now(), status };
+  if (!d.noPhone && digits(d.phone).length < 10) return { err: 'Add the customer\'s 10-digit WhatsApp number.' };
+  const rec = { id: d.id || 'INV-' + String(S.nextInv++).padStart(4, '0'), cust: d.cust.trim() || 'Walk-in customer', phone: d.noPhone ? '' : digits(d.phone).slice(-10), lines, total: 0, date: Date.now(), status };
   rec.total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   rec.quote = S.invoices.find(x => x.id === rec.id)?.quote || quoteFor(+rec.id.slice(4));
   const known = matchCustomer(rec.cust); if (known && known.phone === rec.phone) rec.cust = known.name;
   const k = S.invoices.findIndex(x => x.id === rec.id);
   if (k >= 0) { rec.date = S.invoices[k].date; if (status === 'Draft' && S.invoices[k].status === 'Sent') rec.status = 'Sent'; S.invoices[k] = rec; } else S.invoices.unshift(rec);
-  if (!S.customers.some(c => digits(c.phone) === rec.phone)) S.customers.push({ name: /^\d+$/.test(rec.cust) ? 'Customer ' + rec.phone.slice(-4) : rec.cust, phone: rec.phone });
+  if (rec.phone && !S.customers.some(c => digits(c.phone) === rec.phone)) S.customers.push({ name: /^\d+$/.test(rec.cust) ? 'Customer ' + rec.phone.slice(-4) : rec.cust, phone: rec.phone });
   save(); return { rec };
 }
 function findCustomers(q) {
@@ -573,15 +575,16 @@ const billsOf = phone => S.invoices.filter(i => i.phone === phone).sort((a, b) =
 const knownHtml = c => { const bills = billsOf(c.phone); return `<div class="known pop-in"><b>✅ ${esc(c.name)} is already a customer</b><span>${fmtPhone(c.phone)}${bills.length ? ` · ${bills.length} earlier bill${bills.length > 1 ? 's' : ''}, last ${rs(bills[0].total)} on ${fmtDate(bills[0].date)}` : ' · no bills yet'}</span></div>`; };
 
 /* popup: a new customer needs a mobile number */
-function askNumber(typed, done) {
+function askNumber(typed, done, skip) {
   $('.modal')?.remove();
   const isNum = /^[\d\s+]+$/.test(typed.trim()), m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<form class="card pop-in" novalidate><h3>New customer 👋</h3><p class="muted">Add the mobile number once. Next time we remember.</p>
     <label class="f" for="pName">Name</label><input id="pName" value="${isNum ? '' : esc(typed.trim())}" maxlength="30">
     <label class="f" for="pPhone">Mobile number</label><input id="pPhone" inputmode="numeric" placeholder="10-digit number" value="${isNum ? esc(digits(typed).slice(-10)) : ''}" maxlength="14">
-    <div class="err" id="pErr"></div><button class="btn big pink" type="submit">Save customer</button><button class="btn big ghost" type="button" id="pNo">Cancel</button></form>`;
+    <div class="err" id="pErr"></div><button class="btn big pink" type="submit">Save customer</button><button class="btn big yellow" type="button" id="pSkip" style="margin-top:10px">No number: just record the sale</button><button class="btn big ghost" type="button" id="pNo">Cancel</button></form>`;
   document.body.appendChild(m);
   $('#pNo').onclick = () => m.remove();
+  $('#pSkip').onclick = () => { m.remove(); skip(); };
   $('form', m).onsubmit = e => {
     e.preventDefault();
     const name = $('#pName').value.trim(), phone = digits($('#pPhone').value).slice(-10);
@@ -593,26 +596,35 @@ function askNumber(typed, done) {
   };
   $(isNum ? '#pName' : '#pPhone').focus();
 }
+function soldHtml() {
+  const day = t => new Date(t).toDateString(), now = day(Date.now()), sum = {};
+  for (const i of S.invoices) for (const l of i.lines) { const x = sum[l.name] = sum[l.name] || { today: 0, all: 0 }; x.all += l.qty; if (day(i.date) === now) x.today += l.qty; }
+  const rows = Object.entries(sum).sort((a, b) => b[1].today - a[1].today || b[1].all - a[1].all);
+  return `<div class="card y" id="sold"><h3>🍨 Scoops sold</h3><table class="sold"><tr><th>Item</th><th>Today</th><th>Total</th></tr>${rows.map(([n, x]) => `<tr><td>${esc(n)}</td><td>${x.today}</td><td>${x.all}</td></tr>`).join('') || '<tr><td colspan="3">Nothing sold yet.</td></tr>'}</table></div>`;
+}
 function oInvoices(el) {
   if (!inv) { const list = S.invoices; el.innerHTML = `<h1>Invoices</h1><button class="btn big" id="newInv">➕ New invoice</button>
+    ${soldHtml()}
     <h2>Sent and saved</h2><div id="invList">${list.length ? list.map(i => `<div class="card invc" data-inv="${i.id}"><div class="row sp"><span class="id">${i.id}</span><span class="tag ${i.status === 'Sent' ? 'approved' : ''}">${i.status}</span></div>
-      <div>${esc(i.cust)} · ${fmtPhone(i.phone)}</div><div class="muted">${fmtDate(i.date)} · ${i.lines.map(l => `${l.qty}× ${esc(l.name)}`).join(', ')}</div><div class="q">${esc(i.quote || '')}</div>
-      <div class="row sp" style="margin-top:10px"><b style="font-size:19px">${rs(i.total)}</b><span class="row"><button class="btn sm yellow" data-edit="${i.id}">Edit</button><button class="btn sm ok" data-send="${i.id}">WhatsApp</button></span></div></div>`).join('') : '<div class="empty card">No invoices yet.</div>'}</div>`;
+      <div>${esc(i.cust)} · ${i.phone ? fmtPhone(i.phone) : 'No number'}</div><div class="muted">${fmtDate(i.date)} · ${i.lines.map(l => `${l.qty}× ${esc(l.name)}`).join(', ')}</div><div class="q">${esc(i.quote || '')}</div>
+      <div class="row sp" style="margin-top:10px"><b style="font-size:19px">${rs(i.total)}</b><span class="row"><button class="btn sm yellow" data-edit="${i.id}">Edit</button>${i.phone ? `<button class="btn sm ok" data-send="${i.id}">WhatsApp</button>` : ''}</span></div></div>`).join('') : '<div class="empty card">No invoices yet.</div>'}</div>`;
     $('#newInv').onclick = () => { inv = newDraft(); render(); };
-    $$('[data-edit]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.edit); inv = { id: i.id, cust: i.cust, phone: i.phone, lines: i.lines.map(l => ({ ...l })) }; render(); });
+    $$('[data-edit]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.edit); inv = { id: i.id, noPhone: !i.phone, cust: i.cust, phone: i.phone, lines: i.lines.map(l => ({ ...l })) }; render(); });
     $$('[data-send]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.send); i.status = 'Sent'; save(); window.open(waUrl(i), '_blank'); render(); });
     return;
   }
   const d = inv;
   el.innerHTML = `<a class="back" href="#" id="cancelInv">← All invoices</a><h1>${d.id ? 'Edit ' + d.id : 'New invoice'}</h1>
-    <label class="f" for="iCust">Customer (name or number)</label><input id="iCust" list="custList" autocomplete="off" placeholder="e.g. Aarav or 9800000001" value="${esc(d.cust)}">
+    <label class="tick"><input type="checkbox" id="iNoPhone" ${d.noPhone ? 'checked' : ''}> Customer doesn't want to share a number</label>
+    <label class="f" for="iCust">${d.noPhone ? 'Customer name (optional)' : 'Customer (name or number)'}</label><input id="iCust" list="custList" autocomplete="off" placeholder="e.g. Aarav or 9800000001" value="${esc(d.cust)}">
     <datalist id="custList">${S.customers.map(c => `<option value="${esc(c.name)}">${fmtPhone(c.phone)}</option><option value="${esc(c.phone)}">${esc(c.name)}</option>`).join('')}</datalist>
-    <label class="f" for="iPhone">WhatsApp number</label><input id="iPhone" inputmode="tel" placeholder="10-digit number" value="${esc(d.phone)}"><div id="matched"></div>
+    <div ${d.noPhone ? 'hidden' : ''}><label class="f" for="iPhone">WhatsApp number</label><input id="iPhone" inputmode="tel" placeholder="10-digit number" value="${esc(d.phone)}"></div><div id="matched"></div>
     <label class="f">Items</label><div id="lines">${d.lines.map((l, k) => `<div class="line" data-k="${k}"><input data-f="name" aria-label="Item name" value="${esc(l.name)}"><input data-f="price" aria-label="Price" inputmode="decimal" value="${l.price}"><input data-f="qty" aria-label="Quantity" inputmode="numeric" value="${l.qty}"><button class="x" data-del="${k}" aria-label="Remove item">✕</button></div>`).join('') || '<p class="muted">Tap a flavour below to add it.</p>'}</div>
     <div class="row" style="flex-wrap:wrap;margin:8px 0">${S.menu.map(m => `<button class="btn sm yellow" data-add="${m.id}">+ ${esc(m.name)}</button>`).join('')}<button class="btn sm ghost" id="addCustom">+ Other item</button></div>
     <div class="total"><span>Total</span><span id="invTotal">${rs(invTotal(d))}</span></div><div class="quote" id="invQuote">Goes at the bottom of this invoice:<br><b>${esc(quoteFor(d.id ? +d.id.slice(4) : S.nextInv)).replace('\n', '<br>')}</b></div><div class="err" id="invErr"></div>
-    <div class="row" style="margin-top:10px"><button class="btn grow" id="saveInv">Save</button><button class="btn ok grow" id="sendInv">Send on WhatsApp</button></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn grow" id="saveInv">${d.noPhone ? 'Record sale' : 'Save'}</button><button class="btn ok grow" id="sendInv" ${d.noPhone ? 'hidden' : ''}>Send on WhatsApp</button></div>`;
   const upTotal = () => { $('#invTotal').textContent = rs(invTotal(d)); };
+  $('#iNoPhone').onchange = e => { d.noPhone = e.target.checked; if (d.noPhone) { d.phone = ''; d.auto = false; } render(); };
   $('#cancelInv').onclick = e => { e.preventDefault(); inv = null; render(); };
   const pickCustomer = c => { d.cust = c.name; d.phone = c.phone; d.auto = true; $('#iCust').value = c.name; $('#iPhone').value = c.phone; $('#matched').innerHTML = knownHtml(c); };
   const lookUp = () => {
@@ -624,7 +636,7 @@ function oInvoices(el) {
     $$('[data-pick]', box).forEach(b => b.onclick = () => pickCustomer(S.customers.find(c => c.phone === b.dataset.pick)));
   };
   $('#iCust').oninput = e => { d.cust = e.target.value; lookUp(); };
-  $('#iCust').onchange = () => { if (d.cust.trim() && !findCustomers(d.cust).length && digits(d.phone).length < 10) askNumber(d.cust, pickCustomer); };
+  $('#iCust').onchange = () => { if (!d.noPhone && d.cust.trim() && !findCustomers(d.cust).length && digits(d.phone).length < 10) askNumber(d.cust, pickCustomer, () => { d.noPhone = true; d.phone = ''; render(); }); };
   if (d.cust) { const c = S.customers.find(x => x.phone === digits(d.phone).slice(-10)); if (c) $('#matched').innerHTML = knownHtml(c); }
   $('#iPhone').oninput = e => { d.phone = e.target.value; d.auto = false; const c = S.customers.find(x => x.phone === digits(d.phone).slice(-10)); $('#matched').innerHTML = c ? knownHtml(c) : ''; };
   $$('.line input', el).forEach(i => i.oninput = e => { const row = e.target.closest('.line'); d.lines[+row.dataset.k][e.target.dataset.f] = e.target.value; upTotal(); });
@@ -632,7 +644,7 @@ function oInvoices(el) {
   $$('[data-add]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.add), ex = d.lines.find(l => l.name === m.name && +l.price === m.price); if (ex) ex.qty = (+ex.qty || 0) + 1; else d.lines.push({ name: m.name, price: m.price, qty: 1 }); render(); });
   $('#addCustom').onclick = () => { d.lines.push({ name: '', price: 0, qty: 1 }); render(); };
   const doSave = status => { const r = saveInvoice(d, status); if (r.err) { $('#invErr').textContent = r.err; return null; } return r.rec; };
-  $('#saveInv').onclick = () => { if (doSave('Draft')) { toast('Saved ✅'); inv = null; render(); } };
+  $('#saveInv').onclick = () => { if (doSave(d.noPhone ? 'Recorded' : 'Draft')) { toast('Saved ✅'); inv = null; render(); } };
   $('#sendInv').onclick = () => { const rec = doSave('Sent'); if (rec) { window.open(waUrl(rec), '_blank'); toast('Opening WhatsApp…'); inv = null; render(); } };
 }
 

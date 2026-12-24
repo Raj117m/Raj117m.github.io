@@ -242,3 +242,14 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .modal form{width:min(100%,380px);margin:0;max-height:100%;overflow:auto}
 .back-hi{font-weight:900;color:var(--ok);margin-top:8px;min-height:0}
 .modal .btn.ghost{margin-top:10px}
+/* slot offers, no-number tick, sold table */
+.offers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.offers li{display:flex;align-items:center;gap:8px;background:var(--paper);border:2px solid var(--choc);border-radius:16px;padding:7px 8px;font-size:13px;font-weight:800;line-height:1.2}
+.offers i{width:34px;height:34px;flex:none;display:block}
+.offers svg,.offers img{width:34px;height:34px;object-fit:contain}
+.tick{display:flex;align-items:center;gap:10px;background:var(--butter2);border:2px solid var(--choc);border-radius:16px;padding:10px 12px;font-weight:800;font-size:14px;margin-top:10px;cursor:pointer}
+.tick input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--choc)}
+.sold{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+.sold th,.sold td{text-align:right;padding:5px 4px;border-bottom:2px dotted var(--pink)}
+.sold th:first-child,.sold td:first-child{text-align:left}
+[hidden]{display:none!important}
