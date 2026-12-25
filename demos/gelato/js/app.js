@@ -2,24 +2,14 @@
 (() => {
 'use strict';
 const SHOP = { ...SHOP_INFO, tel: '919800000000', handle: '@yourgelatoshop', tagline: 'You Know You Want One.', phrase: "Your diet called. We didn't pick up.",
-  more: ['Slow-churned. Fast gone.', 'One scoop is just the warm-up.', "Life's short. Scoop it slow.", "Sorry, we don't do just one bite."],
+  more: ["Sorry, I'm in a committed relationship with gelato.", 'Life happens. Gelato helps.', "Don't let calories come between you and your true love, gelato.", '😔 + 🍦 = 😄', 'Looking tasty ❌\nEating tasty ✅', 'Getting back to diet ❌\nGetting another gelato ✅'],
   live: 'https://raj117m.github.io/demos/gelato/' };
 const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
 const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
 const DAY = 864e5, COUPON_DAYS = 3;
-/* sample offers: three of a picture wins that picture's offer */
-const OFFERS = { cone: 'Free waffle cone', cup: 'Free scoop of any flavour', berry: 'Buy 1 get 1 mini scoop', choc: 'Free chocolate drizzle', lemon: '₹50 off Orange Sorbet', cherry: 'Free sprinkle topping' };
-const QUIZ = [
-  { q: 'Which country is gelato from?', a: ['Italy', 'France', 'Japan', 'Brazil'], c: 0, f: 'Gelato is Italian. The word simply means "frozen".' },
-  { q: 'Compared with ice cream, gelato has…', a: ['More air', 'Less air', 'No milk at all', 'Extra butter'], c: 1, f: 'Gelato is churned slowly, so less air gets in. That is why it tastes so rich.' },
-  { q: 'Sorbet (like our Orange Sorbet) is usually…', a: ['Made with cream', 'Made with eggs', 'Dairy-free', 'Served hot'], c: 2, f: 'Sorbet is fruit, water and sugar. No dairy.' },
-  { q: 'Brain freeze happens when something cold touches…', a: ['Your toes', 'The roof of your mouth', 'Your elbow', 'Your ear'], c: 1, f: 'Eat slowly and it goes away in a few seconds.' },
-  { q: 'Vanilla comes from a type of…', a: ['Orchid', 'Cactus', 'Grass seed', 'Mushroom'], c: 0, f: 'Vanilla pods grow on an orchid vine.' },
-  { q: 'Chocolate is made from…', a: ['Cacao beans', 'Coffee beans', 'Peanuts', 'Dates'], c: 0, f: 'Cacao beans are fermented, dried and roasted.' },
-  { q: 'Gelato is usually served a little…', a: ['Hotter than ice cream', 'Warmer than ice cream', 'Colder than ice cream', 'On fire'], c: 1, f: 'A slightly warmer scoop means more flavour reaches your tongue.' },
-  { q: 'What is our mascot made of?', a: ['A soft-serve cup', 'A pizza box', 'A teapot', 'A cloud'], c: 0, f: 'A soft-serve cup with a big smile. Say hi!' },
-];
+/* the client's offers: three of a picture wins that picture's offer */
+const OFFERS = { choc: 'Free shot of hot chocolate', cup: 'Free scoop of any flavour', cone: 'Free waffle cone', berry: 'Buy 2 get 1 free' };
 
 /* ---------- state ---------- */
 const seed = () => {
@@ -98,7 +88,7 @@ function render() {
   window.scrollTo(0, 0);
   if (r.startsWith('owner')) { renderOwner(app, r); if (changed) $('main', app)?.classList.add('enter'); return; }
   if (!U()) return vJoin(app);
-  const views = { home: vHome, wait: vWait, games: vGames, quiz: vQuiz, slot: vSlot, run: vRun, wheel: vWheel, coupons: vCoupons, board: vBoard };
+  const views = { home: vHome, wait: vWait, games: vGames, quiz: vQuiz, slot: vSlot, run: vRun, coupons: vCoupons, board: vBoard };
   const v = views[r] || vHome;
   const tab = ['home', 'wait', 'coupons'].includes(r) ? r : (r === 'games' || views[r]) ? 'wait' : 'home';
   const pend = myCoupons().filter(c => c.status === 'active').length;
@@ -122,7 +112,7 @@ const ART = {
   lemon: svg(`<circle cx="32" cy="32" r="25" fill="#FFD96B" ${O}/><circle cx="32" cy="32" r="18" fill="#FFF6DD"/><g fill="#FFC93C" stroke="#4A2412" stroke-width="1.5">${[0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a} 32 32)" d="M32 29L26 17q6-3 12 0Z"/>`).join('')}</g>`),
   cherry: svg(`<path d="M22 40Q26 18 45 8M43 40Q40 22 45 8" fill="none" ${O}/><path d="M45 8q10-2 13 6-9 4-13-6Z" fill="#6BAF5A" ${O}/><circle cx="21" cy="47" r="12" fill="#D6345A" ${O}/><circle cx="44" cy="47" r="12" fill="#D6345A" ${O}/><path d="M16 43q2-4 6-4M39 43q2-4 6-4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 };
-const SYM = Object.keys(ART);
+const SYM = ['cone', 'cup', 'berry', 'choc']; /* the four pictures on the reels */
 const ico = body => `<svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
 const ICON = {
   home: ico(`<path d="M8 30L32 9l24 21" fill="none" ${O} stroke-width="6"/><path d="M14 29v25h36V29L32 14Z" fill="#F6A9BC" ${O}/><path d="M26 54V40q6-7 12 0v14Z" fill="#FFD96B" ${O}/>`),
@@ -185,8 +175,8 @@ function vHome(el) {
     <p class="note">Sample menu and prices for this demo.</p>
     <p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>
     <p class="note">Hi ${esc(U().name)}! ${billsOf(S.me).length ? `<a href="#coupons" id="myBills">See your bills (${billsOf(S.me).length})</a> · ` : ''}<a href="#" id="switch">Not you?</a></p>`;
-  const lines = [SHOP.phrase, ...SHOP.more]; let k = 0;
-  const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = esc(lines[k]).replace('. ', '.<br>'); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
+  const lines = [SHOP.phrase, ...SHOP.more], nice = t => esc(t).replace(/\n/g, '<br>').replace('. ', '.<br>'); let k = 0;
+  const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = nice(lines[k]); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
   cleanup = () => clearInterval(t);
   $('#switch').onclick = e => { e.preventDefault(); S.me = null; save(); render(); };
 }
@@ -205,19 +195,25 @@ function vGames(el) {
       ${card('slot', ART.cherry, 'Lucky Scoops', 'Win a coupon: 1 in 10', '#F6A9BC')}
       ${card('run', ART.cup, 'Scoop Run', 'Jump, jump, jump!', '#FFD96B')}
       ${card('quiz', ART.berry, 'Gelato Quiz', 'How sweet is your brain?', '#FFEFA8')}
-      ${card('wheel', ART.lemon, 'Flavour Wheel', "Can't choose? Swipe it!", '#FBD3DD')}
     </div>
     <a class="boardbtn" href="#board" data-game="board">${ICON.trophy}<b>Leaderboard</b><em class="playbtn">SEE ▶</em></a>`;
 }
 
 /* --- quiz --- */
+function roundOfFive() {
+  const at = U().quizAt || 0;
+  const ids = Array.from({ length: Math.max(0, Math.min(5, QUIZ.length - at)) }, (_, k) => at + k);
+  for (const k of shuffle([...QUIZ.keys()])) if (ids.length < 5 && !ids.includes(k)) ids.push(k); /* all seen: random */
+  return ids;
+}
 function vQuiz(el) {
-  const qs = shuffle(QUIZ).slice(0, 5); let i = 0, right = 0; const marks = [];
+  const ids = roundOfFive(), qs = ids.map(k => QUIZ[k]); let i = 0, right = 0; const marks = [];
   const dots = () => `<div class="dots">${qs.map((_, k) => `<i class="${marks[k] === true ? 'ok' : marks[k] === false ? 'no' : k === i ? 'now' : ''}">${marks[k] === true ? '✓' : marks[k] === false ? '✕' : k + 1}</i>`).join('')}</div>`;
   const show = () => {
     const q = qs[i];
+    U().quizAt = Math.max(U().quizAt || 0, ids[i] + 1); save(); /* shown once = not asked again */
     const opts = shuffle(q.a.map((t, k) => ({ t, ok: k === q.c })));
-    el.innerHTML = `<a class="back" href="#games">← Games</a><div id="dots">${dots()}</div>
+    el.innerHTML = `<a class="back" href="#games">← Games</a><div class="level" id="level">${esc(q.level)}</div><div id="dots">${dots()}</div>
       <div class="qcard pop-in"><img src="img/mascot-walk.png" alt=""><h2 class="bigq" id="q">${esc(q.q)}</h2></div>
       <div class="opts">${opts.map((o, k) => `<button class="opt o${k}" data-ok="${o.ok ? 1 : 0}" style="--d:${k * 70}ms"><i>${'ABCD'[k]}</i><span>${esc(o.t)}</span></button>`).join('')}</div><div id="after"></div>`;
     $$('.opt', el).forEach(b => b.onclick = () => {
@@ -225,7 +221,7 @@ function vQuiz(el) {
       $$('.opt', el).forEach(x => { x.disabled = true; x.classList.add(x.dataset.ok === '1' ? 'right' : 'dim'); });
       if (!ok) b.classList.add('wrong'); else burst(b);
       $('#dots').innerHTML = dots();
-      $('#after').innerHTML = `<div class="fact pop-in"><b>${ok ? '🎉 Yes!' : '🙈 Not quite.'}</b> ${esc(q.f)}</div><button class="btn big" id="next">${i + 1 < qs.length ? 'Next question →' : 'See my score'}</button>`;
+      $('#after').innerHTML = `<div class="fact pop-in"><b>${ok ? '🎉 Yes!' : '🙈 Not quite.'}</b> ${ok ? 'Sweet brain!' : 'Answer: ' + esc(q.a[q.c])}</div><button class="btn big" id="next">${i + 1 < qs.length ? 'Next question →' : 'See my score'}</button>`;
       $('#next').onclick = () => { i++; i < qs.length ? show() : done(); };
       $('#next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
@@ -462,48 +458,6 @@ function vRun(el) {
   window.__gelatoRun = { get: () => st, jump, KINDS };
   raf = requestAnimationFrame(loop);
   cleanup = () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', key); delete window.__gelatoRun; };
-}
-
-/* --- wheel: picks a flavour for you --- */
-function vWheel(el) {
-  const count = S.menu.length, items = count ? Array.from({ length: count < 6 ? count * Math.ceil(6 / count) : count }, (_, k) => S.menu[k % count]) : [];
-  if (!items.length) { el.innerHTML = '<a class="back" href="#games">← Games</a><div class="empty card">No flavours on the menu yet.</div>'; return; }
-  const n = items.length, a = 360 / n, R = 92, pt = deg => `${(R * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(-R * Math.cos(deg * Math.PI / 180)).toFixed(2)}`;
-  const cols = ['#F6A9BC', '#FFD96B', '#FFF6DD', '#FBD3DD'];
-  const words = name => { const w = name.split(' '), h = Math.ceil(w.length / 2); return w.length > 1 && name.length > 12 ? [w.slice(0, h).join(' '), w.slice(h).join(' ')] : [name]; };
-  const segs = items.map((m, i) => { const lines = words(m.name);
-    return `<path d="M0 0L${pt(i * a - a / 2)}A${R} ${R} 0 0 1 ${pt(i * a + a / 2)}Z" fill="${cols[i === n - 1 && n % 4 === 1 ? 1 : i % 4]}" stroke="#4A2412" stroke-width="2"/>
-    <g transform="rotate(${i * a - 90})">${lines.map((t, k) => `<text x="55" y="${(k - (lines.length - 1) / 2) * 9}" text-anchor="middle" dominant-baseline="middle" font-size="8" font-weight="800" fill="#4A2412">${esc(t)}</text>`).join('')}</g>`; }).join('');
-  el.innerHTML = `<a class="back" href="#games">← Games</a><h1>Flavour Wheel</h1><p class="muted">Can't choose? Let the wheel decide.</p>
-    <div class="wheel-wrap" id="wheelWrap" tabindex="0" role="button" aria-label="Swipe the wheel to spin it"><div class="pointer" id="pointer">▼</div><svg viewBox="-108 -108 216 216" role="img" aria-label="Flavour wheel">
-      <circle r="103" fill="#4A2412"/>${Array.from({ length: 16 }, (_, k) => `<circle class="bulb" style="animation-delay:${k % 2 * 0.4}s" cx="${(97.5 * Math.cos(k * Math.PI / 8)).toFixed(1)}" cy="${(97.5 * Math.sin(k * Math.PI / 8)).toFixed(1)}" r="3" fill="#FFEFA8"/>`).join('')}
-      <g id="wheel">${segs}</g><circle r="20" fill="#FFF6DD" stroke="#4A2412" stroke-width="3"/><image href="img/mascot-walk.png" x="-14" y="-17" width="28" height="34"/></svg></div>
-    <div class="result" id="wheelMsg">👆 Grab the wheel and swipe it!</div>`;
-  let rot = 0, busy = false, tm, grab = null;
-  const wrap = $('#wheelWrap'), wheel = $('#wheel');
-  const angle = e => { const r = wrap.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
-  const turn = (deg, t = 'none') => { wheel.style.transition = t; wheel.style.transform = `rotate(${deg}deg)`; };
-  const fling = speed => {
-    busy = true; $('#wheelMsg').textContent = 'Round and round…'; $('#pointer').classList.add('tick');
-    const dir = Math.sign(speed), dist = Math.min(3600, Math.max(1080, Math.abs(speed) * 1.4)) + Math.random() * 360;
-    const sec = matchMedia('(prefers-reduced-motion:reduce)').matches ? .4 : 2.4 + dist / 1800;
-    rot += dir * dist; turn(rot, `transform ${sec}s cubic-bezier(.12,.7,.15,1)`);
-    tm = setTimeout(() => {
-      busy = false; $('#pointer').classList.remove('tick');
-      const top = ((-rot % 360) + 360) % 360, m = items[Math.floor((top + a / 2) / a) % n];
-      $('#wheelMsg').innerHTML = `<div class="pick pop-in">${scoopArt(flavourColor(m.name))}<div>Today you're having<br><b>${esc(m.name)}</b> · ${rs(m.price)}</div></div>`; confetti();
-    }, sec * 1000 + 80);
-  };
-  wrap.onpointerdown = e => { if (busy) return; grab = { last: angle(e), t: performance.now(), speed: 0 }; try { wrap.setPointerCapture(e.pointerId); } catch {} };
-  wrap.onpointermove = e => {
-    if (!grab) return;
-    const now = performance.now(), a1 = angle(e), d = ((a1 - grab.last + 540) % 360) - 180;
-    rot += d; turn(rot); grab.speed = grab.speed * .3 + d / Math.max(8, now - grab.t) * 1000 * .7; grab.last = a1; grab.t = now;
-  };
-  wrap.onpointerup = () => { if (!grab) return; const v = performance.now() - grab.t > 160 ? 0 : grab.speed; grab = null; if (Math.abs(v) > 150) fling(v); else $('#wheelMsg').textContent = 'Swipe it harder!'; };
-  wrap.onpointercancel = () => { grab = null; };
-  wrap.onkeydown = e => { if (!busy && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fling(1200); } };
-  cleanup = () => clearTimeout(tm);
 }
 
 /* --- coupons page --- */

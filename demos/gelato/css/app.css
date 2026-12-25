@@ -253,3 +253,6 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .sold th,.sold td{text-align:right;padding:5px 4px;border-bottom:2px dotted var(--pink)}
 .sold th:first-child,.sold td:first-child{text-align:left}
 [hidden]{display:none!important}
+/* three games: the coupon game gets the full row */
+.hub .game:first-child{grid-column:1/-1}
+.level{text-align:center;font-weight:900;margin:0 auto 10px}
