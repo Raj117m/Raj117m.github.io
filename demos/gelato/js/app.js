@@ -6,7 +6,10 @@ const SHOP = { ...SHOP_INFO, tel: '919800000000', handle: '@yourgelatoshop', tag
   live: 'https://raj117m.github.io/demos/gelato/' };
 const USE_HOURS = 2;
 const BOARD = { run: [['Riya', 1100], ['Kabir', 780], ['Sana', 520], ['Dev', 310], ['Isha', 140]], quiz: [['Sana', 38], ['Dev', 27], ['Riya', 19], ['Isha', 12], ['Kabir', 6]] };
-const KEY = 'gelato_demo_v3', OWNER_KEY = 'gelato_demo_owner', PIN = '1234';
+/* config.js sets api for the real shop; without it the app is a self-contained demo */
+const API = (window.GELATO_CONFIG || {}).api || '', DB = !!API, ROLE = window.GELATO_ROLE || 'customer';
+const KEY = DB ? 'gelato_live_v1' : 'gelato_demo_v3', OWNER_KEY = DB ? 'gelato_live_owner' : 'gelato_demo_owner', PIN = '1234', PIN_LEN = DB ? 6 : 4;
+const RIBBON = t => DB ? '' : `<div class="ribbon">${t}</div>`;
 const DAY = 864e5, COUPON_DAYS = 3;
 /* the client's offers: three of a picture wins that picture's offer */
 const OFFERS = { choc: 'Free shot of hot chocolate', cup: 'Free scoop of any flavour', cone: 'Free waffle cone', berry: 'Buy 2 get 1 free' };
@@ -23,7 +26,47 @@ const seed = () => {
   };
 };
 let S;
-const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; } if (!S || S.v !== 3) { S = seed(); save(); } };
+const emptyState = () => ({ v: 3, me: null, token: null, users: {}, menu: [], customers: [], coupons: [], invoices: [], nextId: 1, nextInv: 1, nextCp: 1 });
+const load = () => { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; } if (!S || S.v !== 3) { S = DB ? emptyState() : seed(); save(); } };
+
+/* ---------- database (only when DB) ---------- */
+function apply(st) {
+  S.menu = st.menu;
+  S.invoices = st.invoices.map(i => ({ ...i, quote: quoteFor(+i.id.slice(4)) }));
+  S.coupons = st.coupons;
+  if (ROLE === 'owner') { S.customers = st.customers; S.nextInv = st.invoices.reduce((m, i) => Math.max(m, +i.id.slice(4)), 0) + 1; return; }
+  const mine = S.users[st.me.phone] || {};
+  S.me = st.me.phone; S.customers = [];
+  S.users = { [S.me]: { ...st.me, best: Math.max(mine.best || 0, st.me.best), quizAt: Math.max(mine.quizAt || 0, st.me.quizAt), quiz: Math.max(mine.quiz || 0, st.me.quiz) } };
+  BOARD.run = st.board.run; BOARD.quiz = st.board.quiz;
+}
+async function remote(a, data = {}) {
+  const auth = ROLE === 'owner' ? { key: data.key || sessionStorage.getItem(OWNER_KEY) } : { token: S.token };
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ a, ...data, ...auth }) })).json(); }
+  catch { toast('No connection. Please try again.'); return null; }
+  if (!r.ok) {
+    toast(r.error);
+    if (r.code === 'signin') { S = emptyState(); save(); render(); }
+    if (r.code === 'pin' && a !== 'owner') { sessionStorage.removeItem(OWNER_KEY); render(); }
+    return null;
+  }
+  load(); if (r.token) S.token = r.token;
+  apply(r.state); save();
+  return r;
+}
+const sendScore = () => { if (DB && S.token) { const u = U(); remote('score', { best: Math.floor(u.best || 0), quizAt: u.quizAt || 0, quiz: u.quiz || 0 }); } };
+/* fetch what changed on the other phone, and redraw only pages that hold nothing half-typed */
+let syncing = false;
+async function sync() {
+  if (!DB || syncing || (ROLE === 'owner' ? !isOwner() : !S.token)) return;
+  syncing = true;
+  const snap = () => JSON.stringify([S.menu, S.coupons, S.invoices, S.users, S.customers]), before = snap();
+  await remote(ROLE === 'owner' ? 'owner' : 'state');
+  syncing = false;
+  const r = route(), safe = ROLE === 'owner' ? (r === 'home' || r.startsWith('owner')) && !inv && !menuEdit && !menuSure && !$('#nName')?.value : ['home', 'coupons', 'board', 'wait', 'games'].includes(r);
+  if (safe && before !== snap()) render();
+}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 /* ---------- helpers ---------- */
@@ -64,7 +107,7 @@ const clockHtml = (end, total) => {
     <div class="drain"><i style="width:${Math.max(0, Math.min(100, ms / total * 100))}%"></i></div></div>`;
 };
 const couponHtml = c => {
-  const tag = { active: '', pending: '<div class="waiting"><span class="hour">⏳</span><div><b>Waiting for the owner to approve</b><br><a href="#owner">Demo: open the owner side →</a></div></div>', approved: c.status === 'approved' ? `<div class="okbox"><span class="tag approved">✅ Approved!</span><p><b>Reach the shop and show this within ${USE_HOURS} hours.</b></p>${clockHtml(c.useBy, USE_HOURS * 3600e3)}</div>` : '', rejected: '<span class="tag rejected">Not approved: ask at the counter</span>', expired: `<span class="tag expired">${c.late ? 'Time ran out: ' + USE_HOURS + ' hours passed' : 'Expired'}</span>` }[c.status];
+  const tag = { active: '', pending: `<div class="waiting"><span class="hour">⏳</span><div><b>Waiting for the owner to approve</b>${DB ? '' : '<br><a href="#owner">Demo: open the owner side →</a>'}</div></div>`, approved: c.status === 'approved' ? `<div class="okbox"><span class="tag approved">✅ Approved!</span><p><b>Reach the shop and show this within ${USE_HOURS} hours.</b></p>${clockHtml(c.useBy, USE_HOURS * 3600e3)}</div>` : '', rejected: '<span class="tag rejected">Not approved: ask at the counter</span>', expired: `<span class="tag expired">${c.late ? 'Time ran out: ' + USE_HOURS + ' hours passed' : 'Expired'}</span>` }[c.status];
   return `<div class="coupon ${c.status === 'pending' ? 'pending' : ''} ${['expired', 'rejected'].includes(c.status) ? 'dead' : ''}" data-cp="${c.id}">
     <div class="row sp"><h3>🎟 ${esc(c.prize)}</h3><span class="code">${esc(c.code)}</span></div>
     ${c.status === 'active' ? `<p class="muted" style="margin:8px 0 6px">Time left to use it:</p>${clockHtml(c.exp, COUPON_DAYS * DAY)}
@@ -86,13 +129,13 @@ function render() {
   load(); sweepExpired();
   const r = route(), app = $('#app');
   window.scrollTo(0, 0);
-  if (r.startsWith('owner')) { renderOwner(app, r); if (changed) $('main', app)?.classList.add('enter'); return; }
+  if (ROLE === 'owner' || (!DB && r.startsWith('owner'))) { renderOwner(app, r); if (changed) $('main', app)?.classList.add('enter'); return; }
   if (!U()) return vJoin(app);
   const views = { home: vHome, wait: vWait, games: vGames, quiz: vQuiz, slot: vSlot, run: vRun, coupons: vCoupons, board: vBoard };
   const v = views[r] || vHome;
   const tab = ['home', 'wait', 'coupons'].includes(r) ? r : (r === 'games' || views[r]) ? 'wait' : 'home';
   const pend = myCoupons().filter(c => c.status === 'active').length;
-  app.innerHTML = `<div class="ribbon">DRAFT DEMO · sample menu, prices and people</div>
+  app.innerHTML = `${RIBBON('DRAFT DEMO · sample menu, prices and people')}
     <header class="top"><a class="brand" href="#home"><img src="img/mascot-walk.png" alt="">${esc(SHOP.name)}</a><a class="chip" href="#coupons" id="coinChip" aria-label="Your coins">${ICON.coin}<span id="coinN">${U().coins}</span> coins</a></header>
     <main id="view"></main>
     <nav class="tabs" aria-label="Pages"><a href="#home" class="${tab === 'home' ? 'on' : ''}">${ICON.home}Home</a><a href="#wait" class="${tab === 'wait' ? 'on' : ''}">${ICON.play}Play</a><a href="#coupons" class="${tab === 'coupons' ? 'on' : ''}">${ICON.ticket}My coupons${pend ? `<span class="badge">${pend}</span>` : ''}</a></nav>`;
@@ -125,21 +168,22 @@ const ICON = {
   trophy: ico(`<path d="M18 8h28v18q0 14-14 16-14-2-14-16Z" fill="#FFC93C" ${O}/><path d="M18 14H7q0 16 14 17M46 14h11q0 16-14 17M32 42v8" fill="none" ${O}/><path d="M20 50h24v9H20Z" fill="#7B4528" ${O}/>`),
 };
 function vJoin(app) {
-  app.innerHTML = `<div class="ribbon">DRAFT DEMO · sample menu, prices and people</div>
+  app.innerHTML = `${RIBBON('DRAFT DEMO · sample menu, prices and people')}
     <main id="view" class="enter"><img class="banner" src="img/banner.jpg" alt="${esc(SHOP.tagline)}" width="1200" height="400">
     <img class="mascot-big" style="width:42%" src="img/mascot-walk.png" alt="Our ice-cream mascot waving">
     <form class="card" id="join" novalidate><h2 style="margin-top:0">Hi there! Who's scooping today?</h2>
       <label class="f" for="jName">Your name</label><input id="jName" autocomplete="name" placeholder="Name" maxlength="30">
       <label class="f" for="jPhone">Mobile number</label><input id="jPhone" inputmode="numeric" autocomplete="tel" placeholder="10-digit number" maxlength="14">
       <div class="back-hi" id="jBack"></div><div class="err" id="jErr"></div><button class="btn big pink pulse" type="submit">Let's go! →</button>
-      <p class="note">For your coupons and bill. In this demo it stays on this phone.</p></form>
-    <p class="center"><a class="btn sm yellow" href="#owner">I'm the owner</a></p></main>`;
+      <p class="note">${DB ? 'The shop saves your name and number for your coupons and bills.' : 'For your coupons and bill. In this demo it stays on this phone.'}</p></form>
+    ${DB ? '' : `<p class="center"><a class="btn sm yellow" href="#owner">I'm the owner</a></p>`}</main>`;
   $('#jPhone').oninput = e => { const c = S.customers.find(x => x.phone === digits(e.target.value).slice(-10)); $('#jErr').textContent = ''; $('#jBack').textContent = c ? `Welcome back, ${c.name}! 👋` : ''; if (c && !$('#jName').value.trim()) $('#jName').value = c.name; };
-  $('#join').onsubmit = e => {
+  $('#join').onsubmit = async e => {
     e.preventDefault();
     const name = $('#jName').value.trim(), phone = digits($('#jPhone').value).slice(-10);
     if (!name) return $('#jErr').textContent = 'Please type your name.';
     if (phone.length !== 10) return $('#jErr').textContent = 'Please type a 10-digit mobile number.';
+    if (DB) { if (await remote('join', { name, phone })) { shown = null; go('home'); } return; }
     S.me = phone; S.users[phone] = S.users[phone] || { coins: 0, lastSpin: null, best: 0, quiz: 0 }; S.users[phone].name = name;
     if (!S.customers.some(c => c.phone === phone)) S.customers.push({ name, phone });
     save(); shown = null; go('home');
@@ -154,7 +198,7 @@ function vBoard(el) {
   el.innerHTML = `<a class="back" href="#games">← Games</a><div class="center">${ICON.trophy.replace('class="ico"', 'class="trophy"')}<h1>Leaderboard</h1></div>
     <div class="seg"><button data-tab="run" class="${boardTab === 'run' ? 'on' : ''}">Scoop Run</button><button data-tab="quiz" class="${boardTab === 'quiz' ? 'on' : ''}">Quiz</button></div>
     <ol class="board">${rows.map((r, k) => `<li class="${r.me ? 'me' : ''}" style="--d:${k * 60}ms"><i class="r${k}">${k + 1}</i><span>${esc(r.n)}${r.me ? ' (you)' : ''}</span><b>${r.v}${unit}</b></li>`).join('')}</ol>
-    <p class="note">The other players are samples for this demo.</p>`;
+    ${DB ? '' : '<p class="note">The other players are samples for this demo.</p>'}`;
   $$('[data-tab]', el).forEach(b => b.onclick = () => { boardTab = b.dataset.tab; render(); });
 }
 const flavourColor = n => /mulberry|berry|grape/i.test(n) ? '#9B5C9E' : /orange|mango|peach/i.test(n) ? '#FF9F43' : /choc|coffee|cocoa/i.test(n) ? '#7B4528' : /pista|mint|matcha/i.test(n) ? '#A8D08D' : /vanilla|coconut/i.test(n) ? '#F3D9A4' : /straw|rose|pink/i.test(n) ? '#F6A9BC' : '#FFD96B';
@@ -172,13 +216,13 @@ function vHome(el) {
     <a class="btn big pink pulse" href="#wait" id="toWait">Tired of waiting? Play →</a>
     <h2>Today's flavours</h2>
     <div class="card"><ul class="menu" id="menuList">${S.menu.length ? S.menu.map(m => `<li><span class="fl">${scoopArt(flavourColor(m.name))}${esc(m.name)}</span><span class="price">${rs(m.price)}</span></li>`).join('') : '<li>Menu coming soon</li>'}</ul></div>
-    <p class="note">Sample menu and prices for this demo.</p>
-    <p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>
+    ${DB ? '' : '<p class="note">Sample menu and prices for this demo.</p>'}
+    ${DB ? '' : `<p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>`}
     <p class="note">Hi ${esc(U().name)}! ${billsOf(S.me).length ? `<a href="#coupons" id="myBills">See your bills (${billsOf(S.me).length})</a> · ` : ''}<a href="#" id="switch">Not you?</a></p>`;
   const lines = [SHOP.phrase, ...SHOP.more], nice = t => esc(t).replace(/\n/g, '<br>').replace('. ', '.<br>'); let k = 0;
   const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = nice(lines[k]); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
   cleanup = () => clearInterval(t);
-  $('#switch').onclick = e => { e.preventDefault(); S.me = null; save(); render(); };
+  $('#switch').onclick = e => { e.preventDefault(); if (DB) S = emptyState(); S.me = null; save(); render(); };
 }
 
 function vWait(el) {
@@ -233,10 +277,11 @@ function vQuiz(el) {
       <h1 id="quizScore">${right} / ${qs.length} right</h1><p>${['Brain freeze! Try again.', 'A tiny scoop of genius.', 'Sweet! You know your gelato.', 'Gelato professor! 🎓'][stars]}</p>
       <button class="btn big" id="again">Play again</button><a class="btn big yellow" href="#board" style="margin-top:12px">Leaderboard</a><a class="btn big ghost" href="#games">Other games</a></div>`;
     if (stars === 3) confetti();
-    U().quiz += right; save();
+    U().quiz += right; save(); sendScore();
     $('#again').onclick = () => vQuiz(el);
   };
   show();
+  cleanup = sendScore; /* questions already seen are remembered even if they leave early */
 }
 
 /* --- slot machine: 1 in 10 spins wins --- */
@@ -264,12 +309,18 @@ function vSlot(el) {
   let y0 = null, p = 0;
   const draw = v => { p = v; $('#ball').style.transform = `translateY(${v * 92}px) scale(${1 + v * .18})`; $('#stk').style.transform = `scaleY(${1 - v * .9})`; };
   const buzz = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
-  const spin = () => {
+  const spin = async () => {
     if (busy) return;
     if (used()) { $('#slotMsg').textContent = usedText(); return; }
-    busy = true; U().lastSpin = today(); save(); arm.classList.add('off');
+    busy = true; arm.classList.add('off'); if (!DB) { U().lastSpin = today(); save(); }
     $('#winBox').innerHTML = ''; $('#cab').classList.add('spinning'); $('#slotMsg').textContent = 'Spinning…';
-    const out = slotRoll(), coupon = out.win ? newCoupon(OFFERS[out.reels[0]]) : null; /* saved now, so leaving the page cannot lose a win */
+    let out, coupon = null; /* saved now, so leaving the page cannot lose a win */
+    if (DB) { /* the shop's computer decides, so nobody can make up a win */
+      const r = await remote('spin');
+      if (!r) { busy = false; $('#cab')?.classList.remove('spinning'); return; }
+      out = r.out; coupon = S.coupons.find(c => c.id === r.couponId) || null;
+      if (!strips[0].isConnected) return;
+    } else { out = slotRoll(); coupon = out.win ? newCoupon(OFFERS[out.reels[0]]) : null; }
     strips.forEach((st, k) => {
       const now = st.lastElementChild.dataset.s;
       const list = [now, ...Array.from({ length: 14 + k * 6 }, (_, n) => SYM[(n * 5 + k) % SYM.length]), out.reels[k]];
@@ -306,7 +357,10 @@ const instaHtml = c => c.tagged ? `<div class="insta">✅ Thanks for tagging us!
 function wireInsta(root) {
   $$('[data-insta]', root).forEach(box => {
     $('.photo', box).onchange = e => { const f = e.target.files[0]; if (!f) return; $('.prev-box', box).innerHTML = `<img class="prev" alt="Your photo" src="${URL.createObjectURL(f)}">`; $('.tagdone', box).disabled = false; };
-    $('.tagdone', box).onclick = () => { const c = S.coupons.find(x => x.id === box.dataset.insta); if (!c || c.tagged) return; c.tagged = true; addCoins(TAG_COINS, 'Thanks!'); confetti(); box.outerHTML = instaHtml(c); };
+    $('.tagdone', box).onclick = async () => { let c = S.coupons.find(x => x.id === box.dataset.insta); if (!c || c.tagged) return;
+      if (DB) { $('.tagdone', box).disabled = true; if (!await remote('tagged', { id: c.id })) return; c = S.coupons.find(x => x.id === box.dataset.insta); const n = $('#coinN'); if (n) n.textContent = U().coins; toast(`+${TAG_COINS} coins. Thanks!`); }
+      else { c.tagged = true; addCoins(TAG_COINS, 'Thanks!'); }
+      confetti(); box.outerHTML = instaHtml(c); };
   });
 }
 
@@ -419,7 +473,7 @@ function vRun(el) {
   };
   const over = () => {
     st.mode = 'over';
-    const sc = Math.floor(st.score), best = sc > U().best; if (best) { U().best = sc; save(); }
+    const sc = Math.floor(st.score), best = sc > U().best; if (best) { U().best = sc; save(); sendScore(); }
     const rival = nextRival(U().best), rank = 1 + BOARD.run.filter(([, v]) => v > U().best).length;
     $('#ovl').hidden = false;
     $('#ovlMsg').innerHTML = `<b style="font-size:22px">Brain freeze! 🥶</b><div id="runScore">You ran ${sc} m · Level ${st.level}${best ? ' · New best!' : ''}</div>
@@ -470,10 +524,11 @@ function vCoupons(el) {
 }
 function wireCoupons(root) {
   wireInsta(root);
-  $$('[data-redeem]', root).forEach(b => b.onclick = () => {
-    if (!redeem(b.dataset.redeem)) return toast('This coupon has expired');
-    const box = b.closest('.coupon'), c = S.coupons.find(x => x.id === b.dataset.redeem);
-    box.outerHTML = couponHtml(c); toast('Sent to the owner 👍'); render_badge();
+  $$('[data-redeem]', root).forEach(b => b.onclick = async () => {
+    const id = b.dataset.redeem, box = b.closest('.coupon');
+    if (DB) { b.disabled = true; if (!await remote('redeem', { id })) { b.disabled = false; return; } }
+    else if (!redeem(id)) return toast('This coupon has expired');
+    box.outerHTML = couponHtml(S.coupons.find(x => x.id === id)); toast('Sent to the owner 👍'); render_badge();
   });
 }
 const render_badge = () => { const n = myCoupons().filter(c => c.status === 'active').length; const a = $('.tabs a[href="#coupons"]'); if (!a) return; $('.badge', a)?.remove(); if (n) a.insertAdjacentHTML('beforeend', `<span class="badge">${n}</span>`); };
@@ -488,12 +543,13 @@ setInterval(() => {
 
 /* ---------- owner ---------- */
 let pinBuf = '', inv = null, menuSure = null, menuEdit = null;
-const isOwner = () => sessionStorage.getItem(OWNER_KEY) === '1';
+const isOwner = () => DB ? !!sessionStorage.getItem(OWNER_KEY) : sessionStorage.getItem(OWNER_KEY) === '1';
 function renderOwner(app, r) {
   if (!isOwner()) return renderPin(app);
+  if (r === 'home') r = 'owner/requests';
   const tab = r.split('/')[1] || 'requests', pend = pendingCount();
-  app.innerHTML = `<div class="ribbon">DRAFT DEMO · fake customers and prices</div>
-    <div class="otop"><b>🔒 Owner area</b><span><a href="#home" id="oHome">Customer view</a> · <a href="#" id="oOut">Log out</a></span></div>
+  app.innerHTML = `${RIBBON('DRAFT DEMO · fake customers and prices')}
+    <div class="otop"><b>🔒 Owner area</b><span>${DB ? '' : '<a href="#home" id="oHome">Customer view</a> · '}<a href="#" id="oOut">Log out</a></span></div>
     <main id="view"></main>
     <nav class="tabs" aria-label="Owner pages"><a href="#owner/requests" class="${tab === 'requests' ? 'on' : ''}">${ICON.check}Requests${pend ? `<span class="badge" id="pendBadge">${pend}</span>` : ''}</a><a href="#owner/invoices" class="${tab === 'invoices' ? 'on' : ''}">${ICON.bill}Invoices</a><a href="#owner/menu" class="${tab === 'menu' ? 'on' : ''}">${ICON.cup}Menu</a></nav>`;
   $('#oOut').onclick = e => { e.preventDefault(); sessionStorage.removeItem(OWNER_KEY); inv = null; location.hash = '#home'; };
@@ -501,15 +557,18 @@ function renderOwner(app, r) {
 }
 function renderPin(app) {
   pinBuf = '';
-  app.innerHTML = `<div class="ribbon">DRAFT DEMO</div><header class="top"><a class="brand" href="#home">← Customer view</a></header>
-    <main class="center"><img class="mascot-big" style="width:34%" src="img/mascot-walk.png" alt=""><h1>Owner area</h1><p class="muted">Enter your 4-digit PIN.</p>
-    <div class="pin" id="pin"><i></i><i></i><i></i><i></i></div><div class="keys" id="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div>
-    <p class="err" id="pinErr"></p><p class="note">Demo PIN: ${PIN}</p></main>`;
+  app.innerHTML = `${RIBBON('DRAFT DEMO')}${DB ? '' : '<header class="top"><a class="brand" href="#home">← Customer view</a></header>'}
+    <main class="center"><img class="mascot-big" style="width:34%" src="img/mascot-walk.png" alt=""><h1>Owner area</h1><p class="muted">Enter your ${PIN_LEN}-digit PIN.</p>
+    <div class="pin" id="pin">${'<i></i>'.repeat(PIN_LEN)}</div><div class="keys" id="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div>
+    <p class="err" id="pinErr"></p>${DB ? '<p class="note">Forgot it? Ask the person who set up your shop page.</p>' : `<p class="note">Demo PIN: ${PIN}</p>`}</main>`;
   const upd = () => $$('#pin i').forEach((d, i) => d.classList.toggle('f', i < pinBuf.length));
   const press = k => {
-    if (k === '⌫') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+    if (k === '⌫') pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < PIN_LEN) pinBuf += k;
     upd();
-    if (pinBuf.length === 4) {
+    if (pinBuf.length === PIN_LEN && DB) {
+      const typed = pinBuf; $('#pinErr').textContent = 'Checking…';
+      remote('owner', { key: typed }).then(r => { if (r) { sessionStorage.setItem(OWNER_KEY, typed); shown = null; location.hash = '#owner/requests'; render(); } else { pinBuf = ''; upd(); const e = $('#pinErr'); if (e) e.textContent = 'Not accepted. Try again.'; } });
+    } else if (pinBuf.length === PIN_LEN) {
       if (pinBuf === PIN) { sessionStorage.setItem(OWNER_KEY, '1'); location.hash = '#owner/requests'; render(); }
       else { $('#pinErr').textContent = 'Wrong PIN. Try again.'; const p = $('#pin'); p.classList.add('shake'); setTimeout(() => { p.classList.remove('shake'); pinBuf = ''; upd(); }, 400); }
     }
@@ -527,7 +586,10 @@ function oRequests(el) {
       <p class="muted" style="margin:6px 0 12px">${esc(who(c))} · asked ${fmtDate(c.reqAt)} · coupon ends ${fmtDate(c.exp)}</p>
       <div class="row"><button class="btn ok grow" data-act="approved" data-id="${c.id}">✔ Accept</button><button class="btn no grow" data-act="rejected" data-id="${c.id}">✖ Reject</button></div></div>`).join('') : '<div class="empty card">No requests waiting. 🎉</div>'}</div>
     ${done.length ? `<h2>Earlier</h2>${done.map(c => `<div class="card"><div class="row sp"><b>${esc(c.prize)}</b><span class="tag ${c.status}">${c.status === 'approved' ? 'Accepted · use by ' + new Date(c.useBy).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : c.status === 'rejected' ? 'Rejected' : c.late ? 'Not used in time' : 'Expired'}</span></div><div class="muted">${esc(who(c))} · ${esc(c.code)}</div></div>`).join('')}` : ''}`;
-  $$('[data-act]', el).forEach(b => b.onclick = () => { const c = S.coupons.find(x => x.id === b.dataset.id); c.status = b.dataset.act; if (c.status === 'approved') c.useBy = Date.now() + USE_HOURS * 3600e3; save(); toast(c.status === 'approved' ? 'Accepted ✅' : 'Rejected'); render(); });
+  $$('[data-act]', el).forEach(b => b.onclick = async () => { const act = b.dataset.act;
+    if (DB) { b.disabled = true; if (!await remote('decide', { id: b.dataset.id, status: act })) return render(); }
+    else { const c = S.coupons.find(x => x.id === b.dataset.id); c.status = act; if (act === 'approved') c.useBy = Date.now() + USE_HOURS * 3600e3; save(); }
+    toast(act === 'approved' ? 'Accepted ✅' : 'Rejected'); render(); });
 }
 
 /* invoices */
@@ -546,11 +608,15 @@ const invoiceLink = i => {
   return new URL('b/', base).href + '#' + tail;
 };
 const waUrl = i => `https://wa.me/${waNumber(i.phone)}?text=${encodeURIComponent(invoiceText(i))}`;
-function saveInvoice(d, status) {
+async function saveInvoice(d, status) {
   const lines = d.lines.filter(l => l.name.trim() && +l.price >= 0 && +l.qty > 0).map(l => ({ name: l.name.trim(), price: +l.price, qty: +l.qty }));
   if (!d.noPhone && !d.cust.trim()) return { err: 'Add a customer name or number.' };
   if (!lines.length) return { err: 'Add at least one item.' };
   if (!d.noPhone && digits(d.phone).length < 10) return { err: 'Add the customer\'s 10-digit WhatsApp number.' };
+  if (DB) {
+    const r = await remote('saveInvoice', { invoice: { id: d.id, cust: d.cust.trim(), phone: d.noPhone ? '' : digits(d.phone).slice(-10), lines, status } });
+    return r ? { rec: S.invoices.find(x => x.id === r.id) } : { err: 'Not saved. Please try again.' };
+  }
   const rec = { id: d.id || 'INV-' + String(S.nextInv++).padStart(4, '0'), cust: d.cust.trim() || 'Walk-in customer', phone: d.noPhone ? '' : digits(d.phone).slice(-10), lines, total: 0, date: Date.now(), status };
   rec.total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   rec.quote = S.invoices.find(x => x.id === rec.id)?.quote || quoteFor(+rec.id.slice(4));
@@ -582,13 +648,13 @@ function askNumber(typed, done, skip) {
   document.body.appendChild(m);
   $('#pNo').onclick = () => m.remove();
   $('#pSkip').onclick = () => { m.remove(); skip(); };
-  $('form', m).onsubmit = e => {
+  $('form', m).onsubmit = async e => {
     e.preventDefault();
     const name = $('#pName').value.trim(), phone = digits($('#pPhone').value).slice(-10);
     if (!name) return $('#pErr').textContent = 'Type the name.';
     if (phone.length !== 10) return $('#pErr').textContent = 'Type a 10-digit mobile number.';
     let c = S.customers.find(x => x.phone === phone);
-    if (c) toast(`This number is already ${c.name}`); else { c = { name, phone }; S.customers.push(c); save(); toast('Customer saved ✅'); }
+    if (c) toast(`This number is already ${c.name}`); else { if (DB && !await remote('saveCustomer', { name, phone })) return; c = S.customers.find(x => x.phone === phone); if (!c) { c = { name, phone }; S.customers.push(c); save(); } toast('Customer saved ✅'); }
     m.remove(); done(c);
   };
   $(isNum ? '#pName' : '#pPhone').focus();
@@ -607,7 +673,7 @@ function oInvoices(el) {
       <div class="row sp" style="margin-top:10px"><b style="font-size:19px">${rs(i.total)}</b><span class="row"><button class="btn sm yellow" data-edit="${i.id}">Edit</button>${i.phone ? `<button class="btn sm ok" data-send="${i.id}">WhatsApp</button>` : ''}</span></div></div>`).join('') : '<div class="empty card">No invoices yet.</div>'}</div>`;
     $('#newInv').onclick = () => { inv = newDraft(); render(); };
     $$('[data-edit]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.edit); inv = { id: i.id, noPhone: !i.phone, cust: i.cust, phone: i.phone, lines: i.lines.map(l => ({ ...l })) }; render(); });
-    $$('[data-send]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.send); i.status = 'Sent'; save(); window.open(waUrl(i), '_blank'); render(); });
+    $$('[data-send]', el).forEach(b => b.onclick = () => { const i = S.invoices.find(x => x.id === b.dataset.send); i.status = 'Sent'; save(); window.open(waUrl(i), '_blank'); render(); if (DB) remote('sent', { id: i.id }); });
     return;
   }
   const d = inv;
@@ -640,12 +706,18 @@ function oInvoices(el) {
   $$('[data-del]', el).forEach(b => b.onclick = () => { d.lines.splice(+b.dataset.del, 1); render(); });
   $$('[data-add]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.add), ex = d.lines.find(l => l.name === m.name && +l.price === m.price); if (ex) ex.qty = (+ex.qty || 0) + 1; else d.lines.push({ name: m.name, price: m.price, qty: 1 }); render(); });
   $('#addCustom').onclick = () => { d.lines.push({ name: '', price: 0, qty: 1 }); render(); };
-  const doSave = status => { const r = saveInvoice(d, status); if (r.err) { $('#invErr').textContent = r.err; return null; } return r.rec; };
-  $('#saveInv').onclick = () => { if (doSave(d.noPhone ? 'Recorded' : 'Draft')) { toast('Saved ✅'); inv = null; render(); } };
-  $('#sendInv').onclick = () => { const rec = doSave('Sent'); if (rec) { window.open(waUrl(rec), '_blank'); toast('Opening WhatsApp…'); inv = null; render(); } };
+  const doSave = async status => { const r = await saveInvoice(d, status); if (r.err) { $('#invErr').textContent = r.err; return null; } return r.rec; };
+  $('#saveInv').onclick = async () => { if (await doSave(d.noPhone ? 'Recorded' : 'Draft')) { toast('Saved ✅'); inv = null; render(); } };
+  $('#sendInv').onclick = async () => {
+    const tab = DB ? window.open('', '_blank') : null; /* opened during the tap, or the phone blocks it */
+    const rec = await doSave('Sent');
+    if (!rec) return tab?.close();
+    if (tab) tab.location.href = waUrl(rec); else window.open(waUrl(rec), '_blank');
+    toast('Opening WhatsApp…'); inv = null; render(); };
 }
 
 /* menu editor */
+const pushMenu = () => { if (DB) remote('menuSet', { menu: S.menu }); };
 function oMenu(el) {
   const row = m => menuEdit === m.id
     ? `<div class="mrow editing" data-id="${m.id}"><input data-f="name" aria-label="Flavour name" value="${esc(m.name)}"><input data-f="price" aria-label="Price" inputmode="numeric" value="${m.price}"><button class="btn sm ok" data-save="${m.id}">✔ Save</button></div>`
@@ -654,16 +726,19 @@ function oMenu(el) {
     <div class="card" id="menuEd">${S.menu.length ? S.menu.map(row).join('') : '<p class="muted">The menu is empty. Add your first flavour below.</p>'}<div class="err" id="edErr"></div></div>
     <div class="card y"><h3>➕ Add a flavour</h3><label class="f" for="nName">Name</label><input id="nName" placeholder="e.g. Pistachio"><label class="f" for="nPrice">Price (₹)</label><input id="nPrice" inputmode="numeric" placeholder="e.g. 240">
     <div class="err" id="menuErr"></div><button class="btn big" id="addItem">Add to menu</button></div>
-    <div class="card center"><h3>Counter QR code</h3><p class="muted">Customers scan it, type name and number, and they're in.</p><img src="img/shop-qr.png" alt="QR code that opens the shop page" width="220" height="220" style="margin:0 auto 10px"><a class="btn sm yellow" href="img/shop-qr.png" download="shop-qr.png">Download to print</a></div>
-    <p class="note"><a href="#" id="giveSpin">Give today's spin back (demo)</a> · <a href="#" id="resetDemo">Reset all demo data</a></p>`;
-  $('#giveSpin').onclick = e => { e.preventDefault(); Object.values(S.users).forEach(u => u.lastSpin = null); save(); toast('Spin is back ✅'); };
+    <div class="card center"><h3>Counter QR code</h3><p class="muted">Customers scan it, type name and number, and they're in.</p><img src="${DB ? 'img/shop-qr-live.png' : 'img/shop-qr.png'}" alt="QR code that opens the shop page" width="220" height="220" style="margin:0 auto 10px"><a class="btn sm yellow" href="${DB ? 'img/shop-qr-live.png' : 'img/shop-qr.png'}" download="shop-qr.png">Download to print</a></div>
+    ${DB ? '' : `<p class="note"><a href="#" id="giveSpin">Give today's spin back (demo)</a> · <a href="#" id="resetDemo">Reset all demo data</a></p>`}`;
+  if (!DB) $('#giveSpin').onclick = e => { e.preventDefault(); Object.values(S.users).forEach(u => u.lastSpin = null); save(); toast('Spin is back ✅'); };
   $$('[data-edit]', el).forEach(b => b.onclick = () => { menuEdit = b.dataset.edit; menuSure = null; render(); });
-  $$('[data-save]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.save), box = b.closest('.mrow'), n = $('[data-f="name"]', box).value.trim(), p = +$('[data-f="price"]', box).value; if (!n || !(p > 0)) return $('#edErr').textContent = 'A flavour needs a name and a price above 0.'; m.name = n; m.price = p; menuEdit = null; save(); toast('Saved ✅'); render(); });
-  $$('[data-del]', el).forEach(b => b.onclick = () => { if (menuSure === b.dataset.del) { S.menu = S.menu.filter(x => x.id !== b.dataset.del); menuSure = null; save(); toast('Deleted'); } else menuSure = b.dataset.del; render(); });
-  $('#addItem').onclick = () => { const n = $('#nName').value.trim(), p = +$('#nPrice').value; if (!n) return $('#menuErr').textContent = 'Type a flavour name.'; if (!(p > 0)) return $('#menuErr').textContent = 'Type a price above 0.'; S.menu.push({ id: 'm' + (S.nextId++), name: n, price: p }); save(); toast('Added 🍨'); menuSure = null; render(); };
-  $('#resetDemo').onclick = e => { e.preventDefault(); localStorage.removeItem(KEY); sessionStorage.removeItem(OWNER_KEY); inv = null; menuSure = menuEdit = null; location.hash = '#home'; render(); };
+  $$('[data-save]', el).forEach(b => b.onclick = () => { const m = S.menu.find(x => x.id === b.dataset.save), box = b.closest('.mrow'), n = $('[data-f="name"]', box).value.trim(), p = +$('[data-f="price"]', box).value; if (!n || !(p > 0)) return $('#edErr').textContent = 'A flavour needs a name and a price above 0.'; m.name = n; m.price = p; menuEdit = null; save(); pushMenu(); toast('Saved ✅'); render(); });
+  $$('[data-del]', el).forEach(b => b.onclick = () => { if (menuSure === b.dataset.del) { S.menu = S.menu.filter(x => x.id !== b.dataset.del); menuSure = null; save(); pushMenu(); toast('Deleted'); } else menuSure = b.dataset.del; render(); });
+  $('#addItem').onclick = () => { const n = $('#nName').value.trim(), p = +$('#nPrice').value; if (!n) return $('#menuErr').textContent = 'Type a flavour name.'; if (!(p > 0)) return $('#menuErr').textContent = 'Type a price above 0.'; S.menu.push({ id: 'm' + Date.now().toString(36), name: n, price: p }); save(); pushMenu(); toast('Added 🍨'); menuSure = null; render(); };
+  if (!DB) $('#resetDemo').onclick = e => { e.preventDefault(); localStorage.removeItem(KEY); sessionStorage.removeItem(OWNER_KEY); inv = null; menuSure = menuEdit = null; location.hash = '#home'; render(); };
 }
 
 window.__gelato = { slotRoll, WIN_ODDS, get state() { return S; } };
+/* a picture that drops on a weak signal is fetched again (twice at most) */
+document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || !t.src.startsWith('http')) return; const n = +(t.dataset.retry || 0); if (n < 2) { t.dataset.retry = n + 1; setTimeout(() => { t.src = t.src.split('?')[0] + '?r=' + (n + 1); }, 700 * (n + 1)); } }, true);
 load(); render();
+if (DB) { sync(); setInterval(() => { if (!document.hidden) sync(); }, 8000); window.addEventListener('hashchange', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); }); }
 })();
