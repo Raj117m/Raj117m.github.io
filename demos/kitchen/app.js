@@ -1,116 +1,55 @@
-import { makeKitchen, FINISH, LOOKS } from './kitchen3d.js';
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], body = document.body, KEY = 'impossible-kitchen-v1', wide = () => innerWidth >= 900;
-const inr = n => '₹' + Math.round(n).toLocaleString('en-IN'), round = n => Math.round(n / 500) * 500;
+(() => {
+  const $ = s => document.querySelector(s), room = $('#room'), main = $('main'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-aspect-ratio: 1/1)');
+  // what each touch gives: the photo, the words, a made-up price
+  const GIVE = {
+    wall: [['light', 'Closed cupboards, light under them.', 98000], ['reach', 'Shelves your mother can reach.', 62000], ['smoke', 'A chimney that takes the smoke.', 132000]],
+    stone: [['light', 'White stone that wipes clean.', 46000], ['reach', 'Speckled stone. Crumbs vanish.', 41000], ['smoke', 'Dark stone, cool to the touch.', 52000]],
+    doors: [['light', 'Flat doors. Nothing to catch.', 74000], ['reach', 'Drawers that come to you.', 108000], ['smoke', 'Black doors, quiet hinges.', 81000]] };
+  const HINT = { p: { wall: [.24, .33], stone: [.62, .63], doors: [.42, .78] }, l: { wall: [.17, .27], stone: [.62, .63], doors: [.42, .8] } };
+  const CUT = { p: { wall: [.155, .594], stone: [.594, .669], doors: [.669, .907] }, l: { wall: [0, .594], stone: [.594, .666], doors: [.666, .981] } };
+  const at = { wall: -1, stone: -1, doors: -1 }, img = {}, busy = {}; let sum = 0, count;
+  const side = () => wide.matches ? 'l' : 'p', url = n => `img/${n}-${side()}.webp`;
+  const load = n => { const q = n + side(); if (!img[q]) { img[q] = new Image(); img[q].src = url(n); } return img[q]; };
+  const parts = Object.fromEntries(Object.keys(GIVE).map(p => [p, $(`.part[data-p=${p}]`)]));
 
-/* ---------- made-up price list: what the customer pays, and what it costs the shop ---------- */
-const RATE = { base: { ivory: 0, clay: 2500, sage: 2500, night: 4000, oak: 9000, walnut: 13000 }, top: { quartz: 5200, terrazzo: 4300, granite: 3600 }, tile: { square: 210, stack: 260, stone: 420 } };
-const NAME = { base: { ivory: 'Ivory', clay: 'Clay', sage: 'Sage', night: 'Night', oak: 'Oak', walnut: 'Walnut' }, top: { quartz: 'White quartz', terrazzo: 'Terrazzo', granite: 'Dark granite' }, tile: { square: 'Handmade cream', stack: 'Stacked green', stone: 'Stone slab' } };
-const LIFE = [
-  { id: 'lower', t: 'My mother cooks too', done: 'Lower shelves, easy drawers', re: /mother|mum|mom|mummy|\bmaa?\b|parent|grand|elder|old(er)? people|short|reach|lower|knee|back pain|bend/ },
-  { id: 'light', t: 'It’s too dark', done: 'Bigger window, brighter lights', re: /dark|dull|gloom|light|bright|sun/ },
-  { id: 'fry', t: 'We fry a lot', done: 'Wide, strong chimney', re: /fry|fried|oil|smok|smell|tadka|chimney|grease/ },
-  { id: 'store', t: 'No space for anything', done: 'Tall store unit', re: /space|stor(e|age)|clutter|mess|dabba|ration|cupboard|tidy/ },
-  { id: 'two', t: 'Two of us cook', done: 'Second counter to stand at', re: /two of|together|both|wife|husband|second counter|island|breakfast|kids?|homework/ }];
-const DAY = [[6, 8.5, '“Tiffin at seven. The sun is already on the counter.”'], [8.5, 11, '“Everyone has left. Tea, and five quiet minutes.”'], [11, 15.5, '“Lunch for four. Bright enough to see the dal.”'], [15.5, 18.4, '“The evening sun comes in low and gold.”'], [18.4, 20.5, '“Dinner. The lights under the shelves take over.”'], [20.5, 23, '“One last glass of water. Only the small lights on.”']];
+  function hint() { const p = Object.keys(at).find(q => at[q] < 0), r = $('.ring'); room.classList.toggle('hint', !!p); if (p) { const [x, y] = HINT[side()][p]; r.style.left = x * 100 + '%'; r.style.top = y * 100 + '%'; } }
+  function money(to) { const a = sum, t0 = performance.now(), d = still ? 1 : 650; sum = to; cancelAnimationFrame(count); (function f(t) { const q = Math.max(0, Math.min(1, (t - t0) / d)), v = a + (to - a) * (1 - Math.pow(1 - q, 4)); $('#cost').textContent = '₹' + (q < 1 ? Math.round(v / 1000) * 1000 : to).toLocaleString('en-IN'); if (q < 1) count = requestAnimationFrame(f); })(t0); }
+  function say(s) { const l = $('#line'); l.textContent = s; l.classList.remove('new'); void l.offsetWidth; l.classList.add('new'); }
 
-let st = { width: 10, lower: 0, light: 0, fry: 0, store: 0, two: 0, base: 'oak', upper: 'ivory', top: 'quartz', tile: 'square', h: 9 }, k, items = [], scene = 'photo', tab = 'life', share = true, log = [];
-const chan = 'BroadcastChannel' in window ? new BroadcastChannel(KEY) : null, tell = (e, d) => { if (!share || body.classList.contains('family')) return; log.push({ e, d, t: Date.now() }); log = log.slice(-120); keep(); };
-function keep() { try { localStorage.setItem(KEY, JSON.stringify({ st, log, share, total: bill().total })); } catch { } chan && chan.postMessage(1); }
-function saved() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+  async function change(p, x, y) {
+    if (busy[p]) return; busy[p] = true; at[p] = (at[p] + 1) % GIVE[p].length;
+    const [n, words] = GIVE[p][at[p]], pic = load(n); say(words); money(Object.keys(at).reduce((s, q) => s + (at[q] < 0 ? 0 : GIVE[q][at[q]][2]), 0)); hint(); if (navigator.vibrate) navigator.vibrate(12);
+    try { await pic.decode(); } catch { }
+    const i = pic.cloneNode(); i.alt = ''; i.draggable = false; parts[p].append(i);
+    const b = room.getBoundingClientRect(), R = Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)) + 20, c = r => `circle(${r}px at ${x}px ${y}px)`;
+    const a = i.animate([{ clipPath: c(0) }, { clipPath: c(R * .28), offset: .3 }, { clipPath: c(R) }], { duration: still ? 1 : 950, easing: 'cubic-bezier(.3,.5,.3,1)', fill: 'forwards' });
+    try { await a.finished; } catch { } i.style.clipPath = 'none'; a.cancel(); while (parts[p].firstChild !== i) parts[p].firstChild.remove(); busy[p] = false; finish();
+  }
+  function finish() {
+    if (Object.values(at).some(v => v < 0)) return; const n = GIVE.wall[at.wall][0], d = $('#dawn'); d.style.clipPath = side() === 'p' ? 'polygon(0 0,100% 0,100% 15.5%,0 15.5%,0 90.7%,100% 90.7%,100% 100%,0 100%)' : 'inset(98.1% 0 0 0)';
+    if (d.dataset.n !== n + side()) { d.src = url(n); d.dataset.n = n + side(); } main.classList.add('done'); document.body.classList.add('done'); $('h1').textContent = 'Nothing left to hate.';
+  }
 
-/* ---------- price ---------- */
-function bill(s = st, list = items) {
-  const ft = s.width, has = q => list.some(i => i.k === q), n = q => list.filter(i => i.k === q).length, B = RATE.base, L = []; const add = (kk, name, amt, cost, note) => amt > 0 && L.push({ k: kk, n: name, a: round(amt), c: round(cost), note });
-  add('doors', 'Lower cabinets', n('doors') * (11500 + B[s.base]), n('doors') * (7600 + B[s.base] * .66), `${n('doors')} cabinet${n('doors') > 1 ? 's' : ''}, ${NAME.base[s.base].toLowerCase()} doors`); add('drawers', 'Pull-out drawers', n('drawers') * (17500 + B[s.base]), n('drawers') * (11600 + B[s.base] * .66), `${n('drawers')} set${n('drawers') > 1 ? 's' : ''}, soft-close runners`);
-  add('upper', 'Wall cabinets', n('upper') * (9000 + B[s.upper] * .8), n('upper') * (6000 + B[s.upper] * .52), `${n('upper')} cabinet${n('upper') > 1 ? 's' : ''}, ${NAME.base[s.upper].toLowerCase()} doors`); add('top', 'Stone worktop', (ft - (s.store ? 2 : 0) + (s.two ? 4.5 : 0)) * RATE.top[s.top], (ft + (s.two ? 4.5 : 0)) * RATE.top[s.top] * .7, NAME.top[s.top]); add('tile', 'Wall tiles', ft * 4 * RATE.tile[s.tile], ft * 4 * RATE.tile[s.tile] * .74, NAME.tile[s.tile]);
-  add('sink', 'Sink and tap', 14500, 10800, 'Steel sink, brass-finish tap'); add(has('hoodbig') ? 'hoodbig' : 'hood', has('hoodbig') ? 'Strong wide chimney' : 'Slim chimney', has('hoodbig') ? 34000 : 21000, has('hoodbig') ? 26500 : 16200, has('hoodbig') ? '90 cm, for daily frying' : '60 cm'); add('led', 'Lights under cabinets', 6500 + (s.light ? 5500 : 0), 3900 + (s.light ? 3200 : 0), s.light ? 'Brighter strips' : 'Warm strips');
-  if (has('tall')) add('tall', 'Tall store unit', 52000 + B[s.base] * 1.6, 35500 + B[s.base], 'Holds a month of ration'); if (has('second')) add('second', 'Second counter', 44000 + B[s.base] * 1.5, 30500 + B[s.base], '4.5 ft, open on both sides'); if (s.light) add('win', 'Wider window opening', 18000, 13500, 'Needs a site check first'); add('fit', 'Delivery and fitting', 1800 * ft, 1350 * ft, 'Three days, own team');
-  return { L, total: L.reduce((a, b) => a + b.a, 0), cost: L.reduce((a, b) => a + b.c, 0) };
-}
-let shown = 0; function count(to) { const a = shown, t0 = performance.now(), d = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700; (function f(n) { const p = Math.min(1, (n - t0) / d), e = 1 - Math.pow(1 - p, 4); shown = a + (to - a) * e; $('#rs').textContent = inr(p < 1 ? round(shown) : to); if (p < 1) requestAnimationFrame(f); })(t0); }
-let before = 0; function apply(line) {
-  items = k.build({ width: st.width * .3048, lower: !!st.lower, light: !!st.light, fry: !!st.fry, store: !!st.store, two: !!st.two }); k.setHour(k.hour); const b = bill(); count(b.total); const d = b.total - before; if (line) $('#why').innerHTML = `${line}${before && d ? ` <em>${d > 0 ? '+' : '−'}${inr(Math.abs(d))}</em>` : ''}`; before = b.total; paint(b); keep();
-}
-function paint(b = bill()) {
-  $('#bill').innerHTML = b.L.map(i => `<li><span>${i.n}</span><b>${inr(i.a)}</b><small>${i.note}</small></li>`).join(''); $$('#chips button').forEach(c => c.setAttribute('aria-pressed', !!st[c.dataset.id])); $$('#samples button').forEach(c => c.setAttribute('aria-pressed', st[c.dataset.r] === c.dataset.n)); $('#wOut').textContent = st.width + ' ft'; $('#width').value = st.width; if (tab === 'apart') tags();
-}
+  document.querySelectorAll('.spot').forEach(s => s.addEventListener('click', e => { const b = room.getBoundingClientRect(), h = HINT[side()][s.dataset.p], real = e.clientX || e.clientY; change(s.dataset.p, real ? e.clientX - b.left : h[0] * b.width, real ? e.clientY - b.top : h[1] * b.height); }));
+  const past = v => main.classList.toggle('past', v), H = $('#hold');
+  H.addEventListener('pointerdown', e => { H.setPointerCapture(e.pointerId); past(true); }); for (const ev of ['pointerup', 'pointercancel', 'blur', 'keyup']) H.addEventListener(ev, () => past(false));
+  H.addEventListener('keydown', ev => { if ([' ', 'Enter'].includes(ev.key)) past(true); }); H.addEventListener('contextmenu', e => e.preventDefault());
 
-/* ---------- saying it ---------- */
-$('#chips').innerHTML = LIFE.map(l => `<li><button data-id="${l.id}" aria-pressed="false">${l.t}</button></li>`).join('');
-function life(id, on = !st[id]) { const l = LIFE.find(x => x.id === id); st[id] = +on; tell(on ? 'said' : 'unsaid', l.t); if (id === 'light' && on && st.base === 'night') { st.base = 'oak'; k.finish('base', 'base', 'oak'); } apply(on ? l.done : 'Changed back'); focusOn(id, on); return l; }
-function focusOn(id, on) { if (!on) return k.look({ zoom: 1, tx: 0, ty: 1.13, yaw: -.2, pitch: .13 }); const d = k.dims; k.look({ lower: { zoom: 1.14, tx: 0, ty: 1.02, yaw: .22, pitch: .07 }, light: { zoom: 1.16, tx: d.xs * .6, ty: 1.3, yaw: .12, pitch: .06 }, fry: { zoom: 1.22, tx: d.xh * .55, ty: 1.3, yaw: -.26, pitch: .05 }, store: { zoom: 1.06, tx: -d.w * .12, ty: 1.13, yaw: .3, pitch: .12 }, two: { zoom: .98, tx: .12, ty: 1.05, yaw: -.42, pitch: .3 } }[id]); }
-$('#chips').onclick = e => { const b = e.target.closest('button'); if (b) life(b.dataset.id); };
-const COLOUR = [[/walnut|dark wood/, 'walnut'], [/oak|wood/, 'oak'], [/green|sage/, 'sage'], [/black|night/, 'night'], [/white|cream|ivory|lighter colou?r/, 'ivory'], [/red|clay|terracotta/, 'clay']];
-function understand(text) {
-  const s = text.toLowerCase(), done = []; let what = LIFE.filter(l => l.re.test(s) && !(l.id === 'light' && /light (green|wood|colou?r)/.test(s)) && !(l.id === 'lower' && !/lower|reach|short|bend|knee|back/.test(s) && !/mother|mum|mom|maa?\b|parent|grand|elder|old/.test(s))); const c = COLOUR.find(([r]) => r.test(s)), ft = s.match(/(\d+(?:\.\d+)?)\s*(?:ft|feet|foot)/);
-  if (ft) { st.width = Math.min(13, Math.max(8, Math.round(ft[1] * 2) / 2)); done.push(`${st.width} ft wall`); } if (c && !/too (dark|black)/.test(s)) { setFinish('base', c[1]); done.push(`${NAME.base[c[1]]} doors`); } for (const l of what) { st[l.id] = 1; tell('said', l.t); done.push(l.done); if (l.id === 'light' && st.base === 'night') setFinish('base', 'oak'); }
-  if (!done.length) { toast('I did not catch that. Try “we fry a lot” or “12 feet, green”.'); tell('missed', text.slice(0, 60)); return; } apply(done.join('. ') + '.'); if (what.length === 1) focusOn(what[0].id, true); else k.look({ zoom: 1, tx: 0, ty: 1.13, yaw: .24, pitch: .15 });
-}
-$('#ask').onsubmit = e => { e.preventDefault(); const i = $('#said'); understand(i.value || i.placeholder); i.blur(); i.value = ''; };
-$('#width').oninput = e => { st.width = +e.target.value; $('#wOut').textContent = st.width + ' ft'; }; $('#width').onchange = () => { apply(`Fitted to ${st.width} ft`); tell('size', st.width + ' ft'); };
+  async function picture() {                                                      // her own mix, as one photo
+    const s = side(), base = load('before'); await base.decode(); const W = base.naturalWidth, h = base.naturalHeight, foot = Math.round(h * .1), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = h + foot;
+    const all = load(GIVE.wall[at.wall][0]); await all.decode(); g.drawImage(all, 0, 0); for (const p in CUT[s]) { const i = load(GIVE[p][at[p]][0]); await i.decode(); const [a, b] = CUT[s][p].map(v => Math.round(v * h)); g.drawImage(i, 0, a, W, b - a, 0, a, W, b - a); }
+    g.fillStyle = '#1a1917'; g.fillRect(0, h, W, foot); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `700 ${foot * .36}px Manrope,sans-serif`; g.fillText('Rough price ₹' + sum.toLocaleString('en-IN'), W * .04, h + foot / 2);
+    return new File([await new Promise(r => c.toBlob(r, 'image/jpeg', .9))], 'my-kitchen.jpg', { type: 'image/jpeg' });
+  }
+  let ready = null; $('#send').addEventListener('pointerdown', () => { ready = picture(); });
+  $('#send').addEventListener('click', async () => {
+    const f = await (ready || picture()); ready = null;
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'This could be our kitchen. What do you think?' }); return; } } catch (err) { if (err.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say('Picture saved. Send it to them.');
+  });
+  $('#shop').onclick = () => $('#sheet').showModal();
 
-/* ---------- materials ---------- */
-const SETS = [['base', 'base', 'Lower doors', Object.keys(NAME.base)], ['upper', 'base', 'Upper doors', Object.keys(NAME.base)], ['top', 'top', 'Worktop', Object.keys(NAME.top)], ['tile', 'tile', 'Tiles', Object.keys(NAME.tile)]], SW = { ivory: '#e6dcc8', clay: '#a4553a', sage: '#8c9a80', night: '#1f1f20', oak: 'repeating-linear-gradient(92deg,#c79f6d 0 6px,#bb915d 7px 9px,#d2ad7d 11px 16px)', walnut: 'repeating-linear-gradient(92deg,#6b4428 0 5px,#59361e 6px 9px,#7a5233 11px 15px)', quartz: 'radial-gradient(circle at 30% 40%,#fff,#e7e2d8 60%)', terrazzo: 'radial-gradient(#b86a48 12%,transparent 13%) 0 0/17px 19px,radial-gradient(#3f4642 10%,transparent 11%) 8px 5px/21px 15px,#e5ddcf', granite: 'radial-gradient(#6a6764 8%,transparent 9%) 0 0/7px 9px,#2a2a2b', square: 'linear-gradient(#cfc6b5 2px,transparent 2px) 0 0/17px 17px,linear-gradient(90deg,#cfc6b5 2px,#efe8da 2px) 0 0/17px 17px', stack: 'linear-gradient(#b7b8a8 2px,transparent 2px) 0 0/26px 13px,linear-gradient(90deg,#b7b8a8 2px,#dfe0d2 2px) 0 0/26px 13px', stone: 'linear-gradient(120deg,#4a4643,#6d655e 45%,#3d3936)' };
-$('#samples').innerHTML = SETS.map(([r, kind, n, o]) => `<div class="set"><span>${n}</span><div>${o.map(x => `<button data-r="${r}" data-kind="${kind}" data-n="${x}" style="background:${SW[x]}" aria-label="${n}: ${NAME[kind][x]}" aria-pressed="false"></button>`).join('')}</div></div>`).join('');
-function setFinish(role, name, at) { const kind = role === 'upper' ? 'base' : role; if (st[role] === name) return; st[role] = name; k.finish(role, kind, name, at); tell('touch', `${role === 'base' ? 'lower doors' : role === 'upper' ? 'upper doors' : role === 'top' ? 'worktop' : 'tiles'}: ${NAME[kind][name]}`); }
-$('#samples').onclick = e => { const b = e.target.closest('button'); if (!b) return; setFinish(b.dataset.r, b.dataset.n); apply(`${NAME[b.dataset.kind][b.dataset.n]}`); };
-
-/* ---------- tabs ---------- */
-function open(t) { tab = t; $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); $$('.pane').forEach(p => p.hidden = p.id !== t); $('#tags').classList.toggle('on', t === 'apart'); $('#total').setAttribute('aria-expanded', t === 'apart'); k.setExplode(t === 'apart' ? 1 : 0); if (t === 'apart') { if (k.hour > 17 || k.hour < 8) { k.slideHour(10); $('#time').value = 10; } k.look({ zoom: .8, yaw: .42, pitch: .2, tx: 0, ty: 1.2 }); tags(); tell('opened', 'the price, part by part'); } else k.look({ zoom: 1, tx: 0, ty: 1.13, yaw: -.2, pitch: .13 }); if (t === 'day') { k.slideHour(+$('#time').value); time(); tell('opened', 'a day in this kitchen'); } }
-$('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.tab); }; $('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const B = $$('.tabs button'), n = B[(B.indexOf(document.activeElement) + d + B.length) % B.length]; n.focus(); open(n.dataset.tab); } };
-$('#total').onclick = () => open(tab === 'apart' ? 'life' : 'apart');
-function time() { const h = +$('#time').value, H = Math.floor(h), m = Math.round((h - H) * 60); $('#tOut').textContent = `${(H + 11) % 12 + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${H < 12 ? 'am' : 'pm'}`; $('#dayLine').textContent = DAY.find(d => h >= d[0] && h < d[1])[2]; st.h = h; }
-$('#time').oninput = () => { k.setHour(+$('#time').value); time(); };
-function tags() { const b = bill(), box = $('#tags'); box.innerHTML = b.L.filter(i => !['fit', 'win'].includes(i.k)).map(i => `<span data-k="${i.k}">${i.n}<b>${inr(i.a)}</b></span>`).join(''); }
-function follow() {
-  if (tab !== 'apart') return; const L = k.labels(), used = [], W = wide() ? innerWidth - 404 : innerWidth, H = wide() ? innerHeight : $('#panel').getBoundingClientRect().top; $$('#tags span').forEach(s => { const l = L.find(x => x.k === s.dataset.k); if (!l) { s.style.opacity = 0; return; } const w = s.offsetWidth, h = s.offsetHeight; let x = Math.min(W - w - 8, Math.max(8, l.at[0] - w / 2)), y = Math.min(H - h - 8, Math.max(64, l.at[1] - h / 2)), n = 0; while (n++ < 14 && used.some(u => x < u[0] + u[2] + 4 && x + w + 4 > u[0] && y < u[1] + u[3] + 4 && y + h + 4 > u[1])) y += 14 * (n % 2 ? n : -n); const ok = y > 60 && y < H - h - 4 && !used.some(u => x < u[0] + u[2] && x + w > u[0] && y < u[1] + u[3] && y + h > u[1]); s.style.opacity = ok ? 1 : 0; if (ok) used.push([x, y, w, h]); s.style.transform = `translate(${x}px,${y}px)`; });
-}
-
-/* ---------- the photo ---------- */
-let cut = 100, played = false; const setCut = v => { cut = Math.min(100, Math.max(0, v)); $('#photo').style.setProperty('--cut', cut + '%'); $('#blade').setAttribute('aria-valuenow', Math.round(cut)); $('.say h1').textContent = cut > 45 ? 'This is Priya’s kitchen today.' : 'This is the one she asked for.'; $('.say p').textContent = cut > 45 ? 'Slide the ball.' : 'Same room. Same window.'; };
-{ let on = false; const move = e => on && setCut(e.clientX / innerWidth * 100); $('#photo').addEventListener('pointerdown', e => { if (e.target.closest('.go')) return; on = true; played = true; glides++; $('#photo').setPointerCapture(e.pointerId); move(e); }); $('#photo').addEventListener('pointermove', move); $('#photo').addEventListener('pointerup', () => { on = false; if (cut < 45) tell('looked', 'the photo of her own kitchen'); }); $('#blade').onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[e.key]; if (d) { played = true; glides++; setCut(cut + d); e.preventDefault(); } }; }
-function photoLook(n) { const i = $('#pNew'); i.src = `img/after-${n}.jpg`; i.alt = `The same kitchen in the ${n} look`; $$('[data-photo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.photo === n)); body.dataset.look = n; }
-$('.three').onclick = e => { const b = e.target.closest('button'); if (!b) return; played = true; photoLook(b.dataset.photo); glide(8); }; let glides = 0; function glide(to, ms = 900) { const mine = ++glides, a = cut, t0 = performance.now(); (function f(n) { const p = Math.min(1, (n - t0) / ms), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; if (mine !== glides) return; setCut(a + (to - a) * e); if (p < 1 && scene === 'photo') requestAnimationFrame(f); })(t0); }
-function go(s) { scene = s; body.dataset.scene = s; k.inset(s === 'photo' || body.classList.contains('family') ? { r: 0, b: body.classList.contains('family') && !wide() ? $('#reply').offsetHeight : 0, t: 40 } : wide() ? { r: 404, b: 0, t: 40 } : { r: 0, b: $('#panel').offsetHeight - 8, t: 46 }); }
-$('#enter').onclick = () => { const l = LOOKS[body.dataset.look || 'oak']; for (const r in l) { st[r] = l[r]; k.finish(r, r === 'upper' ? 'base' : r, l[r]); } apply(`${{ oak: 'Oak', sage: 'Sage', night: 'Night' }[body.dataset.look || 'oak']} look, 10 ft wall`); go('table'); k.look({ yaw: .5, pitch: .3, zoom: .8 }); setTimeout(() => k.look({ yaw: -.2, pitch: .13, zoom: 1 }), 350); tell('chose', (body.dataset.look || 'oak') + ' look'); };
-
-/* ---------- not sure yet: find the reason, answer that reason ---------- */
-$('#notsure').onclick = () => { $('#doubt').showModal(); }; $('#doubt').onclose = () => { const v = $('#doubt').returnValue, words = { see: 'I can’t picture it at home', suit: 'Will it suit my family?', cost: 'Why does it cost this much?', family: 'My family has to see it' }[v]; if (!v) return; tell('doubt', words); $('#doubt').returnValue = '';
-  if (v === 'see') { const near = { oak: 'oak', walnut: 'oak', ivory: 'oak', clay: 'oak', sage: 'sage', night: 'night' }[st.base]; photoLook(near); setCut(100); go('photo'); setTimeout(() => glide(6, 2200), 700); }
-  if (v === 'suit') { open('day'); const T0 = $('#time'); let h = 6.5; const id = setInterval(() => { h += .25; T0.value = h; k.setHour(h); time(); if (h >= 21.5) clearInterval(id); }, 110); T0.addEventListener('pointerdown', () => clearInterval(id), { once: true }); }
-  if (v === 'cost') open('apart'); if (v === 'family') $('#fam').showModal(); };
-$('#home').onclick = () => $('#fam').showModal();
-const pack = extra => btoa(JSON.stringify({ w: st.width, l: [st.lower, st.light, st.fry, st.store, st.two], f: [st.base, st.upper, st.top, st.tile], ...extra })).replace(/=+$/, ''), link = (h, extra) => location.href.split('#')[0] + '#' + h + '=' + pack(extra);
-$('#fam').onclose = async () => { const v = $('#fam').returnValue; $('#fam').returnValue = ''; if (!v) return; const u = link('family'); if (v === 'see') { window.open(u, '_blank'); return; } tell('family', 'a link was made for the family'); if (v === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent('This could be our kitchen. Walk around it and tell me what you think: ' + u), '_blank', 'noopener'); else try { await navigator.clipboard.writeText(u); toast('Link copied'); } catch { prompt('Copy this link', u); } };
-const VOTE = ['The colours', 'The layout', 'The storage'];
-function family(d) { body.classList.add('family'); $('#reply').hidden = false; const a = {}; $('#votes').innerHTML = VOTE.map((v, i) => `<div>${v}<button data-i="${i}" data-v="yes">Love it</button><button data-i="${i}" data-v="change">Change it</button></div>`).join(''); $('#votes').onclick = e => { const b = e.target.closest('button'); if (!b) return; a[b.dataset.i] = b.dataset.v; $$(`#votes [data-i="${b.dataset.i}"]`).forEach(x => x.setAttribute('aria-pressed', x === b)); }; $('#answer').onclick = () => { const n = Object.keys(a).length; if (!n) return toast('Pick at least one answer'); window.open('https://wa.me/?text=' + encodeURIComponent('Our kitchen: ' + VOTE.map((v, i) => a[i] ? `${v.toLowerCase()}, ${a[i] === 'yes' ? 'love it' : 'change it'}` : '').filter(Boolean).join('; ') + '.'), '_blank', 'noopener'); }; }
-
-/* ---------- salesperson ---------- */
-const WHY = { 'I can’t picture it at home': ['She can’t picture it at home.', 'Open the photo of her kitchen and slide it slowly. Say nothing for ten seconds.'], 'Will it suit my family?': ['She is thinking about her family.', 'Play the day from morning to night. Ask who cooks at each hour.'], 'Why does it cost this much?': ['She doesn’t see where the money goes.', 'Pull the kitchen apart. Let her hold the drawer runner, then a cheap one.'], 'My family has to see it': ['Someone at home decides with her.', 'Send the family link now, and offer Sunday for everyone together.'] };
-function staff() {
-  const d = saved(), L = d.log || [], m = $('#staff'); if (d.share === false) { m.innerHTML = '<h1 class="lead">Priya is not sharing.</h1><p class="under">She turned it off. Ask her, the old way.</p>'; return; }
-  if (!L.length) { m.innerHTML = '<h1 class="lead">Priya has not started.</h1><p class="under">Go to Customer and change the kitchen. This page fills up by itself, even on another tab.</p>'; return; }
-  const doubt = [...L].reverse().find(x => x.e === 'doubt'), price = L.filter(x => x.d === 'the price, part by part').length, cols = {}; L.filter(x => x.e === 'touch').forEach(x => cols[x.d] = (cols[x.d] || 0) + 1); const fav = Object.entries(cols).sort((a, b) => b[1] - a[1])[0], said = [...new Set(L.filter(x => x.e === 'said').map(x => x.d))].filter(x => LIFE.some(l => l.t === x && d.st[l.id]));
-  const [h, act, sure] = doubt ? [...WHY[doubt.d], 'She said so herself.'] : price > 1 ? [WHY['Why does it cost this much?'][0], WHY['Why does it cost this much?'][1], `A guess: she opened the price ${price} times.`] : fav && fav[1] > 1 ? [`She keeps coming back to one thing.`, `Put a real sample in her hand: ${fav[0]}.`, `A guess: she picked it ${fav[1]} times.`] : ['She is still exploring.', said.length ? `Ask about this first: “${said[0]}”.` : 'Ask who cooks at home, and wait.', 'Too early to guess what holds her back.'];
-  const b = bill(d.st, items); m.innerHTML = `<h1 class="lead">${h}</h1><p class="under"><b>${act}</b></p><p class="note">${sure}</p><div class="cols"><section><h2>What Priya told us</h2><ul>${(said.length ? said.map(x => `<li><span>“${x}”</span><span>${LIFE.find(l => l.t === x).done}</span></li>`) : ['<li><span>Nothing yet</span><span></span></li>']).join('')}<li><span>Lower doors</span><span>${NAME.base[d.st.base]}</span></li><li><span>Worktop</span><span>${NAME.top[d.st.top]}</span></li><li><span>Opened the price</span><span>${price} ${price === 1 ? 'time' : 'times'}</span></li></ul></section><section class="money"><h2>Only you see this</h2><b>${inr(b.total)}</b><small>her rough price</small><b style="margin-top:14px;color:#ff9a51">${inr(b.total - b.cost)}</b><small>left for the shop, on made-up costs</small><p class="note">Check the site and measure before giving a final price. She knows the shop can see her choices, and can switch it off.</p></section></div>`;
-}
-
-/* ---------- owner ---------- */
-const own = { walk: 40, buy: 8, more: 2, keep: 40 };
-function owner() {
-  $('#owner').innerHTML = `<h1 class="lead">What are two more kitchens worth?</h1><p class="under">Same people walking in. More of them saying yes. Put in your own numbers.</p><div class="calc"><div>${[['walk', 'People who walk in, a month', 5, 150, 5], ['buy', 'Kitchens you sell now', 1, 40, 1], ['more', 'Extra kitchens sold', 1, 10, 1], ['keep', 'You keep from one kitchen', 10, 150, 5]].map(([i, t, a, b, s]) => `<label class="range">${t}<output id="o-${i}"></output><input type="range" data-o="${i}" min="${a}" max="${b}" step="${s}" value="${own[i]}"></label>`).join('')}</div><div><p class="big" id="oBig"></p><p class="under" id="oLine"></p></div></div><p class="note" style="margin-top:34px">The starting numbers are examples, not results. Nobody can promise the extra sales; a free trial month with your own count shows whether they come.</p>`;
-  const f = () => { own.buy = Math.min(own.buy, own.walk); $('[data-o=buy]').value = own.buy; $('#o-walk').textContent = own.walk; $('#o-buy').textContent = own.buy; $('#o-more').textContent = '+' + own.more; $('#o-keep').textContent = inr(own.keep * 1000); $('#oBig').textContent = inr(own.more * own.keep * 1000); const r = (n, d) => Math.round(n / d * 100), over = own.buy + own.more > own.walk; $('#oLine').textContent = over ? 'That is more buyers than visitors. Lower one of them.' : `more in the shop each month. From ${r(own.buy, own.walk)} in 100 visitors buying, to ${r(own.buy + own.more, own.walk)}. At ₹10,000 a month, one extra kitchen every ${Math.max(1, Math.floor(own.keep / 10))} ${Math.floor(own.keep / 10) > 1 ? 'months' : 'month'} pays for it.`; }; $('#owner').oninput = e => { own[e.target.dataset.o] = +e.target.value; f(); }; f();
-}
-function role(r) { $$('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === r)); for (const x of ['table', 'staff', 'owner']) $('#' + x).hidden = x !== r; if (r === 'staff') staff(); if (r === 'owner') owner(); if (r === 'table') k.refresh(); }
-$('nav').onclick = e => { const b = e.target.closest('button'); if (b) role(b.dataset.role); }; chan && (chan.onmessage = () => { if (!$('#staff').hidden) staff(); });
-$('#share').onclick = () => { share = !share; if (!share) log = []; $('#share').textContent = share ? 'Stop sharing' : 'Share again'; $('#share').setAttribute('aria-pressed', share); $('.open span').textContent = share ? 'The shop sees your picks, to help you.' : 'Not shared. What was shared is deleted.'; keep(); };
-let tt; function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
-
-/* ---------- start ---------- */
-try { k = makeKitchen($('#k'), { keep: /shot/.test(location.search) }); } catch { document.body.innerHTML = '<p style="padding:40px;font-size:20px">This phone cannot draw 3D pictures. Please open the link on a newer phone or laptop.</p>'; throw 0; }
-window.__k = k; k.onFrame = follow; k.onTap = (r, at) => { if (!['base', 'upper', 'top', 'tile'].includes(r) || body.classList.contains('family')) return; const kind = r === 'upper' ? 'base' : r, o = Object.keys(NAME[kind]), n = o[(o.indexOf(st[r]) + 1) % o.length]; setFinish(r, n, at); apply(NAME[kind][n]); };
-$('#k').onkeydown = e => { const v = k.view, d = { ArrowLeft: { yaw: v.yaw - .2 }, ArrowRight: { yaw: v.yaw + .2 }, ArrowUp: { pitch: Math.min(.5, v.pitch + .1) }, ArrowDown: { pitch: Math.max(0, v.pitch - .1) } }[e.key]; if (d) { k.look(d); e.preventDefault(); } };
-const fromLink = location.hash.match(/^#family=(.+)/); if (fromLink) try { const d = JSON.parse(atob(fromLink[1])), ok = (q, v, z) => v in NAME[q] ? v : z; [st.lower, st.light, st.fry, st.store, st.two] = d.l.map(x => +!!x); st.width = Math.min(13, Math.max(8, +d.w || 10)); st.base = ok('base', d.f[0], 'oak'); st.upper = ok('base', d.f[1], 'ivory'); st.top = ok('top', d.f[2], 'quartz'); st.tile = ok('tile', d.f[3], 'square'); family(d); } catch { toast('This link is broken. Ask for it again.'); }
-for (const r of ['base', 'upper', 'top', 'tile']) k.finish(r, r === 'upper' ? 'base' : r, st[r]);
-items = k.build({ width: st.width * .3048, lower: !!st.lower, light: !!st.light, fry: !!st.fry, store: !!st.store, two: !!st.two }); k.setHour(9); before = shown = bill().total; $('#rs').textContent = inr(before); paint(); time(); go(fromLink ? 'table' : 'photo'); addEventListener('resize', () => go(scene)); addEventListener('hashchange', () => location.reload());
-if (!fromLink) { try { localStorage.removeItem(KEY); } catch { } setCut(100); setTimeout(() => !played && scene === 'photo' && glide(58, 1100), 900); setTimeout(() => !played && scene === 'photo' && glide(82, 800), 2300); }
+  function start() { $('#old').src = url('before'); for (const p in parts) { parts[p].replaceChildren(); if (at[p] >= 0) { const i = new Image(); i.src = url(GIVE[p][at[p]][0]); i.style.clipPath = 'none'; parts[p].append(i); } } finish(); hint(); }
+  const rest = () => ['light', 'reach', 'smoke'].forEach(load);
+  wide.addEventListener('change', () => { start(); rest(); }); start(); $('#line').textContent = 'Start with the shelves.'; $('#old').decode().then(rest, rest);
+})();

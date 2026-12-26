@@ -3,63 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Impossible Kitchen: sell a kitchen before it exists</title>
-<meta name="description" content="A demo for kitchen shops. A customer says how they cook, and the kitchen changes in front of them, with the price.">
-<meta property="og:title" content="Impossible Kitchen">
-<meta property="og:description" content="Say how you cook. Watch the kitchen change. A demo for kitchen shops by AtomZ.">
+<title>Touch what you hate: a new kitchen under your finger</title>
+<meta name="description" content="Touch the part of the kitchen you hate, and it changes in the photo, with a rough price. A demo for kitchen shops.">
+<meta property="og:title" content="Touch what you hate">
+<meta property="og:description" content="An old kitchen. Touch the part you hate, and it is gone. A demo for kitchen shops.">
 <meta property="og:image" content="https://raj117m.github.io/demos/kitchen/img/share.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#1a1917">
 <link rel="icon" href="img/icon.png">
-<link rel="preload" as="image" href="img/before.jpg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="img/before-p.webp" media="(max-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="img/before-l.webp" media="(min-aspect-ratio: 1/1)">
 <link rel="stylesheet" href="app.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
-<body data-scene="photo">
-<header>
-  <p class="shop">Aangan Kitchens<small>made-up shop</small></p>
-  <nav aria-label="Who is looking">
-    <button data-role="table" aria-pressed="true">Customer</button><button data-role="staff" aria-pressed="false">Staff</button><button data-role="owner" aria-pressed="false">Owner</button>
-  </nav>
-</header>
-
-<main id="table">
-  <canvas id="k" aria-label="The kitchen in 3D. Drag to look around. Tap a cabinet, the worktop or the tiles to change them." tabindex="0"></canvas>
-  <div id="tags" aria-hidden="true"></div>
-
-  <section id="photo" aria-label="The kitchen today and the new one">
-    <img id="pNew" src="img/after-oak.jpg" alt="The same kitchen with new oak cabinets and a pale stone worktop">
-    <img id="pOld" src="img/before.jpg" alt="A small, tired kitchen with cream cabinets and open steel racks">
-    <div id="blade" role="slider" tabindex="0" aria-label="Slide between the old and new kitchen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-    <div class="say"><h1>This is Priya’s kitchen today.</h1><p>Slide the ball.</p><small>Sample room. Pictures made with AI.</small></div>
-    <div class="go"><div class="three" role="group" aria-label="Look"><button data-photo="oak" aria-pressed="true">Oak</button><button data-photo="sage" aria-pressed="false">Sage</button><button data-photo="night" aria-pressed="false">Night</button></div><button class="main" id="enter">Step inside</button></div>
-  </section>
-
-  <aside id="panel" aria-label="Your kitchen">
-    <div class="price"><button id="total" aria-expanded="false" aria-controls="bill"><small>Rough price</small><b id="rs">₹0</b></button><p id="why" aria-live="polite"></p></div>
-    <div class="tabs" role="tablist"><button role="tab" data-tab="life" aria-selected="true">Your life</button><button role="tab" data-tab="touch" aria-selected="false">Materials</button><button role="tab" data-tab="day" aria-selected="false">A day</button><button role="tab" data-tab="apart" aria-selected="false">Inside</button></div>
-    <div class="pane" id="life">
-      <form id="ask"><label for="said">Tell it how you cook</label><div><input id="said" autocomplete="off" enterkeyhint="go" placeholder="Too dark, and my mother cooks too"><button aria-label="Change the kitchen">Go</button></div></form>
-      <ul id="chips"></ul>
-      <label class="range">Wall length <output id="wOut">10 ft</output><input id="width" type="range" min="8" max="13" step="0.5" value="10"></label>
-    </div>
-    <div class="pane" id="touch" hidden><p class="hint">Pick a sample, or tap the kitchen itself.</p><div id="samples"></div></div>
-    <div class="pane" id="day" hidden><p class="quote" id="dayLine"></p><label class="range">Time <output id="tOut">9 am</output><input id="time" type="range" min="6" max="22" step="0.25" value="9"></label></div>
-    <div class="pane" id="apart" hidden><p class="hint">Every part, and what it costs. Nothing hidden.</p><ol id="bill"></ol></div>
-    <div class="foot"><button class="main" id="notsure">I’m not sure yet</button><button class="quiet" id="home">Show my family</button></div>
-    <p class="open"><span>The shop sees your picks, to help you.</span> <button id="share" aria-pressed="true">Stop sharing</button></p>
-  </aside>
+<body>
+<main>
+  <div id="room">
+    <img class="full" id="old" alt="A small, tired kitchen: steel racks, a dark counter and cream doors coming off their hinges" draggable="false">
+    <div class="part" data-p="wall"></div><div class="part" data-p="stone"></div><div class="part" data-p="doors"></div>
+    <img class="full" id="dawn" alt="" draggable="false">
+    <button class="spot" data-p="wall"><span>Change the shelves and wall</span></button>
+    <button class="spot" data-p="stone"><span>Change the counter</span></button>
+    <button class="spot" data-p="doors"><span>Change the lower doors</span></button>
+    <i class="ring"></i>
+  </div>
+  <div id="top"><h1>Touch what you hate.</h1></div>
+  <div id="low" aria-live="polite"><p id="line"></p><p id="cost"></p></div>
+  <div id="end"><button id="send">Send it home</button><button id="hold">Hold to see the old one</button></div>
 </main>
-
-<main id="staff" hidden></main>
-<main id="owner" hidden></main>
-
-<dialog id="doubt" aria-labelledby="dq"><form method="dialog"><h2 id="dq">What is holding you back?</h2><button value="see">I can’t picture it at home</button><button value="suit">Will it suit my family?</button><button value="cost">Why does it cost this much?</button><button value="family">My family has to see it</button><button value="" class="quiet">Nothing, keep looking</button></form></dialog>
-<dialog id="fam" aria-labelledby="fq"><form method="dialog"><h2 id="fq">Send your kitchen home</h2><p>They can walk around it and answer you. The price is not in the link.</p><button value="wa">Send on WhatsApp</button><button value="copy">Copy the link</button><button value="see">See what they will see</button><button value="" class="quiet">Close</button></form></dialog>
-<section id="reply" hidden aria-label="Your answer"><h2>Priya wants to know: what do you think?</h2><div id="votes"></div><button class="main" id="answer">Send my answer</button></section>
-<p id="toast" role="status"></p>
-<noscript>This demo needs JavaScript to draw the kitchen.</noscript>
-<script type="module" src="app.js"></script>
+<footer><button id="shop">For kitchen shops</button></footer>
+<dialog id="sheet"><h2>She came to ask a price. She left with her kitchen.</h2><p>Put this on your counter with your own doors, stone and prices. The customer touches, the price adds up, and the picture goes home with her.</p><p>This room is a sample made with AI, and its prices are made up. In a real shop we photograph your displays, and you still measure before you quote.</p><form method="dialog"><button>Back to the kitchen</button></form></dialog>
+<noscript>Please turn on JavaScript to change the kitchen.</noscript>
+<script src="app.js"></script>
 </body>
 </html>

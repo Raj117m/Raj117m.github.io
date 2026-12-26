@@ -616,14 +616,14 @@ const catalog = [
  "id": 47
 },
 {
- "name": "Impossible Kitchen · sell a kitchen before it exists (DEMO)",
- "line": "For modular kitchen shops. The customer says how they cook (\"too dark, my mother cooks too\") and a 3D kitchen changes in front of them with a live rough price. Walk through a day, pull it apart to see what each part costs, and send it home for the family to answer. Staff see what is holding the customer back.",
- "types": [
+ "name": "Touch What You Hate · kitchen shops (DEMO)",
+  "line": "An old kitchen in one photo. The customer touches the part she hates, it changes under her finger, and the price adds up. The finished picture goes home with her.",
+  "types": [
   "data",
   "social"
  ],
  "url": "https://raj117m.github.io/demos/kitchen/",
- "note": "Concept demo: made-up shop, customer, prices and AI sample photos. Choices stay in this browser. Nothing is sent for you.",
+ "note": "Concept demo: a sample room made with AI, and made-up prices. Nothing is sent until you share the picture yourself.",
  "id": 48
 }
 ];
