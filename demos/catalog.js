@@ -614,5 +614,16 @@ const catalog = [
  "url": "https://raj117m.github.io/demos/exercise-chart/",
  "note": "Concept demo with made-up patients. You press send yourself. Data stays on the phone.",
  "id": 47
+},
+{
+ "name": "Impossible Kitchen · sell a kitchen before it exists (DEMO)",
+ "line": "For modular kitchen shops. The customer says how they cook (\"too dark, my mother cooks too\") and a 3D kitchen changes in front of them with a live rough price. Walk through a day, pull it apart to see what each part costs, and send it home for the family to answer. Staff see what is holding the customer back.",
+ "types": [
+  "data",
+  "social"
+ ],
+ "url": "https://raj117m.github.io/demos/kitchen/",
+ "note": "Concept demo: made-up shop, customer, prices and AI sample photos. Choices stay in this browser. Nothing is sent for you.",
+ "id": 48
 }
 ];
