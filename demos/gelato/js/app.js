@@ -219,7 +219,7 @@ function vHome(el) {
     ${DB ? '' : '<p class="note">Sample menu and prices for this demo.</p>'}
     ${DB ? '' : `<p class="center"><a class="btn sm yellow" href="#owner" id="ownerBtn">I'm the owner</a></p>`}
     <p class="note">Hi ${esc(U().name)}! ${billsOf(S.me).length ? `<a href="#coupons" id="myBills">See your bills (${billsOf(S.me).length})</a> · ` : ''}<a href="#" id="switch">Not you?</a></p>`;
-  const lines = [SHOP.phrase, ...SHOP.more], nice = t => esc(t).replace(/\n/g, '<br>').replace('. ', '.<br>'); let k = 0;
+  const lines = [SHOP.phrase, ...SHOP.more], nice = t => esc(t).replace(/\n/g, '<br>').replace('. ', '.<br>').replace(/\p{Extended_Pictographic}/gu, '<i class="emo">$&</i>'); let k = 0;
   const t = setInterval(() => { k = (k + 1) % lines.length; const c = $('#catch'); c.innerHTML = nice(lines[k]); c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); }, 3200);
   cleanup = () => clearInterval(t);
   $('#switch').onclick = e => { e.preventDefault(); if (DB) S = emptyState(); S.me = null; save(); render(); };
