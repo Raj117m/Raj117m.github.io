@@ -22,7 +22,7 @@ let state = load(KEY) || C.emptyState();
 const ui = { open: null, line: null, q: '', problems: false, agreed: false, msg: [] };
 
 // The shop's starting data, locked with its code. Only the shop's own link carries this file.
-let sealed = null;
+let sealed = null, ready = false;
 async function openSealed(code) {
   const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
@@ -229,7 +229,7 @@ function orderScreen(p) {
 
 function draw() {
   const has = !!state.stockDate, main = $('main'), focus = document.activeElement?.id, y = window.scrollY;
-  main.replaceChildren(h('div', { class: 'page' }, has ? orderScreen(C.plan(state)) : welcome()));
+  main.replaceChildren(h('div', { class: 'page' }, has ? orderScreen(C.plan(state)) : ready ? welcome() : h('p', { class: 'upto', text: 'Opening…' })));
   $('add').hidden = !has;
   if (focus === 'q') { const s = $('q'); s?.focus(); s?.setSelectionRange(s.value.length, s.value.length); }
   window.scrollTo(0, y);
@@ -239,5 +239,14 @@ $('files').addEventListener('change', (e) => { const list = [...e.target.files];
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 window.addEventListener('storage', (e) => { if (e.key === KEY) { state = load(KEY) || C.emptyState(); draw(); } });
+// The owner's own link carries the code after "#", so the order opens with nothing to type.
+// The part after "#" stays in the browser; it is never sent to the server.
+async function openFromLink() {
+  const code = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!sealed || state.stockDate || !code) return;
+  try { keep(await openSealed(code)); } catch { /* wrong code: the code box is shown */ }
+}
+window.addEventListener('hashchange', openFromLink);
 draw();
-import('./start.js').then((m) => { sealed = m.sealed; if (!state.stockDate) draw(); }).catch(() => { /* no starting data on this copy */ });
+import('./start.js').then((m) => { sealed = m.sealed; }).catch(() => { /* no starting data on this copy */ })
+  .then(openFromLink).finally(() => { ready = true; draw(); });
