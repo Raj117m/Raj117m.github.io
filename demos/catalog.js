@@ -636,5 +636,22 @@ const catalog = [
  "url": "https://raj117m.github.io/demos/woko-light/",
  "note": "Holds one shop's data, locked with its code. Files you add stay on your own device. Nothing is ordered for you.",
  "id": 49
+},
+{
+ "name": "Point — a menu that serves the plate (DEMO)",
+ "line": "Slide a finger down the printed card and each dish lands on the table. Keep the plates you like and show the slip to the waiter. The owner sees which dishes people look at but never order.",
+ "types": [
+  "food",
+  "creative"
+ ],
+ "url": "https://raj117m.github.io/demos/point-menu/",
+ "extra": [
+  [
+   "What's inside",
+   "https://raj117m.github.io/demos/point-menu/inside.html"
+  ]
+ ],
+ "note": "Concept demo: a made-up restaurant and prices, food photos made with AI. Nothing is sent to a kitchen.",
+ "id": 50
 }
 ];

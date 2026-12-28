@@ -1,0 +1,91 @@
+/* Three colours from one palette: butter yellow paper, burgundy ink, soft blue table. Everything else on screen is food. */
+@font-face { font-family: Rozha; src: url(fonts/rozha.woff2) format("woff2"); font-display: block }
+@font-face { font-family: Hind; font-weight: 500; src: url(fonts/hind5.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Hind; font-weight: 700; src: url(fonts/hind7.woff2) format("woff2"); font-display: swap }
+:root { --ink: #5A0B1E; --paper: #FBE79A; --blue: #A5D0F0; --night: #14223E; --side: 16px; --D: 280px; --fs: 80px }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
+html, body { height: 100% }
+body { font: 500 16px/1.3 Hind, sans-serif; color: var(--ink); background: var(--blue) url(img/table.webp) center/cover; overflow: hidden; -webkit-text-size-adjust: 100%; overscroll-behavior: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation }
+#lines:focus { outline: 0 }
+button:focus-visible, .kb #lines:focus, .veg input:focus-visible + i, h2:focus-visible { outline: 3px solid var(--night); outline-offset: 3px }
+[hidden] { display: none !important }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+#app { position: relative; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding: max(8px, env(safe-area-inset-top)) 0 max(6px, env(safe-area-inset-bottom)); overflow: hidden }
+header { display: flex; align-items: center; gap: 10px; padding: 0 var(--side); min-height: 44px; position: relative; z-index: 4 }
+#shop { font: 400 19px/1 Rozha, serif; margin-right: auto }
+.tools { display: flex; align-items: center; gap: 2px; order: 2 }
+.quiet { min-width: 44px; min-height: 44px; padding: 0 8px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px }
+#inside { color: inherit; display: none } [data-mode=owner] #inside { display: inline-flex }
+#snd .off, #snd[aria-pressed=false] .on { display: none } #snd[aria-pressed=false] .off { display: inline }
+#mine { order: 1; display: flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; border-bottom: 3px solid var(--ink) }
+#mine b { padding-left: 6px } .few { display: flex } .few img { width: 34px; height: 34px; margin-left: -14px } .few img:first-child { margin-left: 0 }
+
+/* the table top is a poster: the name is painted on the wood, the plate stands on it */
+#poster { position: relative; min-height: 0 }
+.big { position: absolute; left: var(--side); right: var(--side); font: 400 var(--fs)/.8 Rozha, serif; letter-spacing: -.02em; white-space: nowrap; -webkit-mask: url(img/worn.webp) center/900px 560px; mask: url(img/worn.webp) center/900px 560px; padding: .1em 0 .16em; pointer-events: none }
+.one { top: -.1em } .two { bottom: calc(64px - .1em); text-align: right }
+:lang(hi) .big { line-height: 1.02; letter-spacing: 0; padding: 0 } :lang(hi) .one { top: -.12em } :lang(hi) .two { bottom: calc(58px - .14em) }
+#plate { position: absolute; left: 50%; top: calc((100% - 58px) / 2); width: 0; height: 0 }
+.p { position: absolute; left: 0; top: 0; visibility: hidden } .p.now { visibility: visible }
+.p img { position: absolute; left: 0; top: 0; display: block; width: calc(var(--D) * var(--z)); height: calc(var(--D) * var(--z)); margin: calc(var(--D) * var(--z) / -2) 0 0 calc(var(--D) * var(--z) / -2) }
+.p .s { width: calc(var(--D) * var(--z) * 1.2222); height: calc(var(--D) * var(--z) * 1.2222); margin: calc(var(--D) * var(--z) * -.6111) 0 0 calc(var(--D) * var(--z) * -.6111); transform: translate(calc(var(--D) * .05), calc(var(--D) * .062)); opacity: .44 }
+.info { position: absolute; left: var(--side); right: var(--side); bottom: 6px; height: 48px; display: flex; align-items: center; gap: 12px }
+#what { flex: 1; font-size: 15px; line-height: 1.22; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.hint #what { font: 400 clamp(19px, 5.7vw, 26px)/1.1 Rozha, serif; text-align: center; -webkit-line-clamp: 1; line-height: 1.35 } .hint #keep { display: none }
+#keep { flex: none; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 16px; min-height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 10px; box-shadow: 4px 5px 0 rgb(20 34 62 / .28); transition: transform .12s, box-shadow .12s }
+@media (max-width: 345px) { #keep { font-size: 14px; padding: 0 12px; gap: 7px } #what { font-size: 14px } footer { font-size: 12px } }
+#keep:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 rgb(20 34 62 / .28) } #keep b { font: 400 19px/1 Rozha, serif }
+
+/* the card: butter paper with a biscuit edge */
+#paper { position: relative; margin: 0 10px; height: clamp(272px, 45vh, 440px); height: clamp(272px, 45svh, 440px); transform: rotate(-.5deg) }
+#card, .shade { position: absolute; inset: 0; --s: 15px; -webkit-mask: linear-gradient(#000 0 0) center/calc(100% - var(--s)) calc(100% - var(--s)) no-repeat, radial-gradient(circle closest-side, #000 96%, #0000) 0 0/var(--s) var(--s) round; mask: linear-gradient(#000 0 0) center/calc(100% - var(--s)) calc(100% - var(--s)) no-repeat, radial-gradient(circle closest-side, #000 96%, #0000) 0 0/var(--s) var(--s) round }
+.shade { background: rgb(20 34 62 / .3); transform: translate(6px, 8px) }
+#card { background: var(--paper) linear-gradient(112deg, rgb(255 255 255 / .34), #0000 46%); padding: 13px 15px 14px; display: flex; flex-direction: column }
+#card::before { content: ""; position: absolute; inset: 9px; border: 1.5px solid var(--ink); pointer-events: none }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 0 8px; flex: none }
+.veg { display: flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 700; font-size: 15px; cursor: pointer; touch-action: manipulation }
+.veg input { position: absolute; opacity: 0; width: 1px; height: 1px } .veg i { width: 20px; height: 20px; border: 2px solid #1C6B2C; display: grid; place-items: center } .veg i::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1C6B2C } .veg input:checked + i { background: #1C6B2C } .veg input:checked + i::after { background: var(--paper); border-color: var(--paper) }
+#pick { font-weight: 700; font-size: 15px; min-height: 36px; padding: 0 2px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+#cols { display: none; font-weight: 700; font-size: 14px; margin-left: auto; gap: 0 }
+#lines { flex: 1; min-height: 0; list-style: none; padding: 0; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; outline-offset: -2px }
+#lines li { flex: 1; min-height: 0; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 8px; font: 400 17px/1 Rozha, serif; font-size: clamp(15px, 2.15svh, 23px); position: relative; white-space: nowrap }
+#lines li.gap { border-top: 1.5px solid var(--ink) }
+#lines li::after { content: ""; order: 2; flex: 1; border-bottom: 2px dotted; opacity: .5; transform: translateY(.25em) }
+#lines li > span { order: 1; position: relative; z-index: 1 } #lines li > b { order: 3; font: 700 15px/1 Hind, sans-serif; font-size: clamp(14px, 1.85svh, 18px); font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; position: relative; top: .14em; z-index: 1 } #lines li > em { display: none }
+#lines li > i { order: 0; flex: none; width: 13px; height: 13px; border: 1.5px solid #1C6B2C; display: grid; place-items: center } #lines li > i::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1C6B2C }
+#lines li.nv > i { border-color: #8A3B12 } #lines li.nv > i::after { width: 0; height: 0; border-radius: 0; background: none; border: 4px solid #0000; border-top: 0; border-bottom: 7px solid #8A3B12 }
+#lines li.now { background: var(--ink); color: var(--paper) } #lines li.now > i { background: var(--paper) } #lines li.now::after { opacity: .7 }
+#lines li.out { opacity: .32 }
+
+footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px var(--side) 0; font-size: 13px; min-height: 36px; position: relative; z-index: 1 } footer .quiet { font-size: 14px; padding: 0; text-decoration: underline; text-underline-offset: 3px; min-height: 36px }
+#hand { position: absolute; left: 0; top: 0; width: var(--hw, 118px); height: auto; z-index: 6; pointer-events: none; transform: translate(60vw, 110vh); filter: drop-shadow(9px 12px 1px rgb(20 34 62 / .34)); will-change: transform; visibility: hidden }
+
+/* the owner's side: the same card, stained by the fingers that stopped on it */
+[data-mode=owner] #keep, [data-mode=owner] #pick, [data-mode=owner] .veg, [data-mode=owner] #mine { display: none } [data-mode=owner] #cols { display: flex }
+[data-mode=owner] .top { justify-content: space-between } [data-mode=owner] #what { font-size: 17px; font-weight: 700 }
+[data-mode=owner] .big { font-size: min(var(--fs), 21vw) }
+[data-mode=owner] #lines li > em { display: block; position: absolute; z-index: 0; left: 0; top: 50%; pointer-events: none } #lines em img { position: absolute; mix-blend-mode: multiply }
+#cols span, #lines li > u { width: 4.4em; text-align: right; text-decoration: none } #lines li > u { display: none; order: 4; font: 700 15px/1 Hind, sans-serif; font-size: clamp(14px, 1.85svh, 18px); font-variant-numeric: tabular-nums; position: relative; top: .14em; z-index: 1 } [data-mode=owner] #lines li > u { display: block } [data-mode=owner] #lines li > b { min-width: 0; width: 2.4em } [data-mode=owner] #cols span { font-size: 14px }
+[data-mode=owner] #lines li::after { visibility: hidden }
+
+/* your table: what you kept is standing there, and the slip is big enough to hold up */
+#yours { position: fixed; inset: 0; z-index: 10; background: var(--blue) url(img/table.webp) center/cover; display: grid; grid-template-rows: minmax(0, 1fr) auto }
+#spread { position: relative; margin: max(16px, env(safe-area-inset-top)) 14px 10px } #spread div { position: absolute; width: 0; height: 0 } #spread .p { visibility: visible }
+#spread b { position: absolute; z-index: 2; left: 16%; top: 16%; font: 400 24px/1 Rozha, serif; background: var(--paper); padding: 5px 9px 6px; transform: translate(-50%, -50%) rotate(-5deg); box-shadow: 2px 3px 0 rgb(20 34 62 / .3) }
+.slip { background: var(--paper); margin: 0 auto; width: min(100%, 560px); padding: 30px 20px max(18px, env(safe-area-inset-bottom)); max-height: 66svh; overflow: auto; -webkit-mask: linear-gradient(#000 0 0) 0 12px/100% 100% no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0/24px 12px repeat-x; mask: linear-gradient(#000 0 0) 0 12px/100% 100% no-repeat, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0/24px 12px repeat-x }
+.slip h2 { font: 400 clamp(25px, 7vw, 32px)/1.1 Rozha, serif; outline: 0 } .slip ul { list-style: none; padding: 0; margin: 10px 0 0 }
+.slip li { display: flex; align-items: center; gap: 4px; border-bottom: 2px dotted rgb(90 11 30 / .4); min-height: 47px; font: 400 21px/1.1 Rozha, serif } .slip li > span { flex: 1; padding-left: 8px } .slip li > strong { font: inherit; min-width: 1.3em; text-align: center } .slip li > b { font: 700 17px/1 Hind; font-variant-numeric: tabular-nums } .slip li button { width: 44px; height: 44px; font: 700 26px/1 Hind; display: grid; place-items: center }
+.total { display: flex; justify-content: space-between; font: 400 26px/1 Rozha, serif; padding: 16px 0 14px } #back { width: 100%; min-height: 50px; border: 2px solid var(--ink); font-weight: 700; font-size: 17px }
+
+/* a wide screen: card on the right, table on the left */
+@media (min-width: 900px) and (min-height: 560px) {
+  :root { --side: 40px }
+  #app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(400px, 34vw, 520px); padding: 14px 0 8px } header { grid-column: 1 / 3; padding-right: 48px } #shop { font-size: 26px }
+  #paper { grid-row: 2; grid-column: 2; height: auto; margin: 6px 48px 14px 0; transform: rotate(.6deg) } #card { padding: 18px 22px 20px } #card::before { inset: 12px } .top { padding: 0 10px; min-height: 48px } #lines li { font-size: clamp(18px, 2.7vh, 27px); padding: 0 12px; cursor: none } #lines li > b, #lines li > u { font-size: clamp(15px, 2.1vh, 20px) } #lines li > i { width: 15px; height: 15px }
+  footer { grid-column: 1 / 3; padding-right: 48px } #what { font-size: 19px } .info { justify-content: flex-start } #what { flex: 0 1 auto; max-width: 20em } #hand { --hw: 168px } #keep { font-size: 18px; min-height: 52px }
+  #yours { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 460px } .slip { max-height: none; align-self: center; margin-right: 40px; max-height: calc(100svh - 40px) }
+}
+@media (max-height: 620px) and (max-width: 899px) { header { min-height: 38px } footer { min-height: 26px } footer .quiet { min-height: 26px } .top { min-height: 30px } #card { padding-top: 11px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

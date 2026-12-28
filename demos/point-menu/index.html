@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Point: slide a finger down the menu, the plate lands on the table</title>
+<meta name="description" content="A demo menu for restaurants. The guest slides a finger down the printed card and each dish appears on the table. Sample restaurant, made-up prices.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#A5D0F0">
+<meta property="og:title" content="Point: a menu that serves the plate">
+<meta property="og:description" content="Slide a finger down the card. Each dish lands on the table.">
+<meta property="og:image" content="https://raj117m.github.io/demos/point-menu/share.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" as="image" href="img/table.webp">
+<link rel="preload" as="image" href="img/dahi-kebab.webp">
+<link rel="preload" as="font" type="font/woff2" href="fonts/rozha.woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app">
+  <h1 class="sr">Half Plate menu. Slide a finger down the card and each dish appears on the table.</h1>
+  <header>
+    <p id="shop"></p>
+    <div class="tools">
+      <a id="inside" class="quiet" href="inside.html">What's inside</a>
+      <button id="lang" type="button" class="quiet"></button>
+      <button id="snd" type="button" class="quiet" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="on" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16.2 9.6l5 5M21.2 9.6l-5 5"/></g></svg></button>
+    </div>
+    <button id="mine" type="button" hidden><span class="few" aria-hidden="true"></span><b></b></button>
+  </header>
+  <section id="poster">
+    <p class="big one" aria-hidden="true"></p><p class="big two" aria-hidden="true"></p>
+    <div id="plate" aria-hidden="true"></div>
+    <div class="info"><p id="what"></p><button id="keep" type="button"></button></div>
+    <p class="sr" id="says" aria-live="polite"></p>
+  </section>
+  <section id="paper">
+    <div class="shade" aria-hidden="true"></div>
+    <div id="card">
+      <div class="top"><label class="veg"><input id="veg" type="checkbox"><i aria-hidden="true"></i><span></span></label><p id="cols" aria-hidden="true"></p><button id="pick" type="button"></button></div>
+      <ol id="lines" role="listbox" tabindex="0"></ol>
+    </div>
+  </section>
+  <footer><span id="sample"></span><button id="owner" type="button" class="quiet"></button></footer>
+  <img id="hand" src="img/hand.webp" alt="" width="297" height="1291">
+</main>
+<section id="yours" role="dialog" aria-modal="true" aria-labelledby="yt" hidden>
+  <div id="spread" aria-hidden="true"></div>
+  <div class="slip"><h2 id="yt" tabindex="-1"></h2><ul id="order"></ul><p class="total"><span></span><b></b></p><button id="back" type="button"></button></div>
+</section>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
