@@ -86,6 +86,7 @@ export function addReport(old, rep) {
       state.ordered = {}; state.edits = {};
     }
     state.stock = next; state.stockDate = rep.to;
+    state.stockDates = [...new Set([...(state.stockDates || []), rep.to])].slice(-60);
     const two = Object.values(next).filter((p) => p.rows > 1).length;
     notes.push(`Stock of ${Object.keys(next).length} products, as on ${dateText(rep.to)}.`);
     if (two) notes.push(`${two} names were on more than one row. Their counts are added together.`);

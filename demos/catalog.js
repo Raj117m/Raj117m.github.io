@@ -634,7 +634,7 @@ const catalog = [
   "money"
  ],
  "url": "https://raj117m.github.io/demos/woko-light/",
- "note": "No data inside. Your files are read on your own device and nothing is uploaded. Nothing is ordered for you.",
+ "note": "Holds one shop's data, locked with its code. Files you add stay on your own device. Nothing is ordered for you.",
  "id": 49
 }
 ];

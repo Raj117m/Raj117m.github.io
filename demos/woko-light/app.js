@@ -19,7 +19,16 @@ function h(tag, props, ...kids) {
 const rs = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const load = (k) => { try { const s = JSON.parse(localStorage.getItem(k)); return s && s.v === 1 ? s : null; } catch { return null; } };
 let state = load(KEY) || C.emptyState();
-const ui = { open: null, line: null, q: '', problems: false, msg: [] };
+const ui = { open: null, line: null, q: '', problems: false, agreed: false, msg: [] };
+
+// The shop's starting data, locked with its code. Only the shop's own link carries this file.
+let sealed = null;
+async function openSealed(code) {
+  const bytes = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const lock = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(sealed.salt), iterations: sealed.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(sealed.iv) }, lock, bytes(sealed.data))));
+}
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 function keep(next) {
@@ -123,7 +132,25 @@ const messages = () => {
 };
 
 // ---------- the screen ----------
+function codeGate() {
+  const input = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'off', maxlength: 24, 'aria-label': 'Shop code' });
+  const msg = h('p', { class: 'msg bad', role: 'alert', hidden: true });
+  const go = h('button', { type: 'submit', class: 'go big' }, 'Open');
+  const form = h('form', { class: 'gate' }, h('label', {}, h('span', { text: 'Shop code' }), input), go, msg);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); go.textContent = 'Opening…'; msg.hidden = true;
+    try { const s = await openSealed(input.value.trim()); ui.msg = []; keep(s); }
+    catch { go.textContent = 'Open'; msg.textContent = 'That code is not right.'; msg.hidden = false; input.value = ''; input.focus(); }
+  });
+  return [
+    h('h1', { text: 'Open the order' }),
+    h('p', { class: 'upto', text: 'Stock and sales are already loaded. Type the shop code.' }),
+    form,
+    h('button', { type: 'button', class: 'wide', onclick: pick }, 'Use my own files instead'),
+  ];
+}
 function welcome() {
+  if (sealed) return codeGate();
   return [
     h('h1', { text: 'Add two files from your billing app' }),
     messages(),
@@ -151,6 +178,29 @@ function problems(p) {
     ui.problems ? p.check.map((c) => [h('h2', { text: `${c.title} (${c.items.length})` }), h('p', { class: 'quiet', text: c.why }),
       h('ul', { class: 'plain' }, c.items.map((i) => h('li', {}, h('span', {}, h('b', { text: i.name }), h('small', { text: i.note })))))]) : null);
 }
+// What is in WOKO, and what to add next. New files go on top of this.
+function dataSoFar(p) {
+  const row = (a, b) => h('li', {}, h('span', { text: a }), h('b', { text: b }));
+  const invoices = p.all.filter((x) => x.last).length, earlier = (state.stockDates || []).filter((d) => d !== state.stockDate);
+  return h('section', { class: 'data' }, h('h2', { text: 'Data in WOKO' }),
+    h('ul', {}, row('Stock on the shelf', `as on ${C.dateText(state.stockDate)}`),
+      earlier.length ? row('Earlier stock files', earlier.map(C.dateText).join(', ')) : null,
+      state.periods.map((x, i) => row(i ? 'Sales added on top' : 'Sales', `${C.dateText(x.from)} to ${C.dateText(x.to)}`)),
+      row('Products', String(p.all.length)),
+      row('Purchase invoices', invoices ? `${invoices} products` : 'not given yet')),
+    h('button', { type: 'button', class: 'wide', onclick: pick }, 'Add the next files'),
+    p.lastSale ? h('p', { class: 'quiet', text: `Next time add that day's stock file, and sales from ${C.dateText(p.lastSale + C.DAY)} onward.` }) : null);
+}
+function agreed() {
+  if (!state.agreed) return null;
+  return h('section', { class: 'problems' },
+    h('button', { type: 'button', class: 'wide', 'aria-expanded': String(ui.agreed), onclick: () => { ui.agreed = !ui.agreed; draw(); } }, 'What was agreed with the shop'),
+    ui.agreed ? h('ol', { class: 'agreed' }, state.agreed.map((t) => h('li', { text: t }))) : null);
+}
+function removeHere() {
+  if (!confirm('Remove all data from this phone or laptop? Files you added here will have to be added again.')) return;
+  localStorage.removeItem(KEY); localStorage.removeItem(UNDO); ui.msg = []; keep(C.emptyState());
+}
 function orderScreen(p) {
   const names = [...new Set(p.all.map((x) => x.supplier))].sort();
   return [
@@ -161,6 +211,7 @@ function orderScreen(p) {
     p.items ? h('dl', { class: 'sum' },
       h('div', {}, h('dt', { text: 'At purchase price (with GST)' }), h('dd', { text: rs(p.cost) })),
       h('div', {}, h('dt', { text: 'At MRP' }), h('dd', { text: rs(p.mrp) }))) : null,
+    dataSoFar(p),
     p.count.length ? h('section', { class: 'count' }, h('h2', { text: `Count these ${p.count.length} first` }), h('p', { class: 'upto', text: 'They sell well, but your stock file shows less than zero. Check the shelf, then add.' }),
       h('ul', { class: 'plain' }, p.count.map((x) => h('li', {}, h('span', {}, h('b', { text: x.name }), h('small', { text: `${sells(x)} · file says ${x.onHand}` })),
         h('button', { type: 'button', onclick: () => add(x, Math.max(1, Math.round(x.month))) }, 'Add'))))) : null,
@@ -170,8 +221,9 @@ function orderScreen(p) {
     p.marked.length ? h('section', { class: 'done' }, h('h2', { text: `Ticked as ordered: ${p.marked.length}` }),
       h('ul', {}, p.marked.map((l) => h('li', {}, h('span', { text: `${l.name} · ${l.qty} pcs` }), h('button', { type: 'button', onclick: () => change((s) => { delete s.ordered[l.key]; }) }, 'Untick'))))) : null,
     problems(p),
+    agreed(),
     h('p', { class: 'quiet', text: `Suggested for items selling ${C.CUTOFF} or more a month: one month of sales, less what is on the shelf. WOKO sends nothing by itself.` }),
-    localStorage.getItem(UNDO) ? h('div', { class: 'foot' }, h('button', { type: 'button', onclick: undo }, 'Undo last files')) : null,
+    h('div', { class: 'foot' }, localStorage.getItem(UNDO) ? h('button', { type: 'button', onclick: undo }, 'Undo last files') : null, h('button', { type: 'button', onclick: removeHere }, 'Remove data from this phone')),
   ];
 }
 
@@ -188,3 +240,4 @@ document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
 window.addEventListener('storage', (e) => { if (e.key === KEY) { state = load(KEY) || C.emptyState(); draw(); } });
 draw();
+import('./start.js').then((m) => { sealed = m.sealed; if (!state.stockDate) draw(); }).catch(() => { /* no starting data on this copy */ });
