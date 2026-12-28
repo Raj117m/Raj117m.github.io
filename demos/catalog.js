@@ -625,5 +625,16 @@ const catalog = [
  "url": "https://raj117m.github.io/demos/kitchen/",
  "note": "Concept demo: a sample room made with AI, and made-up prices. Nothing is sent until you share the picture yourself.",
  "id": 48
+},
+{
+ "name": "WOKO light — order book (DEMO)",
+ "line": "Add a stock report and a sales report, and get one order slip per supplier: what to order and how many, with WhatsApp and Excel.",
+ "types": [
+  "data",
+  "money"
+ ],
+ "url": "https://raj117m.github.io/demos/woko-light/",
+ "note": "No data inside. Your files are read on your own device and nothing is uploaded. Nothing is ordered for you.",
+ "id": 49
 }
 ];
