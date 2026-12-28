@@ -1,6 +1,6 @@
-Rozha One and Hind are by Indian Type Foundry, SIL Open Font License 1.1. Cut down to the letters this page uses.
+Anek Devanagari by Ek Type, Mumbai. SIL Open Font License 1.1. Cut down to the letters this page uses.
 
-Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+﻿Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

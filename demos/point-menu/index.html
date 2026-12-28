@@ -3,51 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Point: slide a finger down the menu, the plate lands on the table</title>
-<meta name="description" content="A demo menu for restaurants. The guest slides a finger down the printed card and each dish appears on the table. Sample restaurant, made-up prices.">
+<title>Half Plate: slide a plate, drop extras on it, pack it</title>
+<meta name="description" content="A demo food-ordering link for restaurants. Slide through the dishes, drop extras on the plate, slide to pack it in a box and send the order on WhatsApp. Sample restaurant, made-up prices.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#A5D0F0">
-<meta property="og:title" content="Point: a menu that serves the plate">
-<meta property="og:description" content="Slide a finger down the card. Each dish lands on the table.">
+<meta name="theme-color" content="#D5E6CB">
+<meta property="og:title" content="Half Plate: slide, top it, pack it">
+<meta property="og:description" content="A food link that feels like a game. Slide a plate, drop extras on it, pack it in a box.">
 <meta property="og:image" content="https://raj117m.github.io/demos/point-menu/share.jpg">
 <link rel="icon" href="img/icon.png">
-<link rel="preload" as="image" href="img/table.webp">
+<link rel="preload" as="image" href="img/board.webp">
 <link rel="preload" as="image" href="img/dahi-kebab.webp">
-<link rel="preload" as="font" type="font/woff2" href="fonts/rozha.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/anek8.woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main id="app">
-  <h1 class="sr">Half Plate menu. Slide a finger down the card and each dish appears on the table.</h1>
+<main id="app" data-mode="home">
   <header>
-    <p id="shop"></p>
+    <p class="from"><small id="from"></small><b id="shop"></b></p>
+    <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <p id="title" aria-hidden="true"></p>
     <div class="tools">
-      <a id="inside" class="quiet" href="inside.html">What's inside</a>
-      <button id="lang" type="button" class="quiet"></button>
-      <button id="snd" type="button" class="quiet" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="on" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16.2 9.6l5 5M21.2 9.6l-5 5"/></g></svg></button>
+      <button id="lang" type="button"></button>
+      <button id="snd" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z" fill="currentColor"/><path class="on" d="M16.4 9a4.4 4.4 0 0 1 0 6"/><path class="off" d="m16.4 9.7 4.6 4.6m0-4.6-4.6 4.6"/></svg></button>
+      <button id="bagbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.5h13.6l1 11.5H4.200zM8.700 10.500V7a3.300 3.300 0 0 1 6.600 0v3.500"/></svg><b id="count" hidden></b></button>
     </div>
-    <button id="mine" type="button" hidden><span class="few" aria-hidden="true"></span><b></b></button>
   </header>
-  <section id="poster">
-    <p class="big one" aria-hidden="true"></p><p class="big two" aria-hidden="true"></p>
-    <div id="plate" aria-hidden="true"></div>
-    <div class="info"><p id="what"></p><button id="keep" type="button"></button></div>
-    <p class="sr" id="says" aria-live="polite"></p>
+  <section id="home">
+    <div class="ask"><h1><b id="craving"></b> <span id="slide"></span></h1><label class="veg"><input id="veg" type="checkbox"><i aria-hidden="true"></i><span></span></label></div>
+    <div id="wheel"></div>
+    <div class="slot" id="slotA"></div>
+    <div id="info"><h2 id="name"></h2><p id="what"></p><p id="meta"></p></div>
   </section>
-  <section id="paper">
-    <div class="shade" aria-hidden="true"></div>
-    <div id="card">
-      <div class="top"><label class="veg"><input id="veg" type="checkbox"><i aria-hidden="true"></i><span></span></label><p id="cols" aria-hidden="true"></p><button id="pick" type="button"></button></div>
-      <ol id="lines" role="listbox" tabindex="0"></ol>
-    </div>
+  <section id="make" inert>
+    <div class="slot" id="slotB"></div>
+    <p id="price" aria-live="polite"></p>
+    <div id="sizes" role="radiogroup"></div>
+    <p id="add"></p>
+    <div id="extras"></div>
   </section>
-  <footer><span id="sample"></span><button id="owner" type="button" class="quiet"></button></footer>
-  <img id="hand" src="img/hand.webp" alt="" width="297" height="1291">
+  <div id="stage" aria-hidden="true"><img id="boardS" src="img/board-s.webp" alt=""><img id="board" src="img/board.webp" alt="" draggable="false"><div id="plates"></div></div>
+  <div id="pack" aria-hidden="true">
+    <div id="burst"></div>
+    <div id="cam"><i id="under"></i><div id="box"><i class="floor"><img class="food" src="img/box-dahi-kebab.webp" alt=""><span class="bits"></span></i><i class="w back"></i><i class="w left"></i><i class="w right"></i><i class="w front"></i><div id="lid"><i class="in"><b></b></i><i class="out"></i><i class="flap"></i></div></div></div>
+    <p id="love"></p>
+  </div>
+  <i id="sheet" aria-hidden="true"></i>
+  <button id="pill" type="button"><i class="fill"></i><span class="l1"></span><span class="p1"></span><span class="l2"></span><span class="chev"><i></i><i></i><i></i></span><span class="thumb"><svg viewBox="0 0 24 24"><path class="arrow" d="M4.500 12h14m-5.500-5.500L18.500 12 13 17.500"/><path class="sack" d="M5.200 8.500h13.600l1 11.500H4.200zM8.700 10.500V7a3.300 3.300 0 0 1 6.600 0v3.500"/><path class="done" d="m5.500 12.500 4.300 4.300 8.700-9.300"/></svg></span></button>
+  <footer><span id="sample"></span><a id="inside" href="inside.html"></a></footer>
+  <p class="sr" id="says" aria-live="polite"></p>
 </main>
-<section id="yours" role="dialog" aria-modal="true" aria-labelledby="yt" hidden>
-  <div id="spread" aria-hidden="true"></div>
-  <div class="slip"><h2 id="yt" tabindex="-1"></h2><ul id="order"></ul><p class="total"><span></span><b></b></p><button id="back" type="button"></button></div>
+<section id="bag" role="dialog" aria-modal="true" aria-labelledby="bagT" hidden>
+  <div class="sheet"><div class="top"><h2 id="bagT" tabindex="-1"></h2><button id="shut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><ul id="lines"></ul><p id="toast" hidden><span></span><button type="button"></button></p><p class="sum"><span></span><b></b></p><a id="send" target="_blank" rel="noopener noreferrer"></a><p id="note"></p><button id="more" type="button"></button></div>
 </section>
 <script src="data.js"></script>
 <script src="app.js"></script>

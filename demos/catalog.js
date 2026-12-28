@@ -638,8 +638,8 @@ const catalog = [
  "id": 49
 },
 {
- "name": "Point — a menu that serves the plate (DEMO)",
- "line": "Slide a finger down the printed card and each dish lands on the table. Keep the plates you like and show the slip to the waiter. The owner sees which dishes people look at but never order.",
+ "name": "Half Plate — a food link that packs itself (DEMO)",
+ "line": "A restaurant's own ordering link. Slide and the next plate rolls in, drop extras on it, slide to pack it in a box, and send the order on WhatsApp. English and Hindi.",
  "types": [
   "food",
   "creative"
@@ -651,7 +651,7 @@ const catalog = [
    "https://raj117m.github.io/demos/point-menu/inside.html"
   ]
  ],
- "note": "Concept demo: a made-up restaurant and prices, food photos made with AI. Nothing is sent to a kitchen.",
+ "note": "Concept demo: a made-up restaurant and prices, food photos made with AI. Nothing is ordered or paid.",
  "id": 50
 }
 ];
