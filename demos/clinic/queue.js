@@ -54,185 +54,89 @@
       idle:Math.floor(Math.min(minute,run.close)-busy+0.00001)};
   }
 
-  // Stable order whenever possible. Reserve one short between any two longs.
-  // If impossible, leave the new request with the doctor for a decision.
-  function spaced(items, afterLong) {
-    const short = items.filter(p=>!p.long), long = items.filter(p=>p.long);
-    if (long.length>short.length+(afterLong?0:1)) return null;
-    const out = [];
-    let s=0,l=0;
-    for (const preferred of items) {
-      const mustLong = long.length-l > short.length-s;
-      const pickLong = !afterLong && l<long.length && (mustLong || preferred.long);
-      const p = pickLong ? long[l++] : short[s++];
-      out.push(p);
-      afterLong=p.long;
-    }
-    return out;
-  }
-
+  // Practice evening. A journey already underway keeps its arrival time.
+  // With two people checked in, hold further notices until a seat opens.
   class Evening {
-    constructor() {
-      this.time=0;
-      this.current=null;
-      this.line=[];
-      this.seen=[];
-      this.requests=[];
-      this.tomorrow=[];
-      this.next=1;
-      // Leave one short turn open for reception to book.
-      for (const d of lengths.slice(0,13)) this.line.push(this.make(d));
-      // The first two answered their notices before the doors opened.
-      Object.assign(this.line[0],{here:true,called:-17,arrival:0});
-      Object.assign(this.line[1],{here:true,called:-9,arrival:0});
-      Object.assign(this.line[2],{called:-1,arrival:5});
-      this.sync();
+    constructor(){
+      this.time=-15; this.seen=[]; this.current=null; this.request=null;
+      this.line=lengths.map((d,i)=>this.person(i+1,d));
+      this.next=15; this.deferred=[]; this.sync(); this.advance(20);
     }
-    make(minutes) {
-      const id=this.next++;
-      return {id,name:nameOf(id),minutes,long:minutes>20,late:false,moved:0,
-        here:false,called:null,arrival:null,onWay:false};
+    person(id,minutes){
+      return {id,name:nameOf(id),minutes,trip:travel[id-1]||6,called:null,arrival:null,here:false};
     }
-    find(id) { return this.everyone().find(p=>p.id===id); }
-    everyone() {
-      return [...this.seen,...(this.current?[this.current]:[]),...this.line,...this.requests,...this.tomorrow];
+    get done(){return !this.line.length&&!this.current&&!this.request}
+    get close(){return this.line.at(-1)?.end??this.current?.end??this.time}
+    get proposal(){
+      if(!this.request)return this.close;
+      return Math.max(this.close,this.time+this.request.trip)+this.request.minutes;
     }
-    get close() { return this.line.length ? this.line[this.line.length-1].end : this.current ? this.current.end : this.time; }
-    get finished() { return !this.current && !this.line.length && !this.requests.length; }
-    get afterLong() { return !!(this.current || this.seen[this.seen.length-1] || {}).long; }
-    get full() { return this.close+SHORT>CLOSE; }
-
-    // One discrete clock. No background timer. Patients in the example journey
-    // to the clinic automatically unless the user checks them in earlier.
-    sync() {
-      if (this.current && this.current.end<=this.time) {
-        this.seen.push(this.current);
-        this.current=null;
+    get idle(){return this.time-this.seen.reduce((s,p)=>s+p.minutes,0)-(this.current?this.time-this.current.start:0)}
+    get average(){return Math.round(this.seen.reduce((s,p)=>s+p.start-p.arrival,0)/this.seen.length)}
+    sync(){
+      if(this.current&&this.time>=this.current.end){
+        this.seen.push(this.current); this.current=null;
       }
-      let cursor = this.current ? this.current.end : this.time;
-      for (const p of this.line) {
-        if (!p.here && p.called===null && cursor-this.time<=NOTICE) {
-          p.called=this.time;
-          p.arrival=Math.min(cursor,this.time+6);
+      for(const p of this.line) if(p.arrival!==null&&p.arrival<=this.time)p.here=true;
+      if(!this.current&&this.time>=0){
+        const i=this.line.findIndex(p=>p.here);
+        if(i>=0){
+          const p=this.line.splice(i,1)[0];
+          p.start=this.time; p.end=p.start+p.minutes; this.current=p;
         }
-        // Another delay can bring an already called visitor forward. As for
-        // a fresh call above, the sample journey ends by the revised turn.
-        if (!p.here && p.arrival!==null) {
-          p.arrival=Math.min(cursor,p.arrival);
-          if(p.arrival<=this.time) p.here=true;
+      }
+      let cursor=this.current?.end??Math.max(2,this.time);
+      const ready=this.line.filter(p=>p.here).length;
+      for(const p of this.line){
+        if(p.called===null&&cursor-this.time<=NOTICE&&ready<2){
+          p.called=this.time; p.arrival=this.time+p.trip;
         }
-        p.start=cursor;
-        p.end=cursor+=p.minutes;
-      }
-      if (!this.current && this.line.length && this.line[0].here) {
-        this.current=this.line.shift();
-        this.current.started=this.time;
+        p.start=Math.max(cursor,p.arrival??cursor);
+        cursor=p.end=p.start+p.minutes;
       }
     }
-    advance(n) {
-      // Stop at the last visit, even if the requested jump would overshoot it.
-      for (let i=0;i<n && (this.current || this.line.length);i++) {
-        this.time++;
-        this.sync();
-      }
+    advance(n){
+      while(n-->0&&(this.current||this.line.length)){this.time++; this.sync()}
     }
-    finish() { if(this.current) this.advance(this.current.end-this.time); }
-    extend() { if(this.current) { this.current.end+=5; this.sync(); } }
-    status(p) {
-      if (this.current===p) return 'doctor';
-      if (this.seen.includes(p)) return 'done';
-      if (this.tomorrow.includes(p)) return 'tomorrow';
-      if (this.requests.includes(p)) return 'request';
-      return p.here ? 'here' : p.onWay ? 'travel' : p.called!==null ? 'called' : 'home';
+    finish(){
+      if(this.current)this.advance(this.current.end-this.time);
+      while(!this.current&&this.line.length)this.advance(1);
     }
-    arrive(p) {
-      if (!this.line.includes(p) || p.here) return false;
-      p.here=true;
-      p.arrival=this.time;
-      this.sync();
-      return true;
-    }
-    leave(p) {
-      if(this.status(p)==='called') p.onWay=true;
-    }
-    late(p) {
+    late(p){
       const i=this.line.indexOf(p);
-      if (i<0 || p.here || p.late) return false;
-      const rest=this.line.slice();
-      rest.splice(i,1);
-      const target=Math.min(i+2,rest.length);
-      // Preserve the two places even if the delayed visit would touch a long.
-      // First try the simple move, then rebalance the neighbours around that slot.
-      const trial=rest.slice();
-      trial.splice(target,0,p);
-      let revised=spaced(trial,this.afterLong);
-      if (revised.indexOf(p)!==target) {
-        const slots=Array(this.line.length);
-        slots[target]=p;
-        let prev=this.afterLong;
-        const reserved=[];
-        for(let k=0;k<slots.length;k++) {
-          if(k===target) { prev=p.long; continue; }
-          if(!prev && !(k+1===target && p.long)) { reserved.push(k); prev=true; }
-          else prev=false;
-        }
-        const longs=rest.filter(r=>r.long);
-        if(reserved.length>=longs.length) {
-          for(const q of longs) slots[reserved.shift()]=q;
-          const shorts=rest.filter(r=>!r.long);
-          for(let k=0;k<slots.length;k++) if(!slots[k]) slots[k]=shorts.shift();
-          revised=slots;
+      if(i<0||p.here||p.late)return;
+      this.line.splice(i,1);
+      p.late=true; p.moved=Math.min(2,this.line.length-i);
+      this.line.splice(i+p.moved,0,p);
+      p.called=p.arrival=null; this.sync();
+    }
+    extend(){
+      if(this.current){this.current.minutes+=5; this.current.end+=5; this.sync()}
+    }
+    book(long){
+      if(this.request||this.done)return;
+      const p=this.person(this.next++,long?LONG:SHORT);
+      if(this.close+p.minutes>CLOSE)this.request=p;
+      else this.add(p);
+    }
+    add(p){
+      // Tuck a new long visit before a final short if this separates two longs.
+      let at=this.line.length;
+      if(p.minutes>20&&this.line.at(-1)?.minutes>20){
+        for(let i=at-1;i>0;i--){
+          if(this.line[i].called!==null)break;
+          if(this.line[i].minutes<=20&&this.line[i-1].minutes<=20){at=i; break}
         }
       }
-      this.line=revised;
-      p.moved=this.line.indexOf(p)-i;
-      p.late=true;
-      p.onWay=false;
-      p.called=p.arrival=null;
-      this.sync();
-      return true;
+      this.line.splice(at,0,p); this.sync();
     }
-    // Prefer a gap between visits that haven't yet been called.
-    plan(extra) {
-      const list=this.line.concat(extra);
-      const result=spaced(list,this.afterLong);
-      if (!result) return null;
-      // Never push a visitor already on the way or waiting behind a new arrival.
-      const calledThrough=this.line.reduce((n,p,i)=>p.here || p.called!==null ? i : n,-1);
-      if(result.slice(0,calledThrough+1).some((p,i)=>p!==this.line[i])) return null;
-      return result;
-    }
-    book(isLong) {
-      if(this.finished) return null;
-      const p=this.make(isLong?LONG:SHORT);
-      const ordered=this.plan([p]);
-      if (this.requests.length || this.close+p.minutes>CLOSE || !ordered) this.requests.push(p);
-      else this.line=ordered;
-      this.sync();
-      return p;
-    }
-    // A shortcut for demonstrating a full session. Same booking checks as above.
-    busy() {
-      if (this.requests.length || this.finished) return;
-      while (!this.full) this.book(false);
-      this.book(false);
-      this.book(true);
-    }
-    review() {
-      const when=this.close+this.requests.reduce((sum,p)=>sum+p.minutes,0);
-      return {when,possible:!!this.plan(this.requests)};
-    }
-    decide(tonight) {
-      if(!this.requests.length) return false;
-      if (tonight) {
-        const plan=this.plan(this.requests);
-        if(!plan) return false;
-        this.line=plan;
-      } else this.tomorrow.push(...this.requests);
-      this.requests=[];
-      this.sync();
-      return true;
+    decide(yes){
+      const p=this.request;
+      if(!p)return;
+      this.request=null;
+      if(yes)this.add(p);
+      else this.deferred.push(p);
     }
   }
-  return {Evening,today,timed,frame,clock,nameOf,NOTICE,CLOSE,SHORT,LONG};
+  return {Evening,today,timed,clock,nameOf,frame,NOTICE,CLOSE};
 });

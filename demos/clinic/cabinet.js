@@ -105,7 +105,7 @@
     c.beginPath();c.moveTo(0,0);c.lineTo(0,-42);c.stroke();
     c.restore();
     label(c,'Doctor alone',715,y-160,50,'#fff1d1','DM',true);
-    label(c,Math.round(m)+' min',715,y-78,74,'#fff1d1','Fraunces',false);
+    label(c,Math.round(m)+' min',715,y-78,74,'#fff1d1','F',false);
   }
   function note(c,y,message,caption,visibility=1) {
     if(visibility<=0) return;
@@ -153,7 +153,7 @@
     shade(c,-w/2,-87,w,174,['#ad7938','#f2d697','#b38b48','#f1c478','#a7763f'],true);
     c.fillStyle=row?'#244633':'#503623';c.fillRect(-w/2+6,-81,w-12,162);
     c.strokeStyle='#d6b783';c.lineWidth=2;c.strokeRect(-w/2+14,-73,w-28,146);
-    label(c,'Closed  '+clock(close),0,6,small?81:75,'#fff1d5','Fraunces',false,w-70);
+    label(c,'Closed  '+clock(close),0,6,small?81:75,'#fff1d5','F',false,w-70);
     c.restore();
   }
   function base(canvas,height) {
@@ -238,7 +238,7 @@
     const waiting=e.line.filter(p=>p.here);
     waiting.slice(0,8).forEach((p,i)=>marks.push({id:p.id,x:slot(i)}));
     if(e.current) marks.push({id:e.current.id,x:doctor});
-    return {marks,count:waiting.length,end:e.finished,close:e.close,
+    return {marks,count:waiting.length,end:e.done,close:e.close,
       active:e.current && e.current.id};
   }
   function live(canvas,a,b,f) {
@@ -249,7 +249,7 @@
     const q=smooth(f);
     const arc=Math.sin(q*Math.PI);
     if(!b.end && b.count<4) {
-      label(c,b.count+' waiting',388,321,small?68:58,'#f7dfba','Fraunces',false);
+      label(c,b.count+' waiting',388,321,small?68:58,'#f7dfba','F',false);
     }
     if(f<1) a.marks.filter(m=>!b.marks.some(n=>n.id===m.id)).forEach(m=>{
       put(c,m.id,m.x+54*q,433,40*q,.08*q,1-q*.36,1-q);

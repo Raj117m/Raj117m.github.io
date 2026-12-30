@@ -1,134 +1,19 @@
 <!doctype html>
-<html lang="en-IN">
-<head>
-  <meta charset="utf-8">
+<html lang="en"><head>
+<meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta property="og:title" content="Wait at home. Walk in on time.">
   <meta property="og:description" content="The same clinic evening, twice: once as it is today, once with patients called in time.">
   <meta property="og:image" content="https://raj117m.github.io/demos/clinic/share.jpg">
   <meta property="og:url" content="https://raj117m.github.io/demos/clinic/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#faf6ea">
-  <meta name="description" content="Try an evening at Saanjh, a fictional homeopathy clinic. Watch the same 14 visits with and without calls.">
-  <title>Saanjh · Homeopathy Clinic</title>
-  <link rel="icon" href="assets/saanjh.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="queue.js"></script>
-  <script defer src="cabinet.js"></script>
-  <script defer src="app.js"></script>
-</head>
-<body>
-  <div class="dusk" aria-hidden="true"></div>
-  <header class="bar wrap">
-    <button type="button" class="brand" data-action="home" aria-label="Saanjh Homeopathy Clinic, home">
-      <img src="assets/saanjh.svg" width="48" height="60" alt="">
-      <span>Saanjh<small>Homeopathy Clinic</small></span>
-    </button>
-    <nav aria-label="Main">
-      <button type="button" data-action="home" id="storyLink" aria-current="page">The evening</button>
-      <button type="button" data-action="try" id="clinicLink">Try the clinic</button>
-    </nav>
-    <button type="button" class="switch" id="motion" role="switch" aria-checked="false" data-action="motion"><span>Less motion</span><i></i></button>
-  </header>
-  <main>
-    <section id="story" class="wrap" data-mode="intro" aria-label="One evening, two ways">
-      <div class="hero">
-        <div id="invitation">
-          <div class="eyebrow hours">
-            <svg viewBox="0 0 44 28" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M1 21h42M9 25h26M11 21a11 11 0 0 1 22 0M22 1v5M7 6l4 4M37 6l-4 4M3 14l4 1M41 14l-4 1M14 3l2 4M30 3l-2 4"/></g></svg>
-            Evening clinic <span class="sep"></span> 6 to 9 pm
-          </div>
-          <h1>Wait at home.<br><em>Walk in on time.</em></h1>
-          <p class="lead">Today, patients come all at once and the clinic closes late. Here, each phone says when to <strong>leave home.</strong></p>
-        </div>
-        <ol id="path" hidden aria-label="The story in four parts"></ol>
-        <div id="guideHead" hidden aria-live="polite"><h2 id="guideTitle"></h2><p id="guideText"></p></div>
-        <div id="filmHead" hidden>
-          <div class="filmTime"><span id="atTime"></span><span id="half">pm</span></div>
-          <h2 id="chapter"></h2>
-        </div>
-        <figure id="theatre" class="theatre" aria-label="The same visits on two shelves">
-          <div class="ink-notes" aria-hidden="true">
-            <span>Waiting room<svg viewBox="0 0 58 40"><path d="M55 3Q7-2 8 35M1 25l7 10 10-8"/></svg></span>
-            <span>With the doctor<svg viewBox="0 0 58 40"><path d="M55 3Q7-2 8 35M1 25l7 10 10-8"/></svg></span>
-          </div>
-          <div class="scene">
-            <img class="wood" src="assets/cabinet.webp" width="1536" height="1024" alt="">
-            <canvas id="storyCanvas" width="1536" height="1024" aria-hidden="true"></canvas>
-          </div>
-          <figcaption><img src="assets/bottle.webp" width="13" height="30" alt=""> Each bottle is one patient.</figcaption>
-        </figure>
-        <div class="invite-actions" id="start">
-          <button class="primary watch" data-action="guide" type="button">See the problem and the fix</button>
-          <button class="text-link whole" data-action="play" type="button">Watch the whole evening, 18 sec</button>
-          <p class="fiction">An example with 14 made-up patients. <a class="text-link" href="inside.html">What’s inside</a></p>
-        </div>
-        <div id="guideNav" hidden>
-          <p id="tally"><strong></strong><span></span></p>
-          <div class="controls"><button type="button" class="primary" data-action="next" id="nextStep"></button><button type="button" class="text-link" data-action="prev" id="prevStep">Back</button></div>
-        </div>
-        <div id="filmData" hidden>
-          <table id="comparison" aria-label="Comparison of the same visits">
-            <thead><tr><td></td><th scope="col">Today</th><th scope="col">Called in time</th></tr></thead>
-            <tbody>
-              <tr><th scope="row" id="roomLabel">Waiting now</th><td id="aw"></td><td id="bw"></td></tr>
-              <tr><th scope="row">Doctor alone</th><td id="ai"></td><td id="bi"></td></tr>
-              <tr><th scope="row">Average wait</th><td id="aa"></td><td id="ba"></td></tr>
-              <tr class="closes"><th scope="row">Closed at</th><td id="ac"></td><td id="bc"></td></tr>
-            </tbody>
-          </table>
-          <div class="transport" id="player">
-            <button type="button" id="playPause" data-action="pause" aria-label="Pause"><span class="pauseicon"></span></button>
-            <input type="range" id="seek" min="0" max="18" step="0.01" value="0" aria-label="Evening playback position">
-            <button type="button" data-action="result" class="text-link">See result</button>
-          </div>
-          <div class="transport" id="finalActions" hidden>
-            <button type="button" class="primary" data-action="try">Try the clinic</button>
-            <button type="button" class="text-link" data-action="play">Watch again</button>
-          </div>
-          <p class="fiction">14 made-up patients. Same visit lengths.</p>
-        </div>
-      </div>
-      <div id="entry" class="entry">
-        <div class="try-intro"><h2>Try it yourself</h2><p>Three roles, one evening.</p></div>
-        <div class="roles">
-          <button data-role="reception" type="button"><img width="84" height="84" src="assets/bell.webp" alt=""><span>Reception</span></button>
-          <button data-role="patient" type="button"><img width="84" height="84" src="assets/home.webp" alt=""><span>Patient</span></button>
-          <button data-role="doctor" type="button"><img width="84" height="84" src="assets/doctor.webp" alt=""><span>Doctor</span></button>
-        </div>
-      </div>
-    </section>
-    <section class="wrap" id="clinic" aria-label="Try the clinic" hidden>
-      <div id="topRoles" class="roles" role="group" aria-label="Choose a role"></div>
-      <div class="desk">
-        <div id="closingStrip" aria-hidden="true" hidden></div>
-        <div class="session">
-          <div class="nowbar">
-            <div><span id="nowLabel">Time now</span><strong id="timeNow"></strong></div>
-            <div><span id="closeLabel">Expected close</span><strong id="timeClose"></strong></div>
-          </div>
-          <div id="single" class="scene">
-            <canvas id="liveCanvas" width="1536" height="690" role="img" aria-label="Today's clinic"></canvas>
-          </div>
-          <div class="time-actions" id="timeActions"></div>
-        </div>
-        <section class="interaction" id="interaction" aria-label="Current role"></section>
-        <section class="register" id="register" aria-label="Evening register"></section>
-      </div>
-      <div class="endline">
-        <p>Made-up patients. No real messages. <a class="text-link" href="inside.html">What’s inside</a></p>
-        <button type="button" data-action="reset" class="text-link">Start over</button>
-      </div>
-    </section>
-  </main>
-  <dialog id="resetBox" aria-labelledby="askReset">
-    <h2 id="askReset">Start the evening again?</h2>
-    <p>This clears the changes you made in all three roles.</p>
-    <div class="controls"><button class="primary" data-action="confirm" type="button">Start over</button><button class="text-link" data-action="cancel" type="button">Keep going</button></div>
-  </dialog>
-  <div class="sr" role="status" id="announce"></div>
-  <img id="vial" src="assets/bottle.webp" width="220" height="510" hidden alt="">
-  <noscript>This offline demo needs JavaScript turned on.</noscript>
-</body>
-</html>
+  <meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saanjh · The evening clinic</title>
+<meta name="description" content="Why an evening clinic closes late, and one simple change: wait at home, come when called.">
+<meta name="theme-color" content="#faf2df">
+<link rel="icon" href="assets/saanjh.svg"><link rel="stylesheet" href="style.css?v=2">
+</head><body>
+<header><div class="brand"><img src="assets/saanjh.svg" alt="">Saanjh</div>
+<nav aria-label="Views"></nav><button id="motion"></button></header>
+<main></main>
+<div hidden><img class="wood" src="assets/cabinet.webp" alt=""><img id="vial" src="assets/bottle.webp" alt=""></div>
+<script src="queue.js?v=2"></script><script src="cabinet.js?v=2"></script><script src="stage.js?v=2"></script><script src="app.js?v=2"></script></body></html>
