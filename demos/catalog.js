@@ -653,5 +653,22 @@ const catalog = [
  ],
  "note": "Concept demo: a made-up restaurant and prices, food photos made with AI. Nothing is ordered or paid.",
  "id": 50
+},
+{
+ "name": "The clinic that closes on time (DEMO)",
+ "line": "Patients come all at once, so the clinic closes late. See the problem, the cause and the fix: wait at home, come when the phone calls. Then try it as reception, patient or doctor.",
+ "types": [
+  "data",
+  "social"
+ ],
+ "url": "https://raj117m.github.io/demos/clinic/",
+ "extra": [
+  [
+   "What's inside",
+   "https://raj117m.github.io/demos/clinic/inside.html"
+  ]
+ ],
+ "note": "Concept demo: a made-up clinic, patients and numbers. No real messages are sent.",
+ "id": 51
 }
 ];
