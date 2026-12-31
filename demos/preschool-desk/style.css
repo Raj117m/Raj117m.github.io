@@ -134,3 +134,36 @@ nav button[aria-current] svg{fill:#ffbb5c;stroke-width:2}
 .choices+.field{margin-top:17px}
 .patch span{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:374px){.pair{gap:8px}.pair .field{font-size:15px}.pair input{font-size:16px}}
+/* layout: phone and laptop */
+@media(max-width:899px) and (max-height:760px){
+ header{min-height:46px}.landscape{height:74px;border-radius:0 0 46% 44%/0 0 14px 13px}.kids{margin-top:6px}.kids .felt{--size:42px!important}
+ .day-title{margin:8px 0 4px}.day-title h1{font-size:25px}
+ .patch{min-height:88px;padding:2px 0 4px}.patch .felt{--size:44px!important}.patch b{font-size:15px}.patch span{font-size:13px}
+ nav button{min-height:52px}
+}
+@media(min-width:900px){
+ body{padding:0;background:var(--paper)}
+ .app{max-width:none;max-height:none;height:100dvh;display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:minmax(0,1fr);container-type:normal;box-shadow:none;border-radius:0}
+ .app>nav{grid-column:1;grid-row:1;flex-direction:column;justify-content:flex-start;gap:8px;padding:28px 14px;border-top:0;border-right:1px dashed #c2a27e}
+ .app>main{grid-column:2;grid-row:1;container-type:inline-size;min-width:0}
+ .app:has(>nav[hidden]){grid-template-columns:minmax(0,1fr)}.app:has(>nav[hidden])>main{grid-column:1}
+ nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:52px;padding:0 16px;font-size:17px;border-radius:26px}
+ nav button:hover{background:#ffffff80}nav button[aria-current]{background:#ffe2a7}nav button[aria-current]:after{display:none}
+ h1{font-size:38px}
+ .scroll>header,.scroll>.pad,.scroll>.title,.actions{width:100%;max-width:920px;margin-inline:auto;padding-inline:32px}
+ .scroll>header{min-height:72px}
+ .scroll>.landscape{max-width:856px;margin-inline:auto;height:200px;border-radius:28px}
+ .scroll>.kids{max-width:560px;margin-inline:auto}
+ .scroll:has(>.patches),.scroll:has(>.pad>.patches){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:36px;align-content:start;max-width:1040px;width:100%;margin-inline:auto;padding-inline:28px}
+ .scroll:has(>.pad>.patches)>header{grid-column:1/-1;max-width:none;padding-inline:0}
+ .scroll:has(>.pad>.patches)>.landscape{grid-column:1;grid-row:2;width:100%;height:300px}
+ .scroll:has(>.pad>.patches)>.kids{grid-column:1;grid-row:3;width:100%;align-self:start;margin-top:22px}
+ .scroll:has(>.pad>.patches)>.pad{grid-column:2;grid-row:2/4;padding:0}
+ .scroll:has(>.pad>.patches) .day-title{margin-top:0}
+ .patch{min-height:128px;border-radius:18px}.patch:hover{background:#ffedc6}
+ .pad:has(>.lead),.pad:has(>.payment),.pad:has(>.task){display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
+ .pad:has(>.lead)>:not(.lead),.pad:has(>.payment)>:not(.payment),.pad:has(>.task)>:not(.task){grid-column:1/-1}
+ .actions{display:flex;justify-content:center}.actions button{max-width:380px}
+ dialog{border-radius:32px;margin:auto}
+}
+@media(min-width:900px) and (max-height:820px){.scroll:not(:has(>.pad>.patches))>.landscape{height:118px}}
