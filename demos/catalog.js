@@ -681,5 +681,38 @@ const catalog = [
  "url": "https://raj117m.github.io/demos/avengers/",
  "note": "Demo with made-up students and sample photos. Nothing is sent by itself.",
  "id": 52
+},
+{
+ "name": "Class Desk (DEMO)",
+ "line": "Timetable, syllabus, important chapters, tests, fees and teacher pay.",
+ "types": [
+  "education",
+  "data"
+ ],
+ "url": "https://raj117m.github.io/demos/tuition-desk/",
+ "note": "Demo with made-up data. Saved only on your device.",
+ "id": 53
+},
+{
+ "name": "Preschool Desk (DEMO)",
+ "line": "Admissions with follow-ups, each child's day, and the syllabus.",
+ "types": [
+  "education",
+  "data"
+ ],
+ "url": "https://raj117m.github.io/demos/preschool-desk/",
+ "note": "Demo with made-up data. Saved only on your device.",
+ "id": 54
+},
+{
+ "name": "Salon Circle (DEMO)",
+ "line": "One offer on every customer's page, plus a note for one person.",
+ "types": [
+  "data",
+  "social"
+ ],
+ "url": "https://raj117m.github.io/demos/salon-circle/",
+ "note": "Demo with made-up data. Saved only on your device.",
+ "id": 55
 }
 ];
