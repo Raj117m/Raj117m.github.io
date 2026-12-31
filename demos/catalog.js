@@ -670,5 +670,16 @@ const catalog = [
  ],
  "note": "Concept demo: a made-up clinic, patients and numbers. No real messages are sent.",
  "id": 51
+},
+{
+ "name": "Avengers Dance n Fitness Studio (DEMO)",
+ "line": "For a dance studio owner: enquiries, admissions, attendance, fee reminders, receipts, birthday wishes and review requests, sent through WhatsApp by you.",
+ "types": [
+  "gym",
+  "data"
+ ],
+ "url": "https://raj117m.github.io/demos/avengers/",
+ "note": "Demo with made-up students and sample photos. Nothing is sent by itself.",
+ "id": 52
 }
 ];
