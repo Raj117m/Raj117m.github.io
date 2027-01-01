@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070a">
+<title>Puthri: tag chheen ke bhaag</title>
+<meta name="description" content="Chupke se jaa, Puthri ka tag chheen, chappal utha ke bhaag. A one-thumb horror comedy game.">
+<meta property="og:title" content="Puthri: tag chheen ke bhaag">
+<meta property="og:description" content="Chupke se jaa, tag chheen, chappal utha ke bhaag.">
+<meta property="og:image" content="https://raj117m.github.io/demos/puthri/og.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Modak&display=block">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="A dark school corridor at night. Puthri the ghost stands ahead with a tag on his back."></canvas>
+<div id="danger"></div>
+<div id="hud" hidden>
+  <div id="lives" aria-label="Chappals left"></div>
+  <div id="far"></div>
+</div>
+<div id="mirror" hidden></div>
+<div id="tag" hidden>NALLA</div>
+<p id="shout" aria-live="polite"></p>
+<p id="words" aria-live="polite"></p>
+<main id="card">
+  <h1 id="title">पुथरी</h1>
+  <p id="line">Tag chheen. Chappal utha. Bhaag.</p>
+  <p id="how"><b>Daba ke rakh</b> = bhaag. <b>Chhod de</b> = statue. <br>Puthri mude aur tu hila, toh gaya beta.</p>
+  <button id="go" type="button" disabled>Ruk ja…</button>
+  <p id="fine">Headphone laga le. Loud sound, tez light.<br>Sab kuch mazaak hai. Photos, gaana aur awaaz Gemini se bane hain.</p>
+</main>
+<div id="black"></div>
+<script src="game.js"></script>
+</body>
+</html>
