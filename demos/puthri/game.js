@@ -265,7 +265,7 @@ const LATE = ['Ab le, tu hi hai asli NALLA', 'Tujhse na ho payega beta', 'Puthri
 
 /* ------------------------------------------------ hands */
 let grip = null
-const down = e => { if (e.target.closest?.('button')) return; e.preventDefault(); grip = { x: e.clientX, want: me.want }; G.hold = true }
+const down = e => { if (e.target.closest?.('button,input')) return; e.preventDefault(); grip = { x: e.clientX, want: me.want }; G.hold = true }
 addEventListener('pointerdown', down, { passive: false })
 addEventListener('pointermove', e => { if (grip && G.mode === 'run') me.want = clamp(grip.want + (e.clientX - grip.x) / Math.min(innerWidth, 560) * 5.2, -1.35, 1.35) })
 for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { grip = null; G.hold = false })
@@ -273,6 +273,7 @@ addEventListener('contextmenu', e => e.preventDefault())
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false })
 const held = {}
 addEventListener('keydown', e => {
+  if (e.target === $('names')) { if (e.code === 'Enter' || e.code === 'NumpadEnter') $('names').blur(); return }
   held[e.code] = true
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (document.activeElement !== $('go') || $('card').hidden) { e.preventDefault(); G.hold = true } }
 })
@@ -424,7 +425,7 @@ function keep(n, v) { try { if (v === undefined) return localStorage.getItem('pu
 
 /* ------------------------------------------------ start */
 function card(title, line, how, label) {
-  $('party').textContent = 'Dosto ke saath: pass kar'; G.mode = 'card'; G.lock = true; G.hold = false; rivals = []; things = []; $('words').textContent = ''; $('hud').hidden = true
+  partyLabel(); G.mode = 'card'; G.lock = true; G.hold = false; rivals = []; things = []; $('words').textContent = ''; $('hud').hidden = true
   Object.assign(G, { yaw: 0, spin: 0, red: 0, lamp: .8, glow: 0, mirror: false, endZ: 34, begZ: -9 }); Object.assign(me, { x: 0, want: 0, z: 0, v: 0 }); Object.assign(ghost, { x: .1, z: title ? 3.6 : 2.3, y: 0, rot: 0, s: title ? 'g_shock' : 'g_run', bright: 1.1, tag: true, show: true, mirror: false })
   if (title) $('tag').hidden = true
   $('title').textContent = title; $('title').className = 'small'; $('line').textContent = line; $('how').textContent = how; $('fine').hidden = true; $('go').textContent = label; $('card').hidden = false; setBlack(false); sound.music('calm', .5)
@@ -439,18 +440,29 @@ $('go').addEventListener('click', () => tapped(begin))
 $('party').addEventListener('click', () => tapped(party))
 
 /* ------------------------------------------------ pass the phone: friends in a circle, the song stops, the holder is it */
+const names = () => $('names').value.split(/[,\n]/).map(n => n.trim().slice(0, 14)).filter(Boolean)
+const partyLabel = again => $('party').textContent = names().length ? (again ? 'फिर से किसको?' : 'किसको? नाम निकालो') : again ? 'Phir pass karo' : 'Dosto ke saath: pass kar'
+$('names').value = keep('names') || ''; partyLabel()
+$('names').addEventListener('input', () => { keep('names', $('names').value); partyLabel() })
+async function spin(list) {      // names fly past until the song stops
+  for (let i = 0; G.mode === 'party'; i++) { $('pass').textContent = list[i % list.length]; sound.play('tap0', { gain: .35, rate: 1.5, wet: 0 }); await wait(.13) }
+}
 function party() {
   $('card').hidden = true; $('party').blur(); $('tag').hidden = true; $('tag').className = ''; $('hud').hidden = true; $('mirror').hidden = true; $('ball').hidden = false
   Object.assign(G, { mode: 'party', lock: true, yaw: 0, spin: 0, red: 0, lamp: .45, glow: 0, mirror: false, endZ: 34, begZ: -9, fuse: clock + rand(7, 20) })
   Object.assign(me, { x: 0, want: 0, z: 0, v: 0 }); ghost.show = false; rivals = []; things = []
-  say('Gol baith jao. Phone ghumao. Gaana ruka, khel khatam.', 5); sound.music('chase', .62); sound.rainTo(.15)
+  $('pass').textContent = 'PASS KAR!'
+  const list = names()
+  if (list.length) { G.fuse = clock + rand(3, 5.5); spin(list); say('किसको?', 6) } else say('Gol baith jao. Phone ghumao. Gaana ruka, khel khatam.', 5)
+  sound.music('chase', .62); sound.rainTo(.15)
 }
 async function burst() {
   G.mode = 'burst'; $('ball').hidden = true; $('words').textContent = ''; sound.music(null, 0, .01)
   Object.assign(ghost, { x: 0, z: 1.15, y: 0, rot: 0, s: 'g_run', bright: 1.6, show: true, tag: false, mirror: false })
   G.lamp = 1; G.red = .6; G.shake = 1.3; sound.play('hit', { gain: 1 }); sound.play('boom', { gain: .7 }); buzz([300, 80, 300])
-  await wait(.55); sound.meme('nalla', 1.15); shout('ए तू नल्ला है!', 2.4); await wait(2.6)
-  card('NALLA', 'Phone jiske haath mein, wahi nalla.', 'Use ek round chai laani padegi.', 'Akele khelo'); $('party').textContent = 'Phir pass karo'
+  const list = names(), who = list.length ? pick(list) : ''
+  await wait(.55); sound.meme('nalla', 1.15); shout(who ? `${who}, तू नल्ला है!` : 'ए तू नल्ला है!', 2.4); await wait(2.6)
+  card(who || 'NALLA', who ? 'Aaj ka nalla tu hi hai.' : 'Phone jiske haath mein, wahi nalla.', 'Ek round chai teri taraf se.', 'Akele khelo'); partyLabel(true)
 }
 
 function frame(now) {

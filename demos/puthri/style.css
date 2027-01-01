@@ -21,7 +21,7 @@ body{position:fixed;inset:0;font:19px/1.35 Kalam,cursive;color:#fbf4df;-webkit-u
 #shout.on{animation:slam var(--d,1.3s) both}
 @keyframes slam{0%{opacity:0;transform:translateY(-50%) scale(2.6) rotate(5deg)}12%{opacity:1;transform:translateY(-50%) scale(.94) rotate(-5deg)}18%,80%{opacity:1;transform:translateY(-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translateY(-62%) scale(.9) rotate(-3deg)}}
 #words{position:absolute;left:0;right:0;bottom:calc(9vh + var(--b));padding:0 20px;text-align:center;font-size:clamp(22px,6vw,32px);line-height:1.25;text-wrap:balance;text-shadow:0 2px 3px #000,0 0 18px #000,0 0 30px #000;pointer-events:none}
-#card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:calc(20px + var(--t)) 22px calc(22px + var(--b));text-align:center;background:linear-gradient(#04070a00 38%,#04070af0 74%);z-index:5}
+#card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:calc(20px + var(--t)) 22px calc(22px + var(--b));text-align:center;background:linear-gradient(#04070a00 20%,#04070ad9 48%,#04070af5);z-index:5}
 #title{position:absolute;top:calc(4vh + var(--t));left:0;right:0;font:clamp(92px,33vw,230px)/1 Modak,Kalam;color:var(--haldi);-webkit-text-stroke:.035em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .045em 0 var(--laal))}
 #title.small{font-size:clamp(50px,16vw,120px);top:calc(9vh + var(--t));padding:0 14px;text-wrap:balance}
 #line{font-size:clamp(23px,6.6vw,34px);line-height:1.2;text-wrap:balance;max-width:20em}
@@ -32,6 +32,9 @@ body{position:fixed;inset:0;font:19px/1.35 Kalam,cursive;color:#fbf4df;-webkit-u
 #go:focus-visible{outline:4px solid #fff;outline-offset:4px}
 #go:disabled{filter:grayscale(.7)}
 #fine{font-size:15px;color:#c9bfa4;margin-top:6px}
+#names{width:min(100%,340px);min-height:48px;padding:6px 14px 2px;font:20px Kalam,cursive;text-align:center;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#names:focus-visible{outline:4px solid var(--haldi);outline-offset:2px}
+@media (max-height:480px) and (min-aspect-ratio:1/1){#card #how{display:none}#names{min-height:44px;font-size:17px}}
 #party{min-height:52px;padding:8px 22px 4px;font:21px/1.2 Kalam,cursive;color:#fbf4df;background:#04070acc;border:3px solid var(--haldi);border-radius:12px;cursor:pointer;touch-action:manipulation}
 #party:disabled{opacity:.5}
 #party:focus-visible{outline:4px solid #fff;outline-offset:4px}
