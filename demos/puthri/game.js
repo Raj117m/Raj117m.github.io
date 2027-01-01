@@ -218,7 +218,7 @@ function scene(ox, oy, w, h, o) {
 /* ------------------------------------------------ sound */
 const sound = {
   ctx: null, buf: {}, raw: {}, song: null,
-  names: ['calm', 'chase', 'rain', 'thunder', 'boom', 'hit', 'rise', 'bell', 'scrape0', 'step0', 'step1', 'step2', 'tap0', 'aag', 'bhai', 'padhle', 'hain', 'waah', 'nalla'],
+  names: ['calm', 'chase', 'rain', 'thunder', 'boom', 'hit', 'rise', 'bell', 'scrape0', 'step0', 'step1', 'step2', 'tap0', 'aag', 'bhai', 'padhle', 'hain', 'waah', 'nalla', 'bc', 'maa'],
   fetch() { return Promise.all(this.names.map(n => fetch(`snd/${n}.mp3`).then(r => r.arrayBuffer()).then(b => this.raw[n] = b))) },
   async open() {
     const c = this.ctx = new (window.AudioContext || window.webkitAudioContext)(); c.resume()
@@ -332,7 +332,7 @@ async function caught() {
   G.lock = true; G.lives--; lives(); buzz([60, 40, 200]); sound.music(null, 0, .01)
   ghost.s = 'g_run'; ghost.bright = 1.5; sound.play('hit', { gain: .95 }); const from = ghost.z, t0 = clock
   while (clock - t0 < .42) { ghost.z = from + (me.z + .95 - from) * ((clock - t0) / .42) ** 2; stride(ghost, 9, .016); await wait(.001) }
-  G.shake = 1; G.red = .5; ghost.z = me.z + .95; sound.meme('padhle', 1); shout('ABE PADH LE!', 1.4)
+  G.shake = 1; G.red = .5; ghost.z = me.z + .95; sound.meme('padhle', 1); shout('PICHWADE MEIN...!', 2.4)
   await wait(1.25); setBlack(true); await wait(.3)
   G.red = 0; ghost.y = 0; ghost.mirror = false; ghost.bright = 1
   if (G.lives <= 0) return over(pick(LATE))
@@ -340,7 +340,7 @@ async function caught() {
   setBlack(false); sound.music('calm', .75); say('Ek chappal gayi. Hila mat karo.', 2); G.lock = false
 }
 async function rivalWins(r) {
-  G.lock = true; sound.music(null); ghost.s = 'g_shock'; r.s = r.k + '_stop'; sound.meme('hain', 1); shout('HAIN?', 1.1); await wait(1.3)
+  G.lock = true; sound.music(null); ghost.s = 'g_shock'; r.s = r.k + '_stop'; sound.meme('hain', 1); shout('ए जा... ए जा!', 1.9); await wait(2)
   over(`${r.name} tag le gaya. Tu dekhta reh gaya.`)
 }
 
@@ -349,8 +349,8 @@ async function snatch() {
   G.lock = true; me.v = 0; G.mode = 'snatch'; sound.music(null, 0, .01); G.lamp = 1.15
   sound.play('tap0', { gain: 1, rate: .7 }); ghost.tag = false; const tag = $('tag'); tag.hidden = false; tag.className = ''; buzz(60)
   say('CHHEEN LIYA!', 1); await wait(.55)
-  ghost.s = 'g_shock'; ghost.bright = 1.25; sound.meme('aag', 1.1); shout('आआआग!', 1.5); G.shake = .7; G.red = .3; tag.className = 'kept'
-  await wait(1.5); G.red = 0; say('PUTHRI: …mera tag?', 1.6); sound.play('rise', { gain: .55 })
+  ghost.s = 'g_shock'; ghost.bright = 1.25; sound.meme('aag', 1.1); shout('आआआआह!', 2); G.shake = .7; G.red = .3; tag.className = 'kept'
+  await wait(2); G.red = 0; sound.meme('maa', 1); say('PUTHRI: …mera tag?', 1.6); sound.play('rise', { gain: .55 })
   await wait(1.75)
   ghost.s = 'g_run'; ghost.bright = 1.5; G.red = .6; G.shake = 1.1; sound.play('hit', { gain: 1 }); sound.play('boom', { gain: .7 }); ghost.z = me.z + 1.05; buzz([200, 50, 200])
   await wait(.6)
@@ -374,7 +374,7 @@ function newRun() {
     z += Math.max(5.6, rand(7.4, 10) - G.level * .35)
   }
   rivals.forEach((r, i) => Object.assign(r, { x: [-1.2, 1.2, .5][i], z: 3.5 + i * 1.6, out: 0, y: 0, rot: 0, a: 1, show: true, pace: 4.3 + i * .45, fell: false }))
-  sound.music('chase', .62); shout('BHAAAAG!', 1.2); say(matchMedia('(pointer:coarse)').matches ? 'Ungli left right ghisak' : 'Arrow keys ya mouse drag', 2.6)
+  sound.music('chase', .62); sound.meme('bc', 1); shout('BHAAAAG B*******D!', 1.6); say(matchMedia('(pointer:coarse)').matches ? 'Ungli left right ghisak' : 'Arrow keys ya mouse drag', 2.6)
 }
 function run(dt) {
   if (G.lock) return
@@ -387,7 +387,7 @@ function run(dt) {
     if (t.hit || t.z > me.z + .55) continue
     if (t.z < me.z - .1) { if (!t.passed) { t.passed = true; if (Math.abs(t.x - me.x) < t.wide + .42) say('Bach gaya!', .8) } continue }
     if (Math.abs(t.x - me.x) < t.wide + .16) {
-      t.hit = true; me.stun = .62; ghost.gap -= .5; G.shake = .8; G.red = .35; buzz(90); sound.play('hit', { gain: .5, rate: 1.25 }); sound.meme('bhai', .95); shout('ARRE BHAI!', .95); say(BUMP[t.s], 1.6)
+      t.hit = true; me.stun = .62; ghost.gap -= .5; G.shake = .8; G.red = .35; buzz(90); sound.play('hit', { gain: .5, rate: 1.25 }); sound.meme('bhai', .95); shout('भोसडीके!', .95); say(BUMP[t.s], 1.6)
     }
   }
   for (const r of rivals) {
@@ -411,7 +411,7 @@ async function pakda() {
 }
 async function home() {
   G.lock = true; G.mode = 'end'; me.v = 0; me.x = me.want = 0; sound.music(null, 0, .05); G.mirror = false; $('mirror').hidden = true; G.glow = 1.3
-  sound.play('bell', { gain: .6 }); sound.meme('waah', 1.1); shout('WAAH BETE!', 1.8); say('Mauj kar di!', 2); await wait(2)
+  sound.play('bell', { gain: .6 }); sound.meme('waah', 1.1); shout('BAAP HOTE HAIN!', 2); say('Rishte mein hum tumhare...', 2); await wait(2.2)
   setBlack(true); await wait(.3)
   const best = Math.max(G.level, +(keep('best') || 0)); keep('best', best); G.level++
   card('MAUJ KAR DI', `Level ${G.level - 1} paar. Puthri ab ro raha hai.`, `Aur ${pick(['tez', 'gussa', 'sticky'])} Puthri aa raha hai level ${G.level} mein.`, 'Level ' + G.level)
