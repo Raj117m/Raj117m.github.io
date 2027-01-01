@@ -32,6 +32,16 @@ body{position:fixed;inset:0;font:19px/1.35 Kalam,cursive;color:#fbf4df;-webkit-u
 #go:focus-visible{outline:4px solid #fff;outline-offset:4px}
 #go:disabled{filter:grayscale(.7)}
 #fine{font-size:15px;color:#c9bfa4;margin-top:6px}
+#party{min-height:52px;padding:8px 22px 4px;font:21px/1.2 Kalam,cursive;color:#fbf4df;background:#04070acc;border:3px solid var(--haldi);border-radius:12px;cursor:pointer;touch-action:manipulation}
+#party:disabled{opacity:.5}
+#party:focus-visible{outline:4px solid #fff;outline-offset:4px}
+/* pass the phone: his head is the parcel */
+#ball{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;pointer-events:none;z-index:3}
+#face{width:min(66vw,46vh);height:min(66vw,46vh);border-radius:50%;border:8px solid var(--haldi);box-shadow:0 0 0 6px var(--ink),0 18px 40px #000c;background:#1a100c url(img/g_run.webp) 50% 2%/270% auto no-repeat;animation:bounce .4s infinite alternate ease-in}
+#ball b{margin-top:-4vh;padding:8px 24px 0;font:min(13vw,9vh)/1.15 Modak,Kalam;font-weight:400;color:var(--laal);background:var(--paper);transform:rotate(-6deg);box-shadow:0 8px 20px #000a;z-index:1}
+#ball p{font:min(17vw,12vh)/1 Modak,Kalam;color:var(--haldi);-webkit-text-stroke:.05em var(--ink);paint-order:stroke fill}
+@keyframes bounce{from{transform:translateY(-14px) rotate(-7deg)}to{transform:translateY(8px) rotate(7deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#face{animation:none}}
 #black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2;transition:opacity .22s}
 #black.on{opacity:1}
 @media (min-aspect-ratio:1/1){

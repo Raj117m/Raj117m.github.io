@@ -424,24 +424,41 @@ function keep(n, v) { try { if (v === undefined) return localStorage.getItem('pu
 
 /* ------------------------------------------------ start */
 function card(title, line, how, label) {
-  G.mode = 'card'; G.lock = true; G.hold = false; rivals = []; things = []; $('words').textContent = ''; $('hud').hidden = true
+  $('party').textContent = 'Dosto ke saath: pass kar'; G.mode = 'card'; G.lock = true; G.hold = false; rivals = []; things = []; $('words').textContent = ''; $('hud').hidden = true
   Object.assign(G, { yaw: 0, spin: 0, red: 0, lamp: .8, glow: 0, mirror: false, endZ: 34, begZ: -9 }); Object.assign(me, { x: 0, want: 0, z: 0, v: 0 }); Object.assign(ghost, { x: .1, z: title ? 3.6 : 2.3, y: 0, rot: 0, s: title ? 'g_shock' : 'g_run', bright: 1.1, tag: true, show: true, mirror: false })
   if (title) $('tag').hidden = true
   $('title').textContent = title; $('title').className = 'small'; $('line').textContent = line; $('how').textContent = how; $('fine').hidden = true; $('go').textContent = label; $('card').hidden = false; setBlack(false); sound.music('calm', .5)
 }
 function begin() { $('card').hidden = true; $('go').blur(); if (G.mode === 'card' && $('tag').className === 'stuck') G.lives = 3; newSneak(); say(G.level === 1 ? 'Daba ke rakh… bhaag!' : 'Chup chaap jaa.', 2.4) }
-$('go').addEventListener('click', async () => {
+async function tapped(start) {
   if ($('go').disabled) return
-  if (!sound.ready) { $('go').disabled = true; sound.ready = sound.open().catch(e => console.error(e)); await sound.ready; $('go').disabled = false }
-  begin()
-})
+  if (!sound.ready) { $('go').disabled = $('party').disabled = true; sound.ready = sound.open().catch(e => console.error(e)); await sound.ready; $('go').disabled = $('party').disabled = false }
+  start()
+}
+$('go').addEventListener('click', () => tapped(begin))
+$('party').addEventListener('click', () => tapped(party))
+
+/* ------------------------------------------------ pass the phone: friends in a circle, the song stops, the holder is it */
+function party() {
+  $('card').hidden = true; $('party').blur(); $('tag').hidden = true; $('tag').className = ''; $('hud').hidden = true; $('mirror').hidden = true; $('ball').hidden = false
+  Object.assign(G, { mode: 'party', lock: true, yaw: 0, spin: 0, red: 0, lamp: .45, glow: 0, mirror: false, endZ: 34, begZ: -9, fuse: clock + rand(7, 20) })
+  Object.assign(me, { x: 0, want: 0, z: 0, v: 0 }); ghost.show = false; rivals = []; things = []
+  say('Gol baith jao. Phone ghumao. Gaana ruka, khel khatam.', 5); sound.music('chase', .62); sound.rainTo(.15)
+}
+async function burst() {
+  G.mode = 'burst'; $('ball').hidden = true; $('words').textContent = ''; sound.music(null, 0, .01)
+  Object.assign(ghost, { x: 0, z: 1.15, y: 0, rot: 0, s: 'g_run', bright: 1.6, show: true, tag: false, mirror: false })
+  G.lamp = 1; G.red = .6; G.shake = 1.3; sound.play('hit', { gain: 1 }); sound.play('boom', { gain: .7 }); buzz([300, 80, 300])
+  await wait(.55); sound.meme('nalla', 1.15); shout('ए तू नल्ला है!', 2.4); await wait(2.6)
+  card('NALLA', 'Phone jiske haath mein, wahi nalla.', 'Use ek round chai laani padegi.', 'Akele khelo'); $('party').textContent = 'Phir pass karo'
+}
 
 function frame(now) {
   requestAnimationFrame(frame)
   const real = Math.min(.05, (now - last) / 1000 || 0), late = (now - last) / 1000; last = now
   const dt = real * speed; clock += dt
   for (let i = waiting.length; i--;) if (clock >= waiting[i][0]) waiting.splice(i, 1)[0][1]()
-  if (G.mode === 'sneak') sneak(dt); else if (G.mode === 'run') run(dt)
+  if (G.mode === 'sneak') sneak(dt); else if (G.mode === 'run') run(dt); else if (G.mode === 'party' && clock >= G.fuse) burst()
   const old = Math.floor(me.step / Math.PI / 2); me.step += me.v * dt * 4.2
   if (me.v > .8 && Math.floor(me.step / Math.PI / 2) !== old) sound.play('step' + (old % 3 + 3) % 3, { gain: G.mode === 'run' ? .3 : .22, rate: rand(1, 1.15), wet: .3 })
   G.shake *= Math.exp(-dt * 4.5); if (G.mode === 'run' && !G.lock) G.red = Math.max(0, G.red - dt * .8)
@@ -456,7 +473,7 @@ async function main() {
   await Promise.all([...PEOPLE, 'wall', 'windows', 'floor', 'slipper'].map(fetchPic).concat(sound.fetch(), document.fonts.load('40px Kalam'), Promise.race([document.fonts.load('90px Modak', 'NALLA पुथरी'), new Promise(r => setTimeout(r, 2500))])))
   upload(); Object.assign(ghost, { x: .1, z: 5.6, s: 'g_back' }); ghost.t = 1e9
   requestAnimationFrame(t => { last = t; frame(t) })
-  $('go').disabled = false; $('go').textContent = 'Tag chheen le'
+  $('go').disabled = $('party').disabled = false; $('go').textContent = 'Tag chheen le'
   for (let k = 0; ; k++) { await wait(k % 2 ? 1.6 : 3.2); if (G.mode === 'title') ghost.s = k % 2 ? 'g_back' : 'g_look' }   // he can feel you there
 }
 main().catch(e => { console.error(e); $('go').textContent = 'Nahi khula'; $('line').textContent = 'Net check kar aur phir khol.' })
